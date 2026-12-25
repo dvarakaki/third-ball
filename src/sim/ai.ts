@@ -116,4 +116,6 @@ export const LEVELS: Level[] = [
     ai: { reaction: 0.15, timingSigma: 0.036, power: [0.2, 0.6], aggression: 0.35, chop: 0.08, pivot: 0.35, spinRead: 0.88 } },
   { id: 'dificil', label: 'Difícil', speed: 3.0, time: 0.96, forgiveness: 1.15,
     ai: { reaction: 0.11, timingSigma: 0.027, power: [0.4, 0.85], aggression: 0.7, chop: 0.05, pivot: 0.55, spinRead: 0.95 } },
+  { id: 'real', label: 'Tempo real', speed: 3.4, time: 1, forgiveness: 1,
+    ai: { reaction: 0.08, timingSigma: 0.02, power: [0.5, 1], aggression: 0.85, chop: 0.04, pivot: 0.7, spinRead: 0.98 } },
 ];
