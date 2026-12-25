@@ -19,7 +19,7 @@ export interface Look {
 }
 export interface Athlete { id: AthleteId; name: string; country: string; lefty: boolean; penhold?: boolean; look: Look; /** Estilo de jogo: nome, frase do menu e números. */ plays: string; about: string; style: Style }
 
-const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix', 'fan', 'malong', 'harimoto'] as const;
+const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix', 'fan', 'malong', 'harimoto', 'lin'] as const;
 export type AthleteId = (typeof IDS)[number];
 
 export const ATHLETES: Record<AthleteId, Athlete> = {
@@ -70,5 +70,11 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     plays: 'Colado na mesa', about: 'Bate a bola subindo e não dá tempo de respirar.',
     style: style({ bh: 1.07, control: 1.02, near: 1, attack: 0.08, flick: 0.25, banana: 0.6, pivot: -0.25, lob: 0.1, chop: 0.1 }),
     look: { shirt: '#f04e7a', sleeve: '#1d1f45', trim: '#ffffff', shorts: '#1d1f45', skin: '#f0c29c', hair: '#1a1514', shoe: '#ffffff', hairStyle: 'spiky', pattern: 'sash', accent: ['#1d1f45'], name: 'HARIMOTO', country: 'JPN' },
+  },
+  lin: {
+    id: 'lin', name: 'Lin Yun-Ju', country: 'TPE', lefty: true,
+    plays: 'Mãos rápidas', about: 'Pernas leves, abre o ponto cedo e muda a direção.',
+    style: style({ feet: 1.08, control: 1.04, curve: 1.2, near: 0.6, attack: 0.04, flick: 0.35, banana: 0.7, angle: 0.06, side: 0.1 }),
+    look: { shirt: '#63bdf0', sleeve: '#ffffff', trim: '#17386b', shorts: '#17386b', skin: '#f4caa6', hair: '#181416', shoe: '#ffffff', hairStyle: 'bowl', pattern: 'sides', accent: ['#ffffff'], build: 0.93, name: 'LIN YUN-JU', country: 'TPE' },
   },
 };
