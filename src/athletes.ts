@@ -19,7 +19,7 @@ export interface Look {
 }
 export interface Athlete { id: AthleteId; name: string; country: string; lefty: boolean; penhold?: boolean; look: Look; /** Estilo de jogo: nome, frase do menu e números. */ plays: string; about: string; style: Style }
 
-const IDS = ['hugo', 'wang', 'truls', 'alexis'] as const;
+const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix'] as const;
 export type AthleteId = (typeof IDS)[number];
 
 export const ATHLETES: Record<AthleteId, Athlete> = {
@@ -46,5 +46,11 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     plays: 'Forehand pesado', about: 'Topspin carregado, muito pivô e muita perna.',
     style: style({ fh: 1.1, bh: 0.97, spin: 1.06, feet: 1.06, control: 0.97, near: -0.2, attack: 0.1, pivot: 0.25, chop: 0.1 }),
     look: { shirt: '#f6f4ee', sleeve: '#2a4fc4', trim: '#22398f', shorts: '#22398f', skin: '#efbd99', hair: '#8b5b36', shoe: '#ef4444', hairStyle: 'curly', pattern: 'sides', accent: ['#ef4444'], name: 'A. LEBRUN', country: 'FRA' },
+  },
+  felix: {
+    id: 'felix', name: 'Félix Lebrun', country: 'FRA', lefty: false, penhold: true,
+    plays: 'Saque e primeira bola', about: 'Saque com muito efeito e backhand veloz perto da mesa.',
+    style: style({ bh: 1.06, spin: 1.05, curve: 1.3, feet: 1.03, near: 0.45, attack: 0.06, flick: 0.2, banana: 0.4, side: 0.1, serve: { back: 0.6, top: 0.3, short: 0.8, side: 0.95 } }),
+    look: { shirt: '#2b3a9e', sleeve: '#ef4444', trim: '#ffffff', shorts: '#f2f0ea', skin: '#f3c8a9', hair: '#54361f', shoe: '#ef4444', hairStyle: 'mop', pattern: 'chevron', accent: ['#ef4444'], glasses: '#15131a', build: 0.93, name: 'F. LEBRUN', country: 'FRA' },
   },
 };
