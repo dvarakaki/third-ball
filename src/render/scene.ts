@@ -7,10 +7,43 @@ const FLOOR = '#1b8a7a', LANE = '#1f9886', TABLE_TOP = '#1c2f63', TABLE_IN = '#2
 const P = (x: number, y: number, z: number) => ({ x, y, z });
 const quad = (x0: number, x1: number, y: number, z0: number, z1: number) => [P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)];
 
+const ROWS = 6;
+const seats: { x: number; y: number; z: number; j: number }[][] = [];
+{
+  let q = 11;
+  const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  for (let r = 0; r < ROWS; r++) {
+    const list: (typeof seats)[0] = [];
+    const y = 0.95 + r * 0.5, d = 5 + r * 0.8, e = 8.2 + r * 0.85;
+    for (const s of [-1, 1]) {
+      for (let x = -d; x <= d; x += 0.6) if (rnd() < 0.93) list.push({ x: x + rnd() * 0.1, y, z: s * e, j: rnd() * 6.3 });
+      for (let z = -7.6; z <= 7.6; z += 0.6) if (rnd() < 0.93) list.push({ x: s * d, y, z: z + rnd() * 0.1, j: rnd() * 6.3 });
+    }
+    seats.push(list);
+  }
+}
+const TONES = ['#0c2f35', '#0d333a', '#0e383f', '#0f3d44', '#104249', '#11474e'];
+
 export function drawArena(pen: Pen, t: number, cheer: number): void {
   const c = pen.c;
   c.fillStyle = INK;
   c.fillRect(0, 0, pen.w, pen.h);
+  for (let r = ROWS - 1; r >= 0; r--) {
+    c.beginPath();
+    for (const p of seats[r]) {
+      const o = pen.at({ x: p.x, y: p.y + cheer * 0.22 * Math.max(0, Math.sin(t * 9 + p.j)), z: p.z });
+      if (o.d < 1 || o.x < -60 || o.x > pen.w + 60 || o.y < -60) continue;
+      const k = o.s;
+      c.moveTo(o.x + 0.13 * k, o.y);
+      c.arc(o.x, o.y, 0.13 * k, 0, Math.PI * 2);
+      c.moveTo(o.x - 0.23 * k, o.y + 0.75 * k);
+      c.lineTo(o.x - 0.23 * k, o.y + 0.38 * k);
+      c.arc(o.x, o.y + 0.38 * k, 0.23 * k, Math.PI, 0);
+      c.lineTo(o.x + 0.23 * k, o.y + 0.75 * k);
+    }
+    c.fillStyle = TONES[ROWS - 1 - r];
+    c.fill();
+  }
   const { halfW: W, halfL: L, barrierH: H } = COURT;
   pen.poly(quad(-W, W, 0, -L, L), FLOOR);
   pen.poly(quad(-1.9, 1.9, 0, -L, L), LANE);
