@@ -1,5 +1,6 @@
+import { type V3 } from './ball';
 import { type Target } from './solver';
-import { type Shot } from './shots';
+import { type BallKind, type Shot } from './shots';
 import { type StrokeType } from './strokes';
 
 /** O que um controlador (humano, IA ou rede) quer fazer neste tick. */
@@ -41,3 +42,19 @@ export interface Racket {
   pend: { x: number; y: number; best: number; at: number } | null;
   missed: number; // id do último plano já resolvido
 }
+/** Previsão do ponto de contato ideal, refeita a cada evento da bola. */
+export interface Plan {
+  id: number;
+  time: number;
+  pos: V3;
+  incomingTop: number;
+  /** 0..1: bola rápida encurta a janela de tempo do golpe. */
+  pressure: number;
+  hand: Hand;
+  /** Lado natural da bola em relação ao corpo; `mid` aceita os dois. */
+  zone: Hand | 'mid';
+  /** Forehand no canto do backhand. */
+  pivot: boolean;
+  kind: BallKind;
+}
+export type Hand = 'fh' | 'bh';
