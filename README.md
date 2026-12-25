@@ -87,3 +87,5 @@ src/
   main.ts    game loop
 tests/       unit tests and simulated matches
 ```
+
+Read more in [Architecture](docs/architecture.md) and [Tuning and balancing](docs/balancing.md).
