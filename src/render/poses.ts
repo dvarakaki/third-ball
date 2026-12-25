@@ -49,6 +49,7 @@ export const READY_FEET: Feet = { w: 0.37, l: -0.05, r: 0.08 };
 export const WIN = key({ hand: [0.26, 0.2, -0.26], tip: [-0.1, 1, -0.1], free: [-0.27, 0.22, -0.22], elbow: [0.6, -0.7, 0], crouch: 0.02, lean: 0.02 });
 export const LOSE = key({ hand: [0.24, -0.5, -0.05], tip: [0, -1, -0.2], free: [-0.24, -0.5, 0], elbow: [0.4, 0, 1], crouch: 0, lean: 0.2 });
 const FH_FEET: Feet = { w: 0.42, l: -0.12, r: 0.2 };
+const BH_FEET: Feet = { w: 0.4, l: 0.02, r: 0.03 };
 /** Bola curta: o pé direito entra embaixo da mesa. */
 const STEP: Feet = { w: 0.27, l: 0.12, r: -0.3 };
 
@@ -121,7 +122,15 @@ const FH: Partial<Record<Shot, Stroke>> = {
   },
 };
 
+const BH_IN: A3 = [-0.24, -0.2, -0.3], BH_OUT: A3 = [-0.42, -0.2, -0.06];
 const BH: Partial<Record<Shot, Stroke>> = {
+  // Topspin de backhand: raquete no umbigo com a ponta para trás, cotovelo à frente, o antebraço abre
+  drive: {
+    feet: BH_FEET, follow: 0.22,
+    back: key({ hand: [-0.1, -0.35, -0.24], tip: [-0.65, -0.45, 0.45], face: [0.1, -0.5, -1], elbow: [0.9, -0.1, -0.5], free: BH_IN, yaw: 0.42, hips: 0.2, crouch: 0.22, lean: 0.72, side: -0.05, weight: -0.5 }),
+    hit: key({ tip: [-0.85, 0.25, -0.4], face: [0.1, -0.42, -1], elbow: [0.9, -0.4, -0.1], free: [-0.3, -0.2, -0.24], yaw: 0.12, hips: 0.02, crouch: 0.15, lean: 0.58, weight: 0 }),
+    end: key({ hand: [0.36, 0.1, -0.42], tip: [0.55, 0.65, -0.5], face: [0.6, -0.6, -0.55], elbow: [0.7, -0.7, 0], free: BH_OUT, yaw: -0.36, hips: -0.18, crouch: 0.1, lean: 0.48, side: 0.04, weight: 0.5 }),
+  },
 };
 
 export const strokeOf = (shot: Shot, hand: 'fh' | 'bh'): Stroke | undefined => (hand === 'fh' ? FH : BH)[shot];
