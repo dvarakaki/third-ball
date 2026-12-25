@@ -9,11 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Play online on GitHub Pages, updated after every change that passes CI
+- Overall rating from 0 to 99 for each athlete on the selection screen, with new skill ratings based on their level in December 2026
 
 ### Changed
 
 - Players resemble their real counterparts: each one has his own face, hair, beard or glasses, measured from official portraits
-- Kits, skin tones and builds are closer to the real ones
+- Kits, skin tones and builds are closer to the real ones, and the collar sits around the neck from any angle
 - Players move in and out much more: they drop back when the ball goes up, step back to recover after each stroke and step into the next one
 - New logo: the third round letter of the name is the ball, on the menu, the court barriers, the browser tab and the READMEs
 - The production build uses relative paths, so it can be served from any folder
