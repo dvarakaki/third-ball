@@ -53,4 +53,23 @@ export class Pen {
     c.fill();
   }
 
+  /** Casca convexa de esferas projetadas: membros, tronco e tênis saem todos daqui. */
+  blob(balls: [P, number][], fill: string): void {
+    const pts: { x: number; y: number }[] = [];
+    for (const [p, r] of balls) {
+      const o = this.at(p), R = r * o.s, n = 26;
+      for (let i = 0; i < n; i++) pts.push({ x: o.x + R * Math.cos((i * 2 * Math.PI) / n), y: o.y + R * Math.sin((i * 2 * Math.PI) / n) });
+    }
+    pts.sort((a, b) => a.x - b.x || a.y - b.y);
+    const half = (list: typeof pts) => {
+      const h: typeof pts = [];
+      for (const p of list) {
+        while (h.length > 1 && (h[h.length - 1].x - h[h.length - 2].x) * (p.y - h[h.length - 2].y) - (h[h.length - 1].y - h[h.length - 2].y) * (p.x - h[h.length - 2].x) <= 0) h.pop();
+        h.push(p);
+      }
+      h.pop();
+      return h;
+    };
+    this.path([...half(pts), ...half(pts.reverse())], fill);
+  }
 }
