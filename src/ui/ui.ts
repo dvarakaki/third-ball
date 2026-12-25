@@ -28,6 +28,11 @@ export interface UiHandlers { start(): void; resume(): void; pause(): void; quit
 
 const $ = <T extends HTMLElement>(root: ParentNode, sel: string) => root.querySelector<T>(sel)!;
 
+export const REASON: Record<string, string> = {
+  net: 'Na rede', out: 'Para fora', doubleBounce: 'Dois quiques', ownSide: 'Quicou no próprio lado',
+  serveFault: 'Falta no saque', ace: 'Ace', winner: 'Winner',
+};
+
 /** O que o jogador sente ao escolher alguém, de 0 a 1 na faixa que existe no elenco. */
 const ATTRS: [string, (s: Style) => number][] = [
   ['Forehand', (s) => s.fh], ['Backhand', (s) => s.bh], ['Efeito', (s) => (s.spin + 1 + (s.curve - 1) * 0.2) / 2],
@@ -77,6 +82,7 @@ export class Ui {
   private hud: HTMLElement;
   private pauseEl: HTMLElement;
   private endEl: HTMLElement;
+  private msgTimer = 0;
   private leaveTimer = 0;
   private duel: Duel;
   private shown: Partial<Record<'me' | 'foe', Athlete['id']>> = {};
@@ -261,6 +267,15 @@ export class Ui {
     note.textContent = gp === null ? '' : `${s.matchPoint ? 'Match point' : 'Game point'} ${who[gp].country}`;
     if (gp !== null && !note.classList.contains('on')) enter(note, { scale: 1.25 }, 420, 120, SPRING);
     note.classList.toggle('on', gp !== null);
+  }
+
+  message(big: string, small = '', secs = 1.7): void {
+    const el = $(this.hud, '.msg');
+    $(el, 'strong').textContent = big;
+    $(el, 'span').textContent = small;
+    el.classList.add('on');
+    clearTimeout(this.msgTimer);
+    this.msgTimer = window.setTimeout(() => el.classList.remove('on'), secs * 1000);
   }
 
 }
