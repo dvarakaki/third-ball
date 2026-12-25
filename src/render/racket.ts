@@ -4,7 +4,7 @@ import type { Joints } from './rig';
 
 type V = THREE.Vector3;
 type Outline = [number, number][];
-const RED = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478', EDGE = '#b59060', GRIP = '#b27a43';
+const RED = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478', EDGE = '#b98a52', GRIP = '#b27a43';
 
 /** Raio da lâmina (m). Os contornos abaixo são em raios: x para o lado, y para a ponta. */
 const R = 0.108;
@@ -28,13 +28,22 @@ export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam:
   const x = new THREE.Vector3().crossVectors(y, z);
   const sees = cam.clone().sub(j.blade).dot(z) > 0, e = sees ? 1 : -1;
   const at = (px: number, py: number, pz: number) => j.blade.clone().addScaledVector(x, px).addScaledVector(y, py).addScaledVector(z, pz * e);
-  /** Camada chapada. */
-  const layer = (half: Outline, k: number, dz: number, color: string) => pen.path(mirror(half).map(([a, b]) => pen.at(at(a * R * k, b * R * k, dz))), color);
+  const px = pen.at(j.blade).s, c = pen.c;
+  /** Camada chapada; o traço da mesma cor dá espessura quando a raquete está de perfil. */
+  const layer = (half: Outline, k: number, dz: number, color: string) => {
+    pen.path(mirror(half).map(([a, b]) => pen.at(at(a * R * k, b * R * k, dz))), color);
+    c.strokeStyle = color;
+    c.lineWidth = 0.006 * px;
+    c.lineJoin = 'round';
+    c.stroke();
+  };
   const rubber = hex ? HEX : OVAL, blade = [...rubber, ...SHOULDER];
 
   pen.blob([[at(0, -0.09, 0), 0.016], [at(0, -0.215, 0), 0.019]], GRIP);
-  layer(blade, 1, -0.012, EDGE);
-  layer(blade, 1, 0, WOOD);
-  layer(rubber, 0.926, 0.008, sees ? RED : BLACK);
+  layer(rubber, 0.96, -0.009, sees ? BLACK : RED);
+  layer(blade, 0.98, -0.003, EDGE);
+  layer(blade, 0.98, 0.002, WOOD);
+  layer(rubber, 0.92, 0.008, sees ? RED : BLACK);
+
   pen.dot(j.hand[1], 0.045, skin);
 }
