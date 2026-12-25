@@ -1,4 +1,4 @@
-import { AIR, BALL, CONTACT_Y, G, NET, TABLE } from './constants';
+import { AIR, BALL, CONTACT_Y, COURT, G, NET, TABLE } from './constants';
 
 export interface V3 { x: number; y: number; z: number }
 export interface Ball { p: V3; v: V3; w: V3 }
@@ -153,4 +153,9 @@ export function stepBall(b: Ball, dt: number, out?: BallEvent[]): void {
     }
   }
 
+  // Barreiras da quadra
+  if (p.y < COURT.barrierH) {
+    if (Math.abs(p.x) > COURT.halfW && Math.abs(px) <= COURT.halfW) { v.x *= -0.4; p.x = Math.sign(p.x) * COURT.halfW; }
+    if (Math.abs(p.z) > COURT.halfL && Math.abs(pz) <= COURT.halfL) { v.z *= -0.4; p.z = Math.sign(p.z) * COURT.halfL; }
+  }
 }
