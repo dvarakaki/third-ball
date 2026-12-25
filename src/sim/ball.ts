@@ -130,6 +130,13 @@ export function stepBall(b: Ball, dt: number, out?: BallEvent[]): void {
       p.z = z + v.z * rem;
       out?.push({ type: 'table', side: z >= 0 ? 0 : 1, x, z, speed });
     }
+  } else if (p.y < CONTACT_Y && p.y > TABLE.top - TABLE.thick - BALL.r) {
+    // Lateral do tampo
+    const hw = TABLE.halfW + BALL.r, hl = TABLE.halfL + BALL.r;
+    if (Math.abs(p.x) < hw && Math.abs(p.z) < hl) {
+      if (Math.abs(pz) >= hl) { v.z *= -0.6; p.z = Math.sign(pz) * hl; }
+      else if (Math.abs(px) >= hw) { v.x *= -0.6; p.x = Math.sign(px) * hw; }
+    }
   }
 
 }
