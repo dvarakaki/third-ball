@@ -73,7 +73,7 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     id: 'lin', name: 'Lin Yun-Ju', country: 'TPE', lefty: true,
     plays: 'Mãos rápidas', about: 'Pernas leves, abre o ponto cedo e muda a direção.',
     style: style({ feet: 1.08, control: 1.04, curve: 1.2, near: 0.6, attack: 0.04, flick: 0.35, banana: 0.7, angle: 0.06, side: 0.1 }),
-    look: { shirt: '#63bdf0', sleeve: '#ffffff', trim: '#17386b', shorts: '#17386b', skin: '#efc39d', shoe: '#ffffff', head: HEADS.lin, build: 0.94, pattern: 'sides', accent: ['#ffffff'], name: 'LIN YUN-JU', country: 'TPE' },
+    look: { shirt: '#5e2c91', sleeve: '#e2307f', trim: '#ffffff', shorts: '#1b1e2b', skin: '#efc39d', shoe: '#ffffff', head: HEADS.lin, build: 0.94, pattern: 'sides', accent: ['#e2307f'], name: 'LIN YUN-JU', country: 'TPE' },
   },
   ovtcharov: {
     id: 'ovtcharov', name: 'Dimitrij Ovtcharov', country: 'GER', lefty: false,
