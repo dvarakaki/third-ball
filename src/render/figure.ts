@@ -76,6 +76,13 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
       for (const l of style.crown) lock(l, look.hair);
       cap();
       face();
+      if (look.beard) {
+        const c = pen.c;
+        c.globalAlpha = 0.42;
+        pen.blob([[H(-0.062, -0.026, 0.04), 0.01], [H(-0.036, -0.074, 0.045), 0.022], [H(0, -0.086, 0.045), 0.022], [H(0.036, -0.074, 0.045), 0.022], [H(0.062, -0.026, 0.04), 0.01]], look.hair);
+        c.globalAlpha = 1;
+        pen.blob([[H(-0.036, -0.006, 0.085), 0.03], [H(0.036, -0.006, 0.085), 0.03], [H(0, -0.022, 0.09), 0.022]], look.skin);
+      }
       // costeletas fecham o rosto dos lados
       for (const s of [-1, 1]) pen.blob([[H(s * 0.074, 0.074, 0.026), 0.026], [H(s * 0.086, 0.014, 0.014), 0.009]], look.hair);
       if (look.band) pen.blob([[H(-0.08, 0.05, 0.03), 0.0095], [H(0, 0.052, 0.085), 0.0095], [H(0.08, 0.05, 0.03), 0.0095]], look.band);
