@@ -48,6 +48,9 @@ export const READY = key({});
 export const READY_FEET: Feet = { w: 0.37, l: -0.05, r: 0.08 };
 export const WIN = key({ hand: [0.26, 0.2, -0.26], tip: [-0.1, 1, -0.1], free: [-0.27, 0.22, -0.22], elbow: [0.6, -0.7, 0], crouch: 0.02, lean: 0.02 });
 export const LOSE = key({ hand: [0.24, -0.5, -0.05], tip: [0, -1, -0.2], free: [-0.24, -0.5, 0], elbow: [0.4, 0, 1], crouch: 0, lean: 0.2 });
+/** Saque: de lado para a mesa, raquete perto da bola. */
+export const SERVE_READY = key({ hand: [0.2, -0.16, -0.3], tip: [-0.4, 0.2, -0.8], face: [-0.5, 0.6, -0.6], yaw: -0.6, hips: -0.6, crouch: 0.12, lean: 0.6 });
+
 const FH_FEET: Feet = { w: 0.42, l: -0.12, r: 0.2 };
 const BH_FEET: Feet = { w: 0.4, l: 0.02, r: 0.03 };
 /** Bola curta: o pé direito entra embaixo da mesa. */
@@ -184,6 +187,14 @@ const BH: Record<Shot, Stroke> = {
     hit: key({ tip: [-0.9, 0.22, -0.3], face: [0.05, -0.32, -1], elbow: [0.9, -0.4, -0.1], yaw: 0.12, hips: 0.04, crouch: 0.17, lean: 0.62 }),
     end: key({ hand: [0.04, 0.02, -0.08], tip: [-0.85, 0.25, -0.4], face: [0.08, -0.42, -1], elbow: [0.9, -0.4, -0.1], yaw: 0.06, hips: 0, crouch: 0.17, lean: 0.64 }),
   },
+};
+
+/** Saque pêndulo: cotovelo alto, raquete pendurada, varre a bola na frente da barriga. */
+export const SERVE: Stroke = {
+  feet: { w: 0.34, l: -0.2, r: 0.2 }, follow: 0.24, touch: true,
+  back: key({ hand: [0.42, 0.06, 0.12], tip: [0.55, 0.6, 0.5], face: [-0.4, 0.3, -0.8], elbow: [0.7, 0.1, 0.6], free: [-0.12, 0.04, -0.42], yaw: -1.15, hips: -0.95, crouch: 0.08, lean: 0.5, side: 0.1, weight: 0.8 }),
+  hit: key({ tip: [0.1, -0.95, -0.35], face: [-0.6, 0.15, -0.8], elbow: [0.9, 0.35, 0.2], free: [-0.3, -0.12, -0.2], yaw: -0.5, hips: -0.4, crouch: 0.17, lean: 0.72, weight: 0 }),
+  end: key({ hand: [-0.2, 0.04, 0.08], tip: [-0.85, -0.3, 0.2], face: [-0.4, 0.3, 0.85], elbow: [0.8, 0.2, -0.4], free: [-0.38, -0.14, -0.04], yaw: 0.1, hips: 0.05, crouch: 0.17, lean: 0.66, weight: -0.7 }),
 };
 
 export const strokeOf = (shot: Shot, hand: 'fh' | 'bh'): Stroke => (hand === 'fh' ? FH : BH)[shot];
