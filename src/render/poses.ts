@@ -137,6 +137,12 @@ const BH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [-0.88, 0.05, -0.4], face: [0.08, -0.3, -1], elbow: [0.9, -0.4, -0.1], free: [-0.32, -0.2, -0.24], yaw: 0.12, hips: 0, crouch: 0.18, lean: 0.52, weight: 0 }),
     end: key({ hand: [0.36, 0.26, -0.34], tip: [0.45, 0.85, -0.25], face: [0.65, -0.5, -0.55], elbow: [0.8, -0.5, 0], free: BH_OUT, yaw: -0.42, hips: -0.2, crouch: 0.05, lean: 0.32, side: 0.05, weight: 0.5 }),
   },
+  smash: {
+    feet: BH_FEET, follow: 0.24,
+    back: key({ hand: [-0.2, 0.02, -0.16], tip: [-0.65, 0.5, 0.35], face: [0, -0.1, -1], elbow: [0.8, 0.1, -0.5], free: BH_IN, yaw: 0.72, hips: 0.4, crouch: 0.08, lean: 0.4, weight: -0.8 }),
+    hit: key({ tip: [-0.8, 0.45, -0.3], face: [0.08, -0.4, -1], elbow: [0.9, -0.2, -0.1], free: [-0.34, -0.12, -0.2], yaw: 0.15, hips: 0, crouch: 0.05, lean: 0.4, weight: 0 }),
+    end: key({ hand: [0.42, -0.08, -0.34], tip: [0.8, -0.1, -0.5], face: [0.6, -0.6, -0.5], elbow: [0.6, -0.8, 0.2], free: BH_OUT, yaw: -0.5, hips: -0.25, crouch: 0.12, lean: 0.56, weight: 0.8 }),
+  },
 };
 
 export const strokeOf = (shot: Shot, hand: 'fh' | 'bh'): Stroke | undefined => (hand === 'fh' ? FH : BH)[shot];
