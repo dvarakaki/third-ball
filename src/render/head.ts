@@ -215,6 +215,19 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
   c.fill();
   c.save();
   c.clip();
+  if (h.fade) {
+    // lados raspados: a pele aparece aos poucos, de cima para baixo
+    for (const s of [-1, 1]) {
+      const arc = Array.from({ length: 32 }, (_, i) => s * (56 + i * 4)).filter((a) => Math.abs(((a - turn + 900) % 360) - 180) < 89);
+      if (arc.length < 2) continue;
+      // o degradê começa no ponto mais baixo da borda, para ela não aparecer com a cabeça inclinada
+      const low = arc.reduce((a, b) => (over(b, 52).y > over(a, 52).y ? b : a)), hi = over(low, 52), lo = over(low, -4), g = c.createLinearGradient(hi.x, hi.y, lo.x, lo.y);
+      g.addColorStop(0, `${tone}00`); g.addColorStop(1, tone);
+      wash(h.fade);
+      pen.path([...arc.map((a) => over(a, 54)), ...arc.reverse().map((a) => over(a, -70))], g);
+      wash(1);
+    }
+  }
   if (px > 0.18) for (let i = 0; i < 46; i++) {
     // fios: seguem o penteado, do redemoinho até a linha do cabelo
     const a = -180 + (i + noise(i) * 0.8) * 7.9, d = ((a - turn + 540) % 360) - 180;
