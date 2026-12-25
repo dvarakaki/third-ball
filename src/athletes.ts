@@ -19,7 +19,7 @@ export interface Look {
 }
 export interface Athlete { id: AthleteId; name: string; country: string; lefty: boolean; penhold?: boolean; look: Look; /** Estilo de jogo: nome, frase do menu e números. */ plays: string; about: string; style: Style }
 
-const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix'] as const;
+const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix', 'fan'] as const;
 export type AthleteId = (typeof IDS)[number];
 
 export const ATHLETES: Record<AthleteId, Athlete> = {
@@ -52,5 +52,11 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     plays: 'Saque e primeira bola', about: 'Saque com muito efeito e backhand veloz perto da mesa.',
     style: style({ bh: 1.06, spin: 1.05, curve: 1.3, feet: 1.03, near: 0.45, attack: 0.06, flick: 0.2, banana: 0.4, side: 0.1, serve: { back: 0.6, top: 0.3, short: 0.8, side: 0.95 } }),
     look: { shirt: '#2b3a9e', sleeve: '#ef4444', trim: '#ffffff', shorts: '#f2f0ea', skin: '#f3c8a9', hair: '#54361f', shoe: '#ef4444', hairStyle: 'mop', pattern: 'chevron', accent: ['#ef4444'], glasses: '#15131a', build: 0.93, name: 'F. LEBRUN', country: 'FRA' },
+  },
+  fan: {
+    id: 'fan', name: 'Fan Zhendong', country: 'CHN', lefty: false,
+    plays: 'Força dos dois lados', about: 'Golpes pesados e contra-ataque: quase não defende.',
+    style: style({ fh: 1.07, bh: 1.09, spin: 1.03, control: 0.98, feet: 0.98, near: 0.1, attack: 0.1, flick: 0.25, banana: 0.6, lob: 0.1, chop: 0.05 }),
+    look: { shirt: '#26222e', sleeve: '#e0342f', trim: '#ffd15c', shorts: '#17151d', skin: '#efbf98', hair: '#17130f', shoe: '#e0342f', hairStyle: 'crew', pattern: 'yoke', accent: ['#e0342f'], build: 1.12, name: 'FAN ZHENDONG', country: 'CHN' },
   },
 };
