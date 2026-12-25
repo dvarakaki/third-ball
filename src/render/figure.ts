@@ -26,6 +26,7 @@ function kit(pen: Pen, j: Joints, pattern: Pattern, colors: string[], z: number)
   c.clip();
   colors.forEach((color, i) => {
     if (pattern === 'yoke') quad([[-0.4, 0.42], [0, 0.4], [0.4, 0.42], [0.4, 0.8], [-0.4, 0.8]], color);
+    else if (pattern === 'sash') quad([[-0.3, 0.5], [-0.16, 0.62], [0.32, 0.1], [0.2, -0.04]], color);
   });
   c.restore();
 }
