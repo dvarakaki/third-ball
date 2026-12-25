@@ -1,0 +1,57 @@
+import type { Shot } from '../sim/shots';
+
+type A3 = [number, number, number];
+
+/**
+ * Técnica dos golpes, para um destro que olha para -z (+x é a sua direita, +z é atrás).
+ * Cada golpe tem três momentos: armação, contato e terminação. Todos descrevem o corpo inteiro.
+ */
+export interface Key {
+  /** Mão da raquete em relação ao centro dos ombros (m). No contato quem manda é a bola. */
+  hand: A3;
+  /** Para onde aponta a ponta da raquete. */
+  tip: A3;
+  /** Normal da borracha que bate: -z é a mesa, +y é raquete aberta, -y é fechada. */
+  face: A3;
+  /** Para onde aponta o cotovelo. */
+  elbow: A3;
+  /** Mão livre em relação ao centro dos ombros. */
+  free: A3;
+  /** Giro dos ombros e do quadril (rad): negativo abre para a direita. */
+  yaw: number;
+  hips: number;
+  /** Quanto os joelhos dobram (m) e o tronco cai para a frente (rad). */
+  crouch: number;
+  lean: number;
+  /** Inclinação lateral do tronco e peso: -1 perna esquerda, +1 perna direita. */
+  side: number;
+  weight: number;
+}
+/** Base: meia abertura e quanto cada pé recua (+) ou avança (-). */
+export interface Feet { w: number; l: number; r: number }
+export interface Stroke {
+  back: Key; hit: Key; end: Key; feet: Feet;
+  /** A terminação é medida a partir do contato (golpes de toque) e não do corpo. */
+  touch?: boolean;
+  /** Duração da terminação (s). */
+  follow: number;
+}
+
+const BASE: Key = {
+  hand: [0.13, -0.27, -0.36], tip: [-0.2, 0.4, -1], face: [-1, 0, -0.25], elbow: [0.6, -0.8, 0.3], free: [-0.2, -0.24, -0.32],
+  yaw: 0, hips: 0, crouch: 0.13, lean: 0.62, side: 0, weight: 0,
+};
+const key = (k: Partial<Key>): Key => ({ ...BASE, ...k });
+
+/** Posição de espera: baixo, raquete à frente do corpo, ponta para a mesa. */
+export const READY = key({});
+export const READY_FEET: Feet = { w: 0.37, l: -0.05, r: 0.08 };
+export const WIN = key({ hand: [0.26, 0.2, -0.26], tip: [-0.1, 1, -0.1], free: [-0.27, 0.22, -0.22], elbow: [0.6, -0.7, 0], crouch: 0.02, lean: 0.02 });
+export const LOSE = key({ hand: [0.24, -0.5, -0.05], tip: [0, -1, -0.2], free: [-0.24, -0.5, 0], elbow: [0.4, 0, 1], crouch: 0, lean: 0.2 });
+const FH: Partial<Record<Shot, Stroke>> = {
+};
+
+const BH: Partial<Record<Shot, Stroke>> = {
+};
+
+export const strokeOf = (shot: Shot, hand: 'fh' | 'bh'): Stroke | undefined => (hand === 'fh' ? FH : BH)[shot];
