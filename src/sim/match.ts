@@ -146,8 +146,8 @@ const FLICK = 1.5;
 /** Quanto do estilo colado na mesa vale para quem joga com o mouse. */
 const HUMAN_NEAR = 0.3;
 const MIN_Z = TABLE.halfL + 0.28;
-/** Base neutra. */
-const HOME = 2;
+/** Base neutra e recuo máximo. */
+const HOME = 2, FAR = 3.6;
 
 export interface Stats { winners: [number, number]; aces: [number, number]; topSpeed: [number, number]; longestRally: number; points: number }
 
@@ -194,10 +194,16 @@ export class Match {
     return this.players[s].racket && n > 0 ? n * HUMAN_NEAR : n;
   }
 
-  /** Onde esperar a resposta da bola que acabou de sair. */
+  /**
+   * Onde esperar a resposta da bola que acabou de sair.
+   * Quem estava longe volta só parte do caminho a cada golpe.
+   */
   private settle(s: Side, shot: Shot): void {
-    const p = this.players[s];
-    p.home = shot === 'lob' || shot === 'chop' || (shot === 'loop' && p.home > HOME) ? 2.9 : HOME;
+    const p = this.players[s], far = FAR;
+    const now = Math.min(far, Math.abs(p.z));
+    let home = lerp(HOME, now, shot === 'loop' ? 0.75 : 0.45);
+    if (shot === 'lob' || shot === 'chop') home = Math.max(home, 2.9);
+    p.home = clamp(home, 1.8, far);
   }
 
   private setPhase(p: Phase): void {
