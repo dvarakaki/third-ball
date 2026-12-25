@@ -1,3 +1,4 @@
+import { lerp } from './ball';
 import type { Swing3 } from './impact';
 import type { StrokeType } from './strokes';
 
@@ -45,5 +46,18 @@ export function shotMotion(shot: Shot, v: number, up: number, side: number, hand
     case 'chop': return { drive: 0.6 + 0.45 * v, brush: -(5 + 2.4 * v), side: side * v * 1.4, soft: 0.5 };
     case 'drop': return { drive: 0, brush: -3, side: 0, soft: 1 };
     case 'block': return { drive: 0.75, brush: 0.8, side: 0, soft: 0.2 };
+  }
+}
+
+/** Profundidade do alvo (m depois da rede) e abertura lateral máxima. */
+export function shotAim(shot: Shot, power: number): { depth: number; wide: number } {
+  switch (shot) {
+    case 'drop': return { depth: 0.42, wide: 0.45 };
+    case 'push': return { depth: lerp(0.75, 1.12, power), wide: 0.6 };
+    case 'chop': return { depth: 1.1, wide: 0.55 };
+    case 'lob': return { depth: 1.12, wide: 0.45 };
+    case 'smash': return { depth: lerp(1.0, 1.2, power), wide: 0.66 };
+    case 'flick': case 'chiquita': return { depth: lerp(0.95, 1.15, power), wide: 0.64 };
+    default: return { depth: lerp(0.98, 1.2, power), wide: 0.62 };
   }
 }
