@@ -7,6 +7,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-0e574f)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-213873)
 
+English | [Português](README.pt-BR.md)
+
 <img src="docs/images/rally.gif" alt="A 21-shot rally between two athletes" width="720">
 
 </div>
