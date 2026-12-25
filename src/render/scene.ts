@@ -63,6 +63,17 @@ export function drawArena(pen: Pen, t: number, cheer: number): void {
   }
 }
 
+/** Contador do rali pintado no chão, ao lado da mesa. */
+export function drawRally(pen: Pen, n: number, pulse: number): void {
+  if (n < 3) return;
+  const hot = n >= 12 ? CORAL : CREAM, u = P(0, 0, -1), r = P(1, 0, 0), s = 1 + 0.16 * pulse;
+  pen.c.globalAlpha = 0.9;
+  pen.text(String(n), P(-2.05, 0, 0.1), r, u, 1.15 * s, hot);
+  pen.c.globalAlpha = 0.7;
+  pen.text('RALI', P(-2.05, 0, 0.85), r, u, 0.3, CREAM, 600);
+  pen.c.globalAlpha = 1;
+}
+
 export function drawTableShadow(pen: Pen): void {
   pen.poly(quad(-TABLE.halfW - 0.1, TABLE.halfW + 0.02, 0, -TABLE.halfL + 0.1, TABLE.halfL + 0.12), 'rgb(11 43 49 / .3)');
 }
