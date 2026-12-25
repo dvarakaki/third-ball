@@ -106,3 +106,10 @@ export class AiController implements Controller {
     return { ...idle, aim: this.aim, sideSpin: this.side, hold: hold ? this.stroke : null };
   }
 }
+
+export interface Level { id: string; label: string; speed: number; ai: AiProfile; /** Velocidade do tempo e tolerância para o jogador. */ time: number; forgiveness: number }
+
+export const LEVELS: Level[] = [
+  { id: 'facil', label: 'Fácil', speed: 2.1, time: 0.86, forgiveness: 1.7,
+    ai: { reaction: 0.2, timingSigma: 0.046, power: [0.05, 0.35], aggression: 0.1, chop: 0.1, pivot: 0.15, spinRead: 0.7 } },
+];
