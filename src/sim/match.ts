@@ -283,7 +283,7 @@ export class Match {
     }
     // bola que sobe muito é esperada lá em cima; quem defende recuado espera mais atrás
     const wantY = apex > 1.24 ? Math.min(1.42, apex - 0.05) : TABLE.top + 0.24;
-    const { feet, pivot } = this.style(s), near = this.near(s);
+    const { feet, pivot, banana } = this.style(s), near = this.near(s);
     const wantZ = (me.deep ? 2.6 : 1.75) - 0.25 * near;
     for (const { i, b: c } of path) {
       const az = c.p.z * k;
@@ -312,6 +312,10 @@ export class Match {
       if (want > 0 && best.zone !== 'fh' && best.time - this.time > need && this.rng.next() < want) {
         best.pivot = best.zone === 'bh';
         best.hand = 'fh';
+      }
+      if (this.config[s].pivot && banana > 0 && best.kind === 'short' && this.rng.next() < banana) {
+        best.hand = 'bh';
+        best.pivot = false;
       }
       if (!me.swing || me.swing.done) me.hand = best.hand;
     }
