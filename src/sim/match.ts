@@ -2,6 +2,7 @@ import { type V3 } from './ball';
 import { type Target } from './solver';
 import { type BallKind, type Shot } from './shots';
 import { type Swing3 } from './impact';
+import { type Style } from './style';
 import { type StrokeType } from './strokes';
 
 /** O que um controlador (humano, IA ou rede) quer fazer neste tick. */
@@ -81,4 +82,31 @@ export interface Swing {
   /** Movimento da raquete vindo do gesto. */
   motion?: Swing3;
   pivot?: boolean;
+}
+
+export interface PlayerState {
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+  hand: Hand;
+  hold: StrokeType | null;
+  charge: number;
+  swing: Swing | null;
+  plan: Plan | null;
+  racket: Racket | null;
+  /** Recuado, defendendo longe da mesa. */
+  deep: boolean;
+  /** Golpe que o corpo está armando. */
+  prep: Shot;
+}
+
+export interface PlayerConfig {
+  speed: number;
+  /** Multiplica as janelas de tempo (1 = profissional). */
+  forgiveness: number;
+  lefty?: boolean;
+  style?: Style;
+  /** 0..1: vontade de pivotar (só para a IA). */
+  pivot?: number;
 }
