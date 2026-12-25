@@ -1,10 +1,11 @@
 import { ATHLETES, type Athlete } from '../athletes';
 import { portrait } from '../render/portrait';
 import { LEVELS } from '../sim/ai';
+import type { Match } from '../sim/match';
 import type { Style } from '../sim/style';
 import { Duel } from './duel';
 import { ICON } from './icons';
-import { enter, setMotion, still } from './motion';
+import { SPRING, enter, setMotion, still } from './motion';
 
 export interface Settings { me: Athlete['id']; foe: Athlete['id']; level: string; bestOf: number; ring: boolean; motion: boolean; volume: number }
 
@@ -47,6 +48,10 @@ const half = (key: 'me' | 'foe', who: string) => `
     </div>
     <div class="faces">${Object.values(ATHLETES).map((a, i) => `<label style="--i:${i}" title="${a.name}"><input type="radio" name="${key}" value="${a.id}" aria-label="${a.name}, ${a.country}"><span data-face="${a.id}"></span></label>`).join('')}</div>
   </fieldset>`;
+
+const lum = (hex: string) => [1, 3, 5].reduce((t, i, n) => t + [0.2126, 0.7152, 0.0722][n] * (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2, 0);
+/** Cor do uniforme que aparece sobre os painéis escuros: a camisa ou, se for escura demais, um detalhe dela. */
+const kit = ({ look }: Athlete) => [look.shirt, look.sleeve, ...(look.accent ?? []), look.trim].find((c) => lum(c) > 0.17) ?? look.trim;
 
 const seg = (name: string, legend: string, opts: [string | number, string | number][]) => `
   <fieldset class="seg ${name}"><legend>${legend}</legend><div data-l="${legend}"><i class="pill"></i>${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"><span>${l}</span></label>`).join('')}</div></fieldset>`;
@@ -214,6 +219,48 @@ export class Ui {
     const btn = which === 'menu' ? this.menu : which === 'pause' ? this.pauseEl : which === 'end' ? this.endEl : null;
     if (btn) $<HTMLButtonElement>(btn, '.primary').focus({ preventScroll: true });
     else (document.activeElement as HTMLElement | null)?.blur();
+  }
+
+  score(m: Match, who: [Athlete, Athlete]): void {
+    const s = m.score;
+    this.hud.querySelectorAll<HTMLElement>('.who').forEach((l, i) => {
+      const serves = m.server === i && m.phase !== 'done';
+      // a bolinha do saque atravessa de um lado para o outro
+      if (serves && !l.classList.contains('serving')) enter($(l, '.serve'), { translate: `${i ? -90 : 90}px 0`, scale: 0.4 }, 380);
+      l.classList.toggle('serving', serves);
+      l.style.setProperty('--kit', kit(who[i]));
+      $(l, '.nm').textContent = who[i].name;
+      $(l, '.cc').textContent = who[i].country;
+      const pips = $(l, '.pips'), n = s.bestOf > 1 ? s.gamesToWin : 0;
+      if (pips.children.length !== n) pips.innerHTML = '<u></u>'.repeat(n);
+      [...pips.children].forEach((u, g) => {
+        const won = g < s.games[i];
+        if (won && !u.classList.contains('won')) enter(u, { scale: '2.2 1.7' }, 480, 0, SPRING);
+        u.classList.toggle('won', won);
+      });
+    });
+    this.hud.querySelectorAll<HTMLElement>('.pt').forEach((e, i) => {
+      const v = String(s.points[i]), old = e.dataset.v;
+      if (old === v) return;
+      e.dataset.v = v;
+      e.innerHTML = `<span>${v}</span>`;
+      if (old === undefined || still()) return;
+      // o número gira como num placar de mesa e o lado de quem pontuou acende
+      const gone = document.createElement('span'), up = v !== '0';
+      gone.textContent = old;
+      gone.setAttribute('aria-hidden', 'true');
+      e.append(gone);
+      gone.animate([{}, { translate: up ? '0 -100%' : '0 100%' }], { duration: 300, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).onfinish = () => gone.remove();
+      enter(e.firstElementChild!, { translate: up ? '0 100%' : '0 -100%' }, 300, 0, 'cubic-bezier(.6,0,.2,1)');
+      if (up) enter(e, { backgroundColor: '#ffc53d' }, 900, 0, 'ease-in');
+    });
+    const line = `${who[0].name} ${s.points[0]} a ${s.points[1]} ${who[1].name}`;
+    $(this.hud, '.bug .sr').textContent = `${line}. Saque de ${who[m.server].name}.`;
+    $(this.pauseEl, '.now').textContent = s.bestOf > 1 ? `${line}, ${s.games[0]} a ${s.games[1]} em games` : line;
+    const gp = s.winner === null ? s.gamePoint : null, note = $(this.hud, '.note');
+    note.textContent = gp === null ? '' : `${s.matchPoint ? 'Match point' : 'Game point'} ${who[gp].country}`;
+    if (gp !== null && !note.classList.contains('on')) enter(note, { scale: 1.25 }, 420, 120, SPRING);
+    note.classList.toggle('on', gp !== null);
   }
 
 }
