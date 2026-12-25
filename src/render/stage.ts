@@ -2,19 +2,21 @@ import * as THREE from 'three';
 import type { Athlete } from '../athletes';
 import { clamp } from '../sim/ball';
 import { BALL, TABLE } from '../sim/constants';
-import { type Match, type Ray } from '../sim/match';
+import { type Match, type Ray, SERVE_CONTACT } from '../sim/match';
 import type { Side } from '../sim/rules';
 import { drawFigure } from './figure';
-import { Pen } from './pen';
+import { FONT, Pen } from './pen';
 import { Rig } from './rig';
 import { CORAL, CREAM, INK, drawArena, drawNet, drawRally, drawTable, drawTableShadow } from './scene';
 
 export const FH = '#ffc53d', BH = '#8fe4ff';
+const APPROACH = 0.6; // s em que o anel fecha
 type Spot = { p: THREE.Vector3; t: number };
 
 /** Palco 2D: vetor chapado sobre uma câmera em perspectiva. Só lê a simulação. */
 export class Stage {
   readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+  showRing = true;
   private pen: Pen;
   private rigs: { rig: Rig; who: Athlete; swoosh: { a: THREE.Vector3; b: THREE.Vector3; t: number }[] }[] = [];
   private t = 0;
@@ -186,7 +188,42 @@ export class Stage {
   }
 
   private drawGuides(m: Match, ptr: { x: number; y: number }): void {
-    const c = this.pen.c;
+    const c = this.pen.c, p = m.players[0];
+    let left = -1, at: THREE.Vector3Like | null = null, label = '', color = FH;
+    if (m.phase === 'toss' && m.server === 0 && !p.swing) { left = SERVE_CONTACT - m.phaseTime; at = { x: m.ball.p.x, y: 0.99, z: m.ball.p.z }; label = 'Saque'; }
+    else if (m.phase === 'rally' && p.plan && !p.swing && p.racket?.missed !== p.plan.id) {
+      left = p.plan.time - m.time;
+      at = p.plan.pos;
+      const fh = p.plan.hand === 'fh';
+      color = fh ? FH : BH;
+      label = p.plan.pivot ? 'Pivô' : fh ? 'Forehand' : 'Backhand';
+      if (p.plan.kind === 'high') label += ', bola alta';
+      else if (p.plan.kind === 'short') label += ', bola curta';
+    }
+    if (at && left > -0.08 && this.showRing) {
+      const o = this.pen.at(at), R = o.s * 0.095, k = 1 + Math.max(0, left / APPROACH) * 2;
+      c.globalAlpha = clamp(1.6 - left / APPROACH, 0.45, 1);
+      c.beginPath();
+      c.arc(o.x, o.y, R, 0, Math.PI * 2);
+      c.fillStyle = 'rgb(251 241 221 / .16)';
+      c.fill();
+      c.beginPath();
+      c.arc(o.x, o.y, R * k, 0, Math.PI * 2);
+      c.strokeStyle = color;
+      c.lineWidth = left < 0.12 ? 7 : 4.5;
+      c.stroke();
+      c.font = `700 19px ${FONT}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      const w = c.measureText(label).width + 20, y = o.y - R * k - 22;
+      c.fillStyle = color;
+      c.beginPath();
+      c.roundRect(o.x - w / 2, y - 14, w, 28, 6);
+      c.fill();
+      c.fillStyle = INK;
+      c.fillText(label, o.x, y + 1);
+      c.globalAlpha = 1;
+    }
     // ponteiro: ponto com cauda, mostra o gesto
     const x = ((ptr.x + 1) / 2) * innerWidth, y = ((1 - ptr.y) / 2) * innerHeight, now = performance.now();
     this.cursor.unshift({ x, y, t: now });
