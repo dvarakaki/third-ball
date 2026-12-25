@@ -199,15 +199,16 @@ export class Match {
   private far(s: Side): number { return this.players[s].racket ? HUMAN_FAR : FAR; }
 
   /**
-   * Onde esperar a resposta da bola que acabou de sair.
+   * Onde esperar a resposta da bola que acabou de sair. Bola que sobe vai voltar forte: recua.
    * Bola curta traz para perto. No resto, quem estava longe volta só parte do caminho a cada golpe.
    */
   private settle(s: Side, shot: Shot): void {
     const p = this.players[s], plan = this.players[other(s)].plan, far = this.far(s);
     const now = Math.min(far, Math.abs(p.z));
     let home = lerp(HOME, now, shot === 'loop' ? 0.75 : 0.45);
-    if (shot === 'lob' || shot === 'chop') home = Math.max(home, 2.9);
+    if (shot === 'chop') home = Math.max(home, 2.9);
     if (plan?.kind === 'short') home = Math.min(home, 1.85);
+    if (plan) home = Math.max(home, lerp(HOME, far, plan.rise));
     p.home = clamp(home, 1.8, far);
   }
 
