@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Kits, skin tones and builds are closer to the real ones, and the collar sits around the neck from any angle
 - Players move in and out much more: they drop back when the ball goes up, step back to recover after each stroke and step into the next one
 - New logo: the third round letter of the name is the ball, on the menu, the court barriers, the browser tab and the READMEs
+- Rackets look like the real thing: straight-cut rubber, wooden shoulders, a flared handle and the index finger behind the blade
 - The production build uses relative paths, so it can be served from any folder
 
 ## [1.0.0] - 2026-12-25
