@@ -102,4 +102,16 @@ export const HEADS = {
     nape: -46, spike: 0, quiff: 3, sweep: -26, fade: 0.12,
     glasses: { color: '#121217', inner: 5, outer: 55, top: 11.5, bottom: -20, taper: 0.16, rim: 2, clear: true },
   },
+  // rosto largo e cheio, sobrancelha clara, nariz largo, topo espetado e lados raspados
+  fan: {
+    moles: [[30, -50], [-25, -23]],
+    chin: 97, length: 0.118, width: [58, 62, 64, 64, 63, 57, 44], ear: 1.05,
+    eyes: { x: 27, w: 14.5, open: 4.7, low: 3.5, tilt: 1.2, fold: 3.4, iris: '#33221c' },
+    brow: [[10, 16.3], [33, 20.5], [47.5, 15.5]], browSize: 6.5, browColor: '#75655f', browAlpha: 0.72,
+    nose: [16.5, -36], mouth: [21, -57, 5, 6.4, -1.6], lips: '#cf9186',
+    color: '#14110f', light: '#37312e', dark: '#050404',
+    hair: [[96, 19], [89, 44], [78, 57], [62, 67], [42, 71], [20, 70], [2, 67], [-16, 58], [-48, 50]],
+    line: [[-64, -16], [-66, 6], [-61, 30], [-55, 48], [-51, 54], [-47, 34], [-42, 50], [-37, 31], [-32, 49], [-26, 37], [-21, 53], [-14, 46], [-6, 58], [14, 61], [30, 57], [44, 49], [54, 36], [62, 10], [64, -16]], jagged: true,
+    nape: -46, spike: 13, quiff: 8, sweep: -34, fade: 0.2,
+  },
 } satisfies Record<string, Head>;
