@@ -58,6 +58,8 @@ function model(h: Head) {
   const line = [...back(-1), ...front, ...back(1).reverse()];
   const rings = (at: (y: number) => Ring, ys: number[]) => ys.flatMap((y): XYZ[] => { const r = at(y); return Array.from({ length: 24 }, (_, i) => { const a = i * 15 * DEG; return [r.w * Math.sin(a), y, r.c + r.d * Math.cos(a)]; }); });
   const faceBall = rings(skin, face.map(([y]) => y)), hairBall = rings((y) => hair(y, true), mane.map(([y]) => y).filter((y) => y >= h.nape));
+  // acima do ponto mais alto da testa é cabelo em volta toda
+  const brink = Math.max(...h.line.map(([, y]) => y)), crown = rings((y) => hair(y), [brink, ...mane.map(([y]) => y).filter((y) => y > brink)]);
   // pontas soltas que quebram o contorno liso do cabelo
   const tufts: XYZ[][] = [];
   const top = h.hair[0][0];
@@ -67,7 +69,7 @@ function model(h: Head) {
     const lift = clamp((y - 20) / (top - 20), 0, 1), lean = (noise(i * 5.3) - 0.5) * 0.25 + h.sweep * 0.004;
     tufts.push([at(-0.26, -2, -6), at(lean, n * (0.9 - lift * 0.4), n * lift), at(0.26, -2, -6)]);
   }
-  return { W, L, k: (h.length / L) * SIZE, skin, hair, line, faceBall, hairBall, tufts, top };
+  return { W, L, k: (h.length / L) * SIZE, skin, hair, line, faceBall, hairBall, crown, tufts, top };
 }
 const cache = new WeakMap<Head, ReturnType<typeof model>>();
 
@@ -94,7 +96,7 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
     y: o.y + (F[0].y * x * m1 + F[1].y * y + F[2].y * z) * k + F[1].y * EYES,
     z: o.z + (F[0].z * x * m1 + F[1].z * y + F[2].z * z) * k + F[1].z * EYES,
   });
-  const see = cam.clone().sub(o).normalize(), vx = see.dot(F[0]) * m1, vz = see.dot(F[2]), turn = Math.atan2(vx, vz) / DEG;
+  const see = cam.clone().sub(o).normalize(), vx = see.dot(F[0]) * m1, vy = see.dot(F[1]), vz = see.dot(F[2]), turn = Math.atan2(vx, vz) / DEG;
   const px = pen.at(o).s * k, near = px > 0.42, wash = (a: number) => { c.globalAlpha = a; };
   const outline = (pts: XYZ[]) => hull(pts.map(([x, y, z]) => at(x, y, z)));
   const stroke = (pts: Pt[], width: number, color: string) => { c.beginPath(); curve(c, pts, false); c.strokeStyle = color; c.lineWidth = Math.max(0.5, width * px); c.stroke(); };
@@ -116,6 +118,8 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
     const side = (a: number, from: number) => Array.from({ length: 15 }, (_, i) => over(a, lerp(from, top, Math.sin((i / 14) * 90 * DEG))));
     for (const p of [...side(hi, pts[pts.length - 1][1]), ...side(lo, pts[0][1]).reverse()]) c.lineTo(p.x, p.y);
     c.closePath();
+    // com a cabeça baixa aparece também o outro lado do cocuruto (mesmo sentido do resto, para somar)
+    if (vy > 0) { outline(m.crown).reverse().forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath(); }
   };
   const ear = (s: number) => {
     const r = skin(-10), y0 = -L * 0.02, H = L * 0.45, out = 14 * h.ear;
