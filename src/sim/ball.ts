@@ -139,4 +139,18 @@ export function stepBall(b: Ball, dt: number, out?: BallEvent[]): void {
     }
   }
 
+  // Piso
+  if (p.y < BALL.r && v.y < 0) {
+    p.y = BALL.r;
+    const speed = -v.y;
+    if (speed > 0.25) {
+      bounce(b, BALL.eFloor, BALL.muFloor);
+      out?.push({ type: 'floor', x: p.x, z: p.z, speed });
+    } else {
+      v.y = 0;
+      v.x *= 0.995;
+      v.z *= 0.995;
+    }
+  }
+
 }
