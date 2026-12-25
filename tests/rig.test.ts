@@ -1,6 +1,9 @@
+import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { sample } from '../src/dev/sample';
 import { type Joints, Rig } from '../src/render/rig';
+import { AiController, LEVELS } from '../src/sim/ai';
+import { Match } from '../src/sim/match';
 import type { Shot } from '../src/sim/shots';
 
 const FHS: Shot[] = ['drive', 'loop', 'smash', 'flick', 'lob', 'push', 'chop', 'drop', 'block'];
@@ -61,4 +64,32 @@ describe('técnica dos golpes', () => {
       expect(Math.abs(end.yaw - back.yaw)).toBeLessThan(0.6);
     }
   });
+  it('em partidas de verdade a raquete chega na bola e os membros não dão tranco', () => {
+    const gaps: number[] = [], speeds: { v: number; tag: string }[] = [];
+    for (const [l, lefty, penhold] of [[0, false, false], [1, true, false], [3, false, false], [2, false, true]] as const) {
+      const o = LEVELS[l], c = { speed: o.speed, forgiveness: 1, pivot: o.ai.pivot };
+      const m = new Match([new AiController(o.ai), new AiController(o.ai)], [c, { ...c, lefty }], { bestOf: 7, seed: 9 + l });
+      const rigs = [new Rig(0, false), new Rig(1, lefty, penhold)], prev: (THREE.Vector3 | null)[] = [null, null];
+      for (let i = 0; i < 120 * 60; i++) {
+        const seen: { side: 0 | 1; pos: { x: number; y: number; z: number } }[] = [];
+        for (let q = 0; q < 2; q++) {
+          m.step();
+          for (const e of m.events) if (e.type === 'hit') seen.push({ side: e.side, pos: e.pos });
+          m.events.length = 0;
+        }
+        rigs.forEach((r, s) => {
+          r.update(m, 1 / 120);
+          const el = r.joints.elbow[1], p = m.players[s];
+          if (prev[s]) speeds.push({ v: el.distanceTo(prev[s]!) * 120, tag: `${s}${lefty ? ' canhoto' : ''}${penhold ? ' caneta' : ''} ${m.phase} ${p.swing ? `${p.swing.shot} ${(m.time - p.swing.contactAt).toFixed(3)}` : `arma ${p.prep} ${p.plan?.hand} ${p.plan ? (p.plan.time - m.time).toFixed(3) : ''}`}` });
+          prev[s] = el.clone();
+        });
+        for (const h of seen) gaps.push(rigs[h.side].joints.blade.distanceTo(h.pos as THREE.Vector3));
+      }
+    }
+    gaps.sort((a, b) => a - b); speeds.sort((a, b) => b.v - a.v);
+    const at = (f: number) => gaps[Math.floor((gaps.length - 1) * f)];
+    if (process.env.RIG) console.log('jogo', gaps.length, 'golpes; folga cm', [0.5, 0.9, 0.98, 1].map((f) => (at(f) * 100).toFixed(1)).join(' '), '\njogo cotovelo >14 m/s em', speeds.filter((x) => x.v > 14).length, 'de', speeds.length, '\njogo ' + speeds.filter((_, i) => i % 3 === 0).slice(0, 10).map((x) => `${x.v.toFixed(0)}: ${x.tag}`).join('\njogo '));
+    expect(at(0.9)).toBeLessThan(0.12);
+    expect(speeds[Math.floor(speeds.length * 0.0005)].v).toBeLessThan(16);
+  }, 120000);
 });
