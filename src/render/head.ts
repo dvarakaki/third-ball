@@ -88,7 +88,7 @@ function curve(c: CanvasRenderingContext2D, p: Pt[], closed: boolean, go = false
 export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone: string, lefty: boolean, lid: number, neck: () => void): void {
   let m = cache.get(h);
   if (!m) cache.set(h, (m = model(h)));
-  const { L, k, skin, hair, line, top } = m, c = pen.c, m1 = lefty ? 1 : -1;
+  const { W, L, k, skin, hair, line, top } = m, c = pen.c, m1 = lefty ? 1 : -1;
   const at = (x: number, y: number, z: number) => pen.at({
     x: o.x + (F[0].x * x * m1 + F[1].x * y + F[2].x * z) * k + F[1].x * EYES,
     y: o.y + (F[0].y * x * m1 + F[1].y * y + F[2].y * z) * k + F[1].y * EYES,
@@ -137,6 +137,18 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
   c.save();
   c.clip();
   const N = h.nose[1], [mw, my, up, down, smile] = h.mouth;
+  if (vz > -0.35) {
+    if (h.beard) for (const d of [0, 6]) {
+      // duas camadas: a barba rala some aos poucos na bochecha. A cor é opaca porque de lado as duas metades se sobrepõem
+      const edge: XY[] = [[1.02, 2], [0.93, -L * 0.2], [0.78, -L * 0.36], [0.56, my + 3], [0.42, (N + my) / 2], [0.2, N - 6]].map(([x, y]) => [x * W, y - d]);
+      for (const s of [-1, 1]) {
+        c.beginPath();
+        curve(c, edge.map(([x, y]) => on(s * Math.min(x, skin(y).w * 0.99), y)), false);
+        for (const p of [on(0, N - 6 - d), at(0, N, W * 2), at(0, -L * 1.3, W * 2), at(s * W, -L * 1.3, 0), at(s * W * 1.3, -L * 0.5, -W * 0.2)]) c.lineTo(p.x, p.y);
+        c.fillStyle = blend(tone, h.beardColor ?? h.color, h.beard * (d ? 0.8 : 0.55)); c.fill();
+      }
+    }
+  }
   // sombra do rosto: uma faixa na borda do lado oposto à luz
   c.beginPath();
   for (const d of [0, 1]) { rim.forEach((p, i) => (i ? c.lineTo(p.x - 3.2 * d * px, p.y - 2.2 * d * px) : c.moveTo(p.x - 3.2 * d * px, p.y - 2.2 * d * px))); c.closePath(); }
