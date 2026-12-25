@@ -107,7 +107,9 @@ export class Ui {
       <section class="modal end" role="dialog" aria-modal="true" aria-label="Resultado" hidden><div class="panel"></div></section>
       ${dialog('help', 'Como jogar', `<p>O jogador vai até a bola sozinho. Quando o anel fechar, dê o golpe com o mouse: a direção do gesto escolhe o golpe, a velocidade dá a força e a inclinação mira.</p>
         <ul class="moves">${MOVES.map(([i, t, d], n) => `<li style="--i:${n}">${ICON[i]}<div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>`)}
-      `;
+      ${dialog('prefs', 'Ajustes', `<label class="opt"><span><b>Anel de tempo</b><small>Mostra o instante certo de bater</small></span><input type="checkbox" role="switch" name="ring"></label>
+        <label class="opt"><span><b>Animações</b><small>Movimento nos menus e no placar</small></span><input type="checkbox" role="switch" name="motion"></label>
+        <label class="opt"><span><b>Volume</b><small class="vol"></small></span><input type="range" name="volume" min="0" max="1" step="0.05"></label>`)}`;
     this.menu = $(root, '.menu'); this.hud = $(root, '.hud'); this.pauseEl = $(root, '.pause'); this.endEl = $(root, '.end');
 
     this.duel = new Duel($(root, '.table'));
@@ -128,12 +130,14 @@ export class Ui {
         setMotion(settings.motion);
         this.players();
         this.pills();
+        this.volume();
         save(settings);
         h.changed();
         if (el.type !== 'range') h.click();
       });
     }
     this.players();
+    this.volume();
     const sized = new ResizeObserver(() => this.pills());
     root.querySelectorAll('.seg > div').forEach((el) => sized.observe(el));
     root.addEventListener('click', (e) => {
@@ -151,6 +155,8 @@ export class Ui {
     // com uma janela aberta, Esc só fecha a janela: não chega ao jogo
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.querySelector('dialog[open]')) e.stopImmediatePropagation(); }, true);
   }
+
+  private volume(): void { $(this.root, '.vol').textContent = this.settings.volume ? `${Math.round(this.settings.volume * 100)}%` : 'Sem som'; }
 
   /** Leva o fundo claro de cada grupo até a opção marcada. */
   private pills(): void {
