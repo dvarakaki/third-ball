@@ -48,7 +48,18 @@ export const READY = key({});
 export const READY_FEET: Feet = { w: 0.37, l: -0.05, r: 0.08 };
 export const WIN = key({ hand: [0.26, 0.2, -0.26], tip: [-0.1, 1, -0.1], free: [-0.27, 0.22, -0.22], elbow: [0.6, -0.7, 0], crouch: 0.02, lean: 0.02 });
 export const LOSE = key({ hand: [0.24, -0.5, -0.05], tip: [0, -1, -0.2], free: [-0.24, -0.5, 0], elbow: [0.4, 0, 1], crouch: 0, lean: 0.2 });
+const FH_FEET: Feet = { w: 0.42, l: -0.12, r: 0.2 };
+// mão livre: acompanha o giro na armação e abre na terminação, como contrapeso
+const FREE_IN: A3 = [0.1, -0.14, -0.42], FREE_OUT: A3 = [-0.34, -0.2, 0.02];
+
 const FH: Partial<Record<Shot, Stroke>> = {
+  // Topspin: quadril abre, peso na direita, braço quase esticado atrás; termina em "continência"
+  drive: {
+    feet: FH_FEET, follow: 0.24,
+    back: key({ hand: [0.46, -0.36, 0.27], tip: [0.6, -0.45, 0.6], face: [-0.15, -0.45, -1], elbow: [0.3, -0.5, 1], free: FREE_IN, yaw: -0.98, hips: -0.62, crouch: 0.2, lean: 0.6, side: 0.1, weight: 0.9 }),
+    hit: key({ tip: [0.85, 0.12, -0.4], face: [-0.12, -0.4, -1], elbow: [0.5, -0.8, 0.5], free: [-0.2, -0.16, -0.36], yaw: -0.05, hips: 0.2, crouch: 0.14, lean: 0.56, side: 0.02, weight: 0 }),
+    end: key({ hand: [-0.08, 0.2, -0.36], tip: [-0.5, 0.8, -0.2], face: [-0.65, -0.7, -0.35], elbow: [0.7, -0.6, -0.4], free: FREE_OUT, yaw: 0.62, hips: 0.55, crouch: 0.11, lean: 0.48, side: -0.08, weight: -0.85 }),
+  },
 };
 
 const BH: Partial<Record<Shot, Stroke>> = {
