@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { LETTERS, LOGO_BALL, LOGO_H, LOGO_STROKE, LOGO_W } from '../logo';
 
 type P = THREE.Vector3Like;
 /** Ponto na tela com a escala local (pixels por metro) e a distância à câmera. */
@@ -6,6 +7,8 @@ export interface Pt { x: number; y: number; s: number; d: number }
 
 export const FONT = '"Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
 const NEAR = 0.25;
+/** Traçados da logo, criados no primeiro uso: fora do navegador não há Path2D. */
+let glyphs: [number, Path2D][] | undefined;
 
 /** Casca convexa de pontos da tela. */
 export function hull<T extends { x: number; y: number }>(pts: T[]): T[] {
@@ -111,18 +114,37 @@ export class Pen {
     const k = size / px;
     let x = -c.measureText(str).width / 2;
     for (const ch of str) {
-      const w = c.measureText(ch).width, m = (x + w / 2) * k;
-      const mid = { x: o.x + r.x * m, y: o.y + r.y * m, z: o.z + r.z * m };
-      const a = this.at(mid);
-      const b = this.at({ x: mid.x + r.x * 0.05, y: mid.y + r.y * 0.05, z: mid.z + r.z * 0.05 });
-      const t = this.at({ x: mid.x + u.x * 0.05, y: mid.y + u.y * 0.05, z: mid.z + u.z * 0.05 });
-      if (a.d > NEAR) {
-        c.save();
-        c.transform(((b.x - a.x) / 0.05) * k, ((b.y - a.y) / 0.05) * k, (-(t.x - a.x) / 0.05) * k, (-(t.y - a.y) / 0.05) * k, a.x, a.y);
-        c.fillText(ch, -w / 2, px * 0.36);
-        c.restore();
-      }
+      const w = c.measureText(ch).width;
+      this.onPlane(o, r, u, k, x + w / 2, () => c.fillText(ch, -w / 2, px * 0.36));
       x += w;
     }
+  }
+  /** A logo apoiada num plano do mundo, com `size` metros de altura. */
+  logo(o: P, r: P, u: P, size: number, fill: string, ball: string): void {
+    const c = this.c, k = size / LOGO_H, B = LOGO_BALL;
+    const at = (x: number, draw: () => void) => this.onPlane(o, r, u, k, x - LOGO_W / 2, () => { c.translate(-x, -LOGO_H / 2); draw(); });
+    glyphs ??= LETTERS.map(([x, d]) => [x, new Path2D(d)]);
+    c.save();
+    c.strokeStyle = fill;
+    c.lineWidth = LOGO_STROKE;
+    c.lineCap = 'butt';
+    c.lineJoin = 'miter';
+    for (const [x, path] of glyphs) at(x, () => c.stroke(path));
+    c.fillStyle = ball;
+    at(B.x, () => { c.beginPath(); c.arc(B.x, B.y, B.r, 0, Math.PI * 2); c.fill(); });
+    c.restore();
+  }
+  /** Desenha com a origem a `x` unidades de `o` ao longo de `r`; `k` são os metros por unidade. */
+  private onPlane(o: P, r: P, u: P, k: number, x: number, draw: () => void): void {
+    const c = this.c, m = x * k, e = 0.05;
+    const mid = { x: o.x + r.x * m, y: o.y + r.y * m, z: o.z + r.z * m };
+    const a = this.at(mid);
+    if (a.d <= NEAR) return;
+    const b = this.at({ x: mid.x + r.x * e, y: mid.y + r.y * e, z: mid.z + r.z * e });
+    const t = this.at({ x: mid.x + u.x * e, y: mid.y + u.y * e, z: mid.z + u.z * e });
+    c.save();
+    c.transform(((b.x - a.x) / e) * k, ((b.y - a.y) / e) * k, (-(t.x - a.x) / e) * k, (-(t.y - a.y) / e) * k, a.x, a.y);
+    draw();
+    c.restore();
   }
 }
