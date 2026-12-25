@@ -31,7 +31,7 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     id: 'wang', name: 'Wang Chuqin', country: 'CHN', lefty: true,
     plays: 'Ataque com o backhand', about: 'Flick de backhand na bola curta e pressão o tempo todo.',
     style: style({ bh: 1.08, fh: 1.05, near: 0.3, attack: 0.12, flick: 0.3, banana: 0.8, pivot: -0.1, chop: 0.1 }),
-    look: { shirt: '#ef3b36', sleeve: '#c4231f', trim: '#ffd15c', shorts: '#23202b', skin: '#f3d3bb', shoe: '#ffd15c', head: HEADS.wang, name: 'WANG CHUQIN', country: 'CHN' },
+    look: { shirt: '#e8302b', sleeve: '#c4231f', trim: '#ffd15c', shorts: '#23202b', skin: '#f3d3bb', shoe: '#ffd15c', head: HEADS.wang, name: 'WANG CHUQIN', country: 'CHN' },
   },
   truls: {
     id: 'truls', name: 'Truls Möregårdh', country: 'SWE', lefty: false,
