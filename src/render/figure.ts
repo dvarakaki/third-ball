@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Look, Pattern } from '../athletes';
 import { drawHead } from './head';
 import type { Pen } from './pen';
+import { drawRacket } from './racket';
 import type { Joints } from './rig';
 
 type V = THREE.Vector3;
@@ -9,11 +10,6 @@ const mix = (a: V, b: V, t: number) => a.clone().lerp(b, t);
 const off = (o: V, [r, u, f]: readonly V[], x: number, y: number, z: number) => o.clone().addScaledVector(r, x).addScaledVector(u, y).addScaledVector(f, z);
 /** Tom de sombra chapado da mesma cor. */
 const dark = (hex: string, k = 0.82) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(' ')})`;
-
-const RUBBER = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478';
-
-/** Contorno da raquete hexagonal, topo reto (x, y para a ponta), em raios. */
-const HEX = [[-0.52, 1.02], [0.52, 1.02], [1.04, 0.08], [0.6, -0.98], [-0.6, -0.98], [-1.04, 0.08]];
 
 /** Estampa da camisa, recortada pela silhueta do tronco que acabou de ser pintada. */
 function kit(pen: Pen, j: Joints, pattern: Pattern, colors: string[], z: number): void {
@@ -88,23 +84,7 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
     pen.blob([[throat, 0.057 * W], [off(j.head, F, 0, -0.05, -0.025), 0.054 * W]], nape)), -0.03);
 
   // raquete e mão que segura
-  add(j.blade, () => {
-    const y = j.grip.clone().negate(), z = j.normal.clone().addScaledVector(y, -j.normal.dot(y)).normalize();
-    const x = new THREE.Vector3().crossVectors(y, z);
-    const sees = cam.clone().sub(j.blade).dot(z) > 0;
-    const rim = (r: number, dz: number) => {
-      const pts = [];
-      if (look.hex) return HEX.map(([hx, hy]) => pen.at(j.blade.clone().addScaledVector(x, hx * r).addScaledVector(y, hy * r).addScaledVector(z, dz)));
-      for (let i = 0; i < 30; i++) { const a = (i * Math.PI) / 15; pts.push(pen.at(j.blade.clone().addScaledVector(x, Math.cos(a) * r * 0.95).addScaledVector(y, Math.sin(a) * r).addScaledVector(z, dz))); }
-      return pts;
-    };
-    const e = sees ? 1 : -1;
-    pen.blob([[j.blade.clone().addScaledVector(j.grip, 0.09), 0.016], [j.blade.clone().addScaledVector(j.grip, 0.215), 0.019]], '#b27a43');
-    pen.path(rim(0.108, -0.012 * e), dark(WOOD, 0.8));
-    pen.path(rim(0.108, 0), WOOD);
-    pen.path(rim(0.1, 0.008 * e), sees ? RUBBER : BLACK);
-    pen.dot(j.hand[1], 0.045, look.skin);
-  }, -0.05);
+  add(j.blade, () => drawRacket(pen, j, !!look.hex, look.skin, cam), -0.05);
 
   parts.sort((a, b) => b.d - a.d);
   for (const p of parts) p.f();
