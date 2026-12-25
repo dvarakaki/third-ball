@@ -149,4 +149,15 @@ export const HEADS = {
     line: [[-57, -12], [-58, 6], [-55, 22], [-49, 22], [-44, 34], [-39, 27], [-33, 39], [-28, 31], [-21, 42], [-15, 34], [-9, 38], [-4, 25], [1, 37], [6, 27], [12, 39], [19, 32], [26, 39], [33, 29], [38, 35], [44, 22], [49, 27], [55, 8], [58, 4], [57, -12]], jagged: true,
     nape: -46, spike: 0, quiff: 10, sweep: -14,
   },
+  // rosto comprido, olhos fundos sob sobrancelha baixa, barba cerrada e boca fina
+  ovtcharov: {
+    chin: 85, length: 0.125, width: [49, 51, 51, 51, 50, 44, 33], ear: 0.75,
+    eyes: { x: 22.5, w: 11.8, open: 4.3, low: 3.4, tilt: 0.4, fold: 2, iris: '#5a4032' },
+    brow: [[7.5, 9.3], [28, 11], [40.5, 7.5]], browSize: 5.5, browColor: '#3b271d', browAlpha: 0.95,
+    nose: [12, -29, 3], mouth: [18.5, -50, 2.8, 4.4, -0.8], lips: '#b8655f', lines: 0.12, beard: 0.46, beardColor: '#3f2c22',
+    color: '#241a16', light: '#4a3931', dark: '#0f0a08',
+    hair: [[88, 16], [83, 36], [72, 48], [58, 56], [40, 60], [20, 59], [2, 54], [-16, 45], [-42, 40]],
+    line: [[-51, -16], [-52, 4], [-50, 20], [-46, 34], [-37, 43], [-20, 47], [0, 49], [20, 48], [37, 43], [46, 34], [50, 20], [52, 4], [51, -16]],
+    nape: -42, spike: 0, quiff: 6, sweep: 36,
+  },
 } satisfies Record<string, Head>;
