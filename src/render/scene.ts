@@ -7,6 +7,10 @@ const TABLE_TOP = '#1c2f63', TABLE_IN = '#213873';
 const P = (x: number, y: number, z: number) => ({ x, y, z });
 const quad = (x0: number, x1: number, y: number, z0: number, z1: number) => [P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)];
 
+export function drawTableShadow(pen: Pen): void {
+  pen.poly(quad(-TABLE.halfW - 0.1, TABLE.halfW + 0.02, 0, -TABLE.halfL + 0.1, TABLE.halfL + 0.12), 'rgb(11 43 49 / .3)');
+}
+
 export function drawTable(pen: Pen): void {
   const { halfW: W, halfL: L, top: Y } = TABLE;
   // pés em V
