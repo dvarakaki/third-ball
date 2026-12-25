@@ -23,6 +23,11 @@ export function drawArena(pen: Pen, t: number, cheer: number): void {
   wall([W, -L], [W, L], '#11434a');
   wall([-W, L], [W, L], '#11434a');
   wall([-W, -L], [W, -L], '#0e3a41');
+  const u = P(0, 1, 0), y = H / 2 + 0.05;
+  for (const z of [-4, -0.8, 2.4]) {
+    pen.text('THIRD BALL', P(-W, y, z), P(0, 0, -1), u, 0.4, CREAM);
+    pen.text('THIRD BALL', P(W, y, z), P(0, 0, 1), u, 0.4, CREAM);
+  }
 }
 
 export function drawTableShadow(pen: Pen): void {
