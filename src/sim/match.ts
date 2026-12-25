@@ -65,6 +65,8 @@ export interface Plan {
   /** Forehand no canto do backhand. */
   pivot: boolean;
   kind: BallKind;
+  /** 0..1: quanto a bola sobe depois do quique. Bola alta dá tempo de recuar e voltar em cima dela. */
+  rise: number;
 }
 export type Hand = 'fh' | 'bh';
 
@@ -315,6 +317,7 @@ export class Match {
     // bola que sobe muito é esperada lá em cima; quem defende recuado espera mais atrás
     const wantY = apex > 1.24 ? Math.min(1.42, apex - 0.05) : TABLE.top + 0.24;
     const { feet, pivot, banana } = this.style(s), near = this.near(s);
+    const rise = clamp((apex - 1.12) / 0.45, 0, 1);
     const wantZ = me.home - 0.27 - 0.25 * near;
     for (const { i, b: c } of path) {
       const az = c.p.z * k;
@@ -328,7 +331,7 @@ export class Match {
         bestCost = cost;
         best = {
           id: 0, time: this.time + i * DT, pos: { ...c.p }, incomingTop: topAmount(c.w, c.v), pressure: clamp((len(c.v) - 3) / 7, 0, 1), hand: 'fh', zone: 'fh', pivot: false,
-          kind: isHigh(c.p.y) ? 'high' : az > 2.05 ? 'deep' : az < 1.16 ? 'short' : 'normal',
+          kind: isHigh(c.p.y) ? 'high' : az > 2.05 ? 'deep' : az < 1.16 ? 'short' : 'normal', rise,
         };
       }
     }

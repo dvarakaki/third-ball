@@ -8,7 +8,7 @@ export function sample(name: string, hand: 'fh' | 'bh', charge = 0.8, lefty = fa
   const px = 0, pz = short ? 1.55 : 1.95;
   const pos = serve ? { x: 0.12, y: 0.99, z: pz - 0.42 } : { x: px + (hand === 'fh' ? 0.52 : -0.16), y: high ? 1.36 : shot === 'lob' || shot === 'chop' ? 0.85 : 1, z: pz - 0.48 };
   if (lefty) pos.x *= -1;
-  const T = 10, plan = { id: 1, time: T, pos, incomingTop: 0, pressure: 0, hand, zone: hand, pivot: false, kind: 'normal' };
+  const T = 10, plan = { id: 1, time: T, pos, incomingTop: 0, pressure: 0, hand, zone: hand, pivot: false, kind: 'normal', rise: 0 };
   const swing = { type: FAMILY[shot], shot, hand, charge, start: T - 0.12, contactAt: T, pos, timing: 0, quality: 1, sideSpin: 0, aim: { x: 0, z: -1 }, done: false, serve };
   const me = { x: px, z: pz, vx: 0, vz: 0, plan: null as unknown, swing: null as unknown, hold: null, charge: 0, hand, prep: shot, racket: null, home: 2 };
   const m = { time: 0, phase: 'rally', phaseTime: 0, server: serve ? 0 : 1, players: [me, me], ball: { p: { ...pos }, v: { x: 0, y: 0, z: 4 }, w: { x: 0, y: 0, z: 0 } } };
