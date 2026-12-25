@@ -1,4 +1,4 @@
-export type HairStyle = 'short' | 'fluffy';
+export type HairStyle = 'short' | 'fluffy' | 'messy';
 export type Pattern = 'plain' | 'yoke' | 'sash' | 'sides' | 'hoops' | 'chevron';
 
 /** Aparência chapada: poucas cores, silhueta que se reconhece de longe. */
