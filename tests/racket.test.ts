@@ -49,4 +49,8 @@ describe('golpe por gesto', () => {
     expect(b.rally.some((h) => h.pivot)).toBe(true);
     expect(b.rally.filter((h) => h.pivot).every((h) => h.hand === 'fh')).toBe(true);
   }, 120000);
+  it('o mesmo gesto vira golpes diferentes conforme a bola', () => {
+    const shots = new Set([1, 3].flatMap((l) => play({ vx: 0, vy: 4 }, l, 90).rally.map((h) => h.shot)));
+    for (const s of ['drive', 'loop', 'smash'] as const) expect(shots).toContain(s);
+  }, 120000);
 });
