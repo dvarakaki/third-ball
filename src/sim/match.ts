@@ -1,6 +1,7 @@
 import { type V3 } from './ball';
 import { type Target } from './solver';
 import { type BallKind, type Shot } from './shots';
+import { type Swing3 } from './impact';
 import { type StrokeType } from './strokes';
 
 /** O que um controlador (humano, IA ou rede) quer fazer neste tick. */
@@ -58,3 +59,26 @@ export interface Plan {
   kind: BallKind;
 }
 export type Hand = 'fh' | 'bh';
+
+export interface Swing {
+  type: StrokeType;
+  shot: Shot;
+  curve?: boolean;
+  /** Início do gesto e quanto ele já curvou (-1..1, + para +x). */
+  from?: { x: number; y: number; best: number };
+  bend?: number;
+  hand: Hand;
+  charge: number;
+  start: number;
+  contactAt: number;
+  pos: V3;
+  timing: number; // segundos: negativo = cedo
+  quality: number;
+  aim: Target;
+  sideSpin: number;
+  done: boolean;
+  serve: boolean;
+  /** Movimento da raquete vindo do gesto. */
+  motion?: Swing3;
+  pivot?: boolean;
+}
