@@ -38,4 +38,8 @@ describe('golpe por gesto', () => {
   it('mais velocidade, mais potência', () => {
     expect(play({ vx: 0, vy: 5 }, 0, 40).speed).toBeGreaterThan(play({ vx: 0, vy: 1.6 }, 0, 40).speed + 2);
   }, 120000);
+  it('inclinação do gesto mira para o lado', () => {
+    expect(play({ vx: -1.8, vy: 2.6 }, 0, 40).aimX).toBeLessThan(-0.3);
+    expect(play({ vx: 1.8, vy: 2.6 }, 0, 40).aimX).toBeGreaterThan(0.3);
+  }, 120000);
 });
