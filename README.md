@@ -4,6 +4,7 @@
 
 **A flat-style 2D table tennis game played entirely with the mouse, built on a real physics simulation.**
 
+[![CI](https://github.com/dvarakaki/third-ball/actions/workflows/ci.yml/badge.svg)](https://github.com/dvarakaki/third-ball/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0e574f)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-213873)
 
