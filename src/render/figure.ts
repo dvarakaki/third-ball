@@ -29,6 +29,7 @@ function kit(pen: Pen, j: Joints, pattern: Pattern, colors: string[], z: number)
     else if (pattern === 'sash') quad([[-0.3, 0.5], [-0.16, 0.62], [0.32, 0.1], [0.2, -0.04]], color);
     else if (pattern === 'sides') for (const s of [-1, 1]) quad([[s * 0.135, -0.1], [s * 0.15, 0.4], [s * 0.4, 0.4], [s * 0.4, -0.1]], color);
     else if (pattern === 'hoops') quad([[-0.4, 0.105 - i * 0.034], [0.4, 0.105 - i * 0.034], [0.4, 0.071 - i * 0.034], [-0.4, 0.071 - i * 0.034]], color);
+    else if (pattern === 'chevron') quad([[-0.4, 0.62], [0, 0.44], [0.4, 0.62], [0.4, 0.54], [0, 0.36 + 0.03], [-0.4, 0.54]], color);
   });
   c.restore();
 }
