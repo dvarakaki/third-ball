@@ -415,6 +415,9 @@ export class Match {
       else if (p.plan) {
         gx = p.plan.pos.x - h * (p.plan.hand === 'fh' ? FH_OFFSET : BH_OFFSET);
         gz = Math.max(MIN_Z, p.plan.pos.z * k + FRONT);
+        // espera um passo atrás do ponto de contato, entra na bola e planta os pés antes de bater
+        const room = clamp(p.plan.time - this.time - 0.4, 0, 0.6) * (p.plan.kind === 'short' ? 0 : 0.7 + 0.6 * p.plan.rise);
+        gz = Math.max(gz, Math.min(this.far(s), gz + room));
       }
       tx = (gx - p.x) * 11;
       tz = (gz * k - p.z) * 11;
