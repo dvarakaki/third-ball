@@ -1,0 +1,117 @@
+import * as THREE from 'three';
+import type { Athlete } from '../athletes';
+import { clamp } from '../sim/ball';
+import { BALL, TABLE } from '../sim/constants';
+import { type Match, type Ray } from '../sim/match';
+import type { Side } from '../sim/rules';
+import { drawFigure } from './figure';
+import { Pen } from './pen';
+import { Rig } from './rig';
+import { INK, drawArena, drawNet, drawTable, drawTableShadow } from './scene';
+
+export const FH = '#ffc53d', BH = '#8fe4ff';
+
+/** Palco 2D: vetor chapado sobre uma câmera em perspectiva. Só lê a simulação. */
+export class Stage {
+  readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+  private pen: Pen;
+  private rigs: { rig: Rig; who: Athlete }[] = [];
+  private t = 0;
+  private cheerV = 0;
+  private dpr = 1;
+
+  constructor(readonly canvas: HTMLCanvasElement) {
+    this.pen = new Pen(canvas.getContext('2d', { alpha: false })!);
+    addEventListener('resize', () => this.resize());
+    this.camera.position.set(0, 3.7, 5.3);
+    this.camera.lookAt(0, 0.62, 0.1);
+    this.reset();
+  }
+
+  private resize(): void {
+    this.dpr = Math.min(devicePixelRatio, 2);
+    this.canvas.width = Math.round(innerWidth * this.dpr);
+    this.canvas.height = Math.round(innerHeight * this.dpr);
+    const a = (this.camera.aspect = innerWidth / innerHeight);
+    // em telas estreitas abre o ângulo para caber a largura de jogo
+    const half = Math.tan((19.5 * Math.PI) / 180) * Math.max(1, 1.02 / a);
+    this.camera.fov = clamp((2 * Math.atan(half) * 180) / Math.PI, 39, 74);
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
+    this.pen.look(this.camera, innerWidth, innerHeight);
+  }
+
+  /** Partida nova: limpa os rastros e refaz a projeção. A câmera é fixa: a mão aprende o espaço e nada balança. */
+  reset(): void {
+    this.resize();
+  }
+  setPlayers(a: Athlete, b: Athlete): void {
+    this.rigs = [a, b].map((who, i) => ({ rig: new Rig(i as Side, who.lefty, who.penhold), who }));
+  }
+  celebrate(winner: Side, power: number): void {
+    this.rigs[winner].rig.mood = power;
+    this.rigs[1 - winner].rig.mood = -power;
+  }
+  cheer(v: number): void { this.cheerV = Math.max(this.cheerV, v); }
+  resetBall(): void {  }
+
+  /** Ponteiro (NDC) -> raio no mundo. */
+  ray(nx: number, ny: number, out: Ray): void {
+    const o = this.camera.position;
+    const p = new THREE.Vector3(nx, ny, 0.5).unproject(this.camera).sub(o);
+    const dz = Math.min(p.z, -1e-3);
+    out.x = o.x; out.y = o.y; out.z = o.z;
+    out.ax = p.x / dz;
+    out.ay = p.y / dz;
+  }
+  /** Mundo -> pixels, para textos ancorados na cena. */
+  project(p: THREE.Vector3Like): { x: number; y: number } { return this.pen.at(p); }
+
+  update(m: Match, dt: number, simDt: number, ahead: number, pointer: { x: number; y: number } | null): void {
+    this.t += dt;
+    const pen = this.pen, c = pen.c, cam = this.camera.position;
+    this.cheerV += (0.02 - this.cheerV) * (1 - Math.exp(-dt * 0.8));
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    c.lineCap = c.lineJoin = 'round';
+
+    const b = m.ball;
+    const ball = new THREE.Vector3(b.p.x + b.v.x * ahead, b.p.y + b.v.y * ahead, b.p.z + b.v.z * ahead);
+
+    drawArena(pen, this.t, this.cheerV);
+    drawTableShadow(pen);
+    for (const r of this.rigs) {
+      r.rig.update(m, simDt);
+      const j = r.rig.joints;
+      pen.disc(j.hips.x, 0, (j.ankle[0].z + j.ankle[1].z) / 2, 0.5, 0.27, 'rgb(11 43 49 / .3)');
+    }
+    const overTable = Math.abs(ball.x) < TABLE.halfW && Math.abs(ball.z) < TABLE.halfL && ball.y > TABLE.top;
+    const paintBall = () => this.drawBall(m, ball, overTable);
+    const far = m.players[1].z, near = m.players[0].z;
+    let done = false;
+    if (ball.z < far - 0.3) { paintBall(); done = true; }
+    this.drawPlayer(1, m, simDt, cam);
+    if (!done && !overTable && ball.z < TABLE.halfL && ball.y < TABLE.top) { paintBall(); done = true; }
+    drawTable(pen);
+    if (!done && ball.z < 0) { paintBall(); done = true; }
+    drawNet(pen);
+    if (!done && ball.z < near - 0.75) { paintBall(); done = true; }
+    this.drawPlayer(0, m, simDt, cam);
+    if (!done) paintBall();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  private drawPlayer(i: Side, m: Match, dt: number, cam: THREE.Vector3): void {
+    const r = this.rigs[i];
+    if (!r) return;
+    const j = r.rig.joints;
+    drawFigure(this.pen, j, r.who.look, cam);
+  }
+
+  private drawBall(m: Match, p: THREE.Vector3, over: boolean): void {
+    const pen = this.pen, r = BALL.r * 1.5;
+    if (m.phase !== 'done') pen.disc(p.x, over ? TABLE.top : 0, p.z, r * 1.2, r * 1.2, 'rgb(5 16 30 / .45)');
+    pen.dot(p, r + 0.007, INK, 5);
+    pen.dot(p, r, '#ffffff', 3.8);
+  }
+
+}
