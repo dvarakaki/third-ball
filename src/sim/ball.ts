@@ -1,4 +1,4 @@
-import { AIR, BALL, G, NET, TABLE } from './constants';
+import { AIR, BALL, CONTACT_Y, G, NET, TABLE } from './constants';
 
 export interface V3 { x: number; y: number; z: number }
 export interface Ball { p: V3; v: V3; w: V3 }
@@ -113,6 +113,22 @@ export function stepBall(b: Ball, dt: number, out?: BallEvent[]): void {
         w.x *= 0.2; w.y *= 0.2; w.z *= 0.2;
       }
       out?.push({ type: 'net', cord, speed });
+    }
+  }
+
+  // Tampo
+  if (v.y < 0 && py >= CONTACT_Y && p.y < CONTACT_Y) {
+    const f = (py - CONTACT_Y) / (py - p.y);
+    const x = px + (p.x - px) * f;
+    const z = pz + (p.z - pz) * f;
+    if (Math.abs(x) <= TABLE.halfW + 0.004 && Math.abs(z) <= TABLE.halfL + 0.004) {
+      const speed = -v.y;
+      bounce(b, BALL.eTable, BALL.muTable);
+      const rem = (1 - f) * dt;
+      p.x = x + v.x * rem;
+      p.y = CONTACT_Y + v.y * rem;
+      p.z = z + v.z * rem;
+      out?.push({ type: 'table', side: z >= 0 ? 0 : 1, x, z, speed });
     }
   }
 
