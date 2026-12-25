@@ -39,4 +39,14 @@ export const NEUTRAL: Style = {
   attack: 0, pivot: 0, push: 0, flick: 0, touch: 0, banana: 0, angle: 0, side: 0, lob: 0.4, chop: 0.3,
   serve: { back: 0.5, top: 0.35, short: 0.7, side: 0.55 },
 };
-export const style = (s: Partial<Style>): Style => ({ ...NEUTRAL, ...s });
+
+/** Notas de 0 a 99, as mesmas que o menu mostra. */
+export interface Skills { fh: number; bh: number; spin: number; control: number; feet: number }
+/** Nota que joga como o estilo neutro. Cada ponto acima ou abaixo dela vale 1% na física. */
+const PAR = 90;
+const factor = (rating: number) => 1 + (rating - PAR) / 100;
+
+/** Junta as notas, que viram física, com o jeito de jogar. */
+export const style = (k: Skills, s: Partial<Omit<Style, keyof Skills>>): Style => ({
+  ...NEUTRAL, ...s, fh: factor(k.fh), bh: factor(k.bh), spin: factor(k.spin), control: factor(k.control), feet: factor(k.feet),
+});
