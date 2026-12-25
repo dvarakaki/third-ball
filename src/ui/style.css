@@ -240,3 +240,31 @@ button.icon:hover { background: var(--ink-2); }
 .stats dd:last-child i { transform-origin: left; }
 .longest { text-align: center; color: var(--soft); margin-top: 16px; } .longest b { color: var(--paper); }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+
+/* ---- telas estreitas: um lado sobre o outro */
+@media (max-width: 760px) {
+  .menu { grid-template-rows: auto auto auto; align-content: start; padding-bottom: 0; }
+  .top button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .top button { width: 48px; padding: 0; }
+  .table { grid-template-columns: minmax(0, 1fr); height: auto; max-height: none; }
+  .half { grid-template: auto auto / clamp(96px, 30cqi, 200px) minmax(0, 1fr); }
+  .half:first-child { border: 4px solid var(--paper); border-bottom: 0; } .half:last-child { border: 4px solid var(--paper); border-top: 0; }
+  .net { position: relative; inset: auto; width: calc(100% + 16px); height: 8px; margin: 0 -8px; border-width: 0 12px; }
+  .rally { display: none; }
+  .half .stand, .half:last-child .stand { padding: 0; border-bottom: 0; background: none; min-height: 128px; }
+  .attrs { display: none; }
+  .hero canvas, .half:last-child .hero canvas { left: 50%; right: auto; transform: translateX(-50%); height: 128px; }
+  .info { padding: 12px 14px 0 4px; } .half h2 { font-size: clamp(22px, 7.2vw, 40px); }
+  .faces { grid-column: 1 / -1; padding: 8px 12px 14px; }
+  .bar { position: sticky; bottom: 0; flex-wrap: wrap; background: var(--floor); padding-block: 12px max(14px, env(safe-area-inset-bottom)); margin-top: -4px; }
+  .seg { flex: 1 1 auto; } .seg legend { position: absolute; clip-path: inset(50%); } .bestOf > div::before { content: attr(data-l); align-self: center; padding: 0 6px 0 14px; color: var(--soft); white-space: nowrap; }
+  .seg span { padding: 0 9px; min-width: 40px; }
+  .bar .primary { width: 100%; min-height: 56px; }
+  .bug { top: 10px; left: 10px; transform: none; width: calc(100% - 76px); height: 48px; }
+  .pausebtn { top: 10px; right: 10px; } .pt { width: 44px; font-size: 30px; }
+  .bug .nm { display: none; } .who .cc { color: var(--paper); font-size: 16px; } .who { gap: 5px; padding: 0 5px 0 13px; } .who[data-p="1"] { padding: 0 13px 0 5px; }
+  .serve { width: 9px; height: 9px; } .pips { gap: 3px; } .pips u { width: 5px; }
+  .msg strong { font-size: 34px; } .msg { padding-inline: 22px; } .tip { font-size: 17px; }
+  .acts { grid-template-columns: 1fr; }
+}
+/* telas baixas (celular deitado): rola, com o Jogar sempre à mão */
