@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { Look } from '../athletes';
+import { lerp } from '../sim/ball';
+import { HAIR, type Lock } from './hair';
 import type { Pen } from './pen';
 import type { Joints } from './rig';
 
@@ -9,11 +11,13 @@ const off = (o: V, [r, u, f]: readonly V[], x: number, y: number, z: number) => 
 /** Tom de sombra chapado da mesma cor. */
 const dark = (hex: string, k = 0.82) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(' ')})`;
 
+const light = (hex: string, k = 0.11) => `rgb(${[1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k); }).join(' ')})`;
+
 /** Desenha um atleta a partir das articulações: peças ordenadas da mais distante à mais próxima. */
 export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
   const parts: { d: number; f: () => void }[] = [];
   const add = (p: V, f: () => void, bias = 0) => parts.push({ d: p.distanceTo(cam) + bias, f });
-  const T = j.torso, H0 = j.pelvis, W = look.build ?? 1;
+  const T = j.torso, F = j.face, H0 = j.pelvis, W = look.build ?? 1;
 
   for (const i of [0, 1] as const) {
     const leg = i ? look.skin : dark(look.skin, 0.9), pant = i ? look.shorts : dark(look.shorts, 0.8);
@@ -53,6 +57,42 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
       pen.text(look.country, off(j.hips, T, 0, 0.3, 0.11), T[0].clone().multiplyScalar(m), T[1], 0.085, look.trim);
     }
   });
+
+  // cabeça
+  add(j.head, () => {
+    const H = (x: number, y: number, z: number) => off(j.head, F, x, y, z);
+    const front = cam.clone().sub(j.head).normalize().dot(F[2]);
+    const style = HAIR[look.hairStyle], shine = light(look.hair);
+    const lock = ([x, y, z, r, tx, ty, tz]: Lock, color: string, k = 1) => pen.blob([[H(x, y, z), r * k], [H(lerp(x, tx, 0.72), lerp(y, ty, 0.72), lerp(z, tz, 0.72)), Math.min(0.013, r * k)]], color);
+    pen.blob([[j.neck.clone().addScaledVector(T[1], -0.03), 0.05], [H(0, -0.05, -0.02), 0.046]], dark(look.skin, 0.86));
+    const cap = () => { for (const [x, y, z, r] of style.cap) pen.dot(H(x, y, z), r, look.hair); };
+    const face = () => {
+      for (const s of [-1, 1]) pen.dot(H(s * 0.088, -0.012, -0.005), 0.021, dark(look.skin, 0.9));
+      pen.blob([[H(0, 0.02, 0.005), 0.088], [H(0, -0.052, 0.025), 0.062]], look.skin);
+    };
+    if (front > 0) {
+      for (const l of style.crown) lock(l, look.hair);
+      cap();
+      face();
+      // costeletas fecham o rosto dos lados
+      for (const s of [-1, 1]) pen.blob([[H(s * 0.074, 0.074, 0.026), 0.026], [H(s * 0.086, 0.014, 0.014), 0.009]], look.hair);
+      pen.blob(style.hairline.map(([x, y, z, r]) => [H(x, y, z), r]), look.hair);
+      for (const l of style.fringe) lock(l, look.hair);
+      for (const l of style.fringe.filter((_, n) => n % 2)) lock(l, shine, 0.32);
+      for (const s of [-1, 1]) {
+        pen.blob([[H(s * 0.032, 0.01, 0.09), 0.0085], [H(s * 0.032, 0, 0.09), 0.0085]], '#1d1418');
+        pen.blob([[H(s * 0.02, 0.029, 0.09), 0.005], [H(s * 0.046, 0.031, 0.086), 0.005]], look.brow ?? look.hair);
+      }
+      pen.blob([[H(-0.017, -0.05, 0.088), 0.0045], [H(0.017, -0.05, 0.088), 0.0045]], dark(look.skin, 0.6));
+    } else {
+      face();
+      for (const l of style.fringe) lock(l, look.hair);
+      cap();
+      for (const l of style.crown) lock(l, look.hair);
+      for (const l of style.nape) lock(l, look.hair);
+      for (const l of style.shine) lock(l, shine);
+    }
+  }, -0.03);
 
   parts.sort((a, b) => b.d - a.d);
   for (const p of parts) p.f();
