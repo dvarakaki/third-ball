@@ -62,7 +62,7 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
   },
   malong: {
     id: 'malong', name: 'Ma Long', country: 'CHN', lefty: false,
-    plays: 'Controle total', about: 'Erra pouco, comanda o jogo curto e escolhe a hora de atacar de forehand.',
+    plays: 'Controle total', about: 'Erra pouco, comanda o jogo curto e decide com o forehand.',
     ...game({ fh: 99, bh: 93, spin: 96, control: 99, feet: 93 }, { attack: -0.02, pivot: 0.15, push: 0.08, touch: 0.08, angle: 0.03, serve: { back: 0.65, top: 0.25, short: 0.85, side: 0.6 } }),
     look: { shirt: '#d92b2b', sleeve: '#ffffff', trim: '#ffffff', shorts: '#8f1620', skin: '#eec5a6', shoe: '#ffffff', head: HEADS.malong, pattern: 'chevron', accent: ['#f2b632'], name: 'MA LONG', country: 'CHN' },
   },
@@ -74,7 +74,7 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
   },
   lin: {
     id: 'lin', name: 'Lin Yun-Ju', country: 'TPE', lefty: true,
-    plays: 'Mãos rápidas', about: 'Pernas leves, abre o ponto cedo e muda a direção.',
+    plays: 'Mãos rápidas', about: 'Abre o ponto cedo com o flick de backhand e muda a direção.',
     ...game({ fh: 89, bh: 95, spin: 91, control: 95, feet: 93 }, { curve: 1.2, near: 0.6, attack: 0.04, flick: 0.35, banana: 0.7, angle: 0.06, side: 0.1 }),
     look: { shirt: '#5e2c91', sleeve: '#e2307f', trim: '#ffffff', shorts: '#1b1e2b', skin: '#efc39d', shoe: '#ffffff', head: HEADS.lin, build: 0.94, pattern: 'sides', accent: ['#e2307f'], name: 'LIN YUN-JU', country: 'TPE' },
   },
