@@ -180,6 +180,9 @@ class Game {
     this.stage.update(this.match, running ? dt : 0, simDt, this.acc, this.state === 'play' ? h.pointer : null);
   };
 
+  /** Ganchos para teste automatizado (só em desenvolvimento). */
+  debug() { return { match: this.match, stage: this.stage, state: this.state, human: this.human }; }
 }
 
-new Game();
+const game = new Game();
+if (import.meta.env.DEV) Object.assign(window, { __game: game });
