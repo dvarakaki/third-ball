@@ -61,5 +61,11 @@ export class Sound {
     this.tone(f * 0.42, 0.07, 0.35 * v, pan);
     this.burst(stroke === 'backspin' ? 2600 : 1900, 0.9, stroke === 'flat' ? 0.03 : 0.06, 0.5 * v, pan);
   }
+  table(speed: number, x: number): void {
+    const v = Math.min(1, 0.2 + speed / 5);
+    this.tone(1480, 0.045, 0.32 * v, x * 0.6, 'sine', 0.92);
+    this.tone(610, 0.06, 0.3 * v, x * 0.6);
+    this.burst(3200, 1.2, 0.015, 0.25 * v, x * 0.6);
+  }
 
 }
