@@ -215,6 +215,17 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
   c.fill();
   c.save();
   c.clip();
+  if (px > 0.18) for (let i = 0; i < 46; i++) {
+    // fios: seguem o penteado, do redemoinho até a linha do cabelo
+    const a = -180 + (i + noise(i) * 0.8) * 7.9, d = ((a - turn + 540) % 360) - 180;
+    if (Math.abs(d) > 86) continue;
+    const j = Math.max(1, line.findIndex(([b]) => b >= a)), end = Math.min(line[j][1], line[j - 1][1]) + 3 + noise(i * 2.3) * 16, from = lerp(top - 5, 62, noise(i * 7.7) * 0.8);
+    if (from < end + 8) continue;
+    const mid = h.part === undefined ? h.sweep * clamp(1.5 - Math.abs(a) / 60, -0.2, 1) : clamp(h.part - a, -40, 40);
+    wash(i % 3 ? 0.4 : 0.7);
+    stroke([over(a + mid, from), over(a + mid * 0.5, lerp(from, end, 0.42)), over(a + mid * 0.12, lerp(from, end, 0.78)), over(a, end)], i % 3 ? 1.5 : 2.2, i % 3 ? h.light : h.dark);
+    wash(1);
+  }
   c.restore();
   for (const s of [-1, 1]) if (s * vx >= 0.3) ear(s);
 
