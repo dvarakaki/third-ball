@@ -57,6 +57,8 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
     });
   }
 
+  const throat = j.neck.clone().addScaledVector(T[1], -0.012), nape = dark(look.skin, 0.86);
+
   // tronco
   const chest = mix(j.hips, j.neck, 0.55);
   add(chest, () => {
@@ -72,7 +74,10 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
       pen.text(look.name, o, r, T[1], look.name.length > 9 ? 0.042 : 0.05, look.trim);
       pen.text(look.country, off(j.hips, T, 0, 0.21, -0.11), r, T[1], 0.15, look.trim);
     } else if (facing > 0.25) {
-      pen.path([off(j.neck, T, -0.06, 0.005, 0.05), off(j.neck, T, 0.06, 0.005, 0.05), off(j.neck, T, 0, -0.085, 0.1)].map((p) => pen.at(p)), look.trim);
+      // gola em V: parte da base do pescoço, para não se soltar dele quando a câmera está de lado
+      const collar = (r: number, y: number, color: string) => pen.blob([[throat, r * W], [off(j.neck, T, 0, y, 0.06), 0.005]], color);
+      collar(0.069, -0.108, look.trim);
+      collar(0.057, -0.09, nape);
       pen.text(look.country, off(j.hips, T, 0, 0.3, 0.11), T[0].clone().multiplyScalar(m), T[1], 0.085, look.trim);
     }
   });
@@ -80,7 +85,7 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
   // cabeça
   const lefty = T[0].x * T[2].z - T[0].z * T[2].x > 0;
   add(j.head, () => drawHead(pen, j.head, F, cam, look.head, look.skin, lefty, j.lid ?? 0, () =>
-    pen.blob([[j.neck.clone().addScaledVector(T[1], -0.012), 0.057 * W], [off(j.head, F, 0, -0.05, -0.025), 0.054 * W]], dark(look.skin, 0.86))), -0.03);
+    pen.blob([[throat, 0.057 * W], [off(j.head, F, 0, -0.05, -0.025), 0.054 * W]], nape)), -0.03);
 
   // raquete e mão que segura
   add(j.blade, () => {
