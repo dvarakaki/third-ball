@@ -67,7 +67,7 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     id: 'harimoto', name: 'Tomokazu Harimoto', country: 'JPN', lefty: false,
     plays: 'Colado na mesa', about: 'Bate a bola subindo e não dá tempo de respirar.',
     style: style({ bh: 1.07, control: 1.02, near: 1, attack: 0.08, flick: 0.25, banana: 0.6, pivot: -0.25, lob: 0.1, chop: 0.1 }),
-    look: { shirt: '#f04e7a', sleeve: '#1d1f45', trim: '#ffffff', shorts: '#1d1f45', skin: '#f3c5b0', shoe: '#ffffff', head: HEADS.harimoto, pattern: 'sash', accent: ['#1d1f45'], name: 'HARIMOTO', country: 'JPN' },
+    look: { shirt: '#2a5bd0', sleeve: '#ffffff', trim: '#ffffff', shorts: '#16224f', skin: '#f3c5b0', shoe: '#ffffff', head: HEADS.harimoto, pattern: 'sash', accent: ['#7fb2f0'], name: 'HARIMOTO', country: 'JPN' },
   },
   lin: {
     id: 'lin', name: 'Lin Yun-Ju', country: 'TPE', lefty: true,
