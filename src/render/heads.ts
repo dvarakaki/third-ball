@@ -67,4 +67,15 @@ export const HEADS = {
     line: [[-65, -24], [-62, 2], [-58, 9], [-54, 5], [-50, 15], [-45, 11], [-42, 24], [-40, 20], [-36, 40], [-28, 55], [-15, 66], [0, 71], [9, 63], [18, 51], [26, 38], [32, 22], [36, 28], [41, 13], [46, 18], [51, 6], [56, 9], [61, -2], [65, -24]], jagged: true,
     nape: -82, spike: 0, quiff: 6, sweep: 0, part: 0,
   },
+  // loiro escuro, topete jogado para trás e para o lado, sobrancelha escura angulosa e sorriso de canto
+  truls: {
+    chin: 91, length: 0.121, width: [52, 54, 54, 54, 51, 46, 35], ear: 1,
+    eyes: { x: 23, w: 13, open: 4.9, low: 3.4, tilt: 1.4, fold: 4.4, iris: '#7f7d50' },
+    brow: [[9, 14.8], [30, 17.8], [45, 11.5]], browSize: 5.4, browColor: '#55422f', browAlpha: 0.95,
+    nose: [13.5, -28], mouth: [25, -48, 4.6, 5.8, 4], lips: '#d27f78', lines: 0.24, blush: 0.07, beard: 0.1, beardColor: '#8a6238',
+    color: '#a98650', light: '#dcc089', dark: '#6f5430',
+    hair: [[101, 21], [95, 42], [84, 53], [68, 62], [50, 67], [30, 66], [2, 57], [-16, 48], [-45, 42]],
+    line: [[-54, -12], [-55, 6], [-55, 26], [-51, 42], [-42, 54], [-25, 61], [-4, 65], [16, 64], [32, 59], [43, 48], [50, 28], [54, 6], [54, -12]],
+    nape: -44, spike: 10, quiff: 16, sweep: 48, fade: 0.1,
+  },
 } satisfies Record<string, Head>;
