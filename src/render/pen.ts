@@ -60,7 +60,7 @@ export class Pen {
     });
     if (out.length > 2) this.path(out, fill);
   }
-  path(pts: { x: number; y: number }[], fill: string): void {
+  path(pts: { x: number; y: number }[], fill: string | CanvasGradient): void {
     const c = this.c;
     c.beginPath();
     pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
