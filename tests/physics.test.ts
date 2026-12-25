@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { type BallEvent, makeBall, stepBall, v3 } from '../src/sim/ball';
 import { CONTACT_Y, DT } from '../src/sim/constants';
 
+const run = (from: { x: number; y: number; z: number }, v: { x: number; y: number; z: number }, w: { x: number; y: number; z: number }, n = 480) => {
+  const b = { p: { ...from }, v: { ...v }, w: { ...w } };
+  const ev: BallEvent[] = [];
+  for (let i = 0; i < n; i++) stepBall(b, DT, ev);
+  return ev;
+};
+
 describe('física da bola', () => {
   it('quique segue a ITTF: 30 cm de queda -> 24 a 26 cm', () => {
     const b = makeBall();
@@ -15,5 +22,15 @@ describe('física da bola', () => {
     expect(hit).toBe(true);
     expect(max).toBeGreaterThan(0.235);
     expect(max).toBeLessThan(0.262);
+  });
+
+  it('topspin mergulha e backspin flutua', () => {
+    const land = (wx: number) => {
+      const e = run(v3(0, 1.1, 1.5), v3(0, 1, -7), v3(wx, 0, 0)).find((x) => x.type === 'table' || x.type === 'floor') as { z: number };
+      return e.z;
+    };
+    // golpe rumo a -z: topspin = w.x negativo
+    expect(land(-300)).toBeGreaterThan(land(0) + 0.1);
+    expect(land(300)).toBeLessThan(land(0) - 0.1);
   });
 });
