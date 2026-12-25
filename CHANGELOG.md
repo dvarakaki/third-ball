@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Players move in and out much more: they drop back when the ball goes up, step back to recover after each stroke and step into the next one
 - The production build uses relative paths, so it can be served from any folder
 
 ## [1.0.0] - 2026-12-25
