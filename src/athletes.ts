@@ -19,7 +19,7 @@ export interface Look {
 }
 export interface Athlete { id: AthleteId; name: string; country: string; lefty: boolean; penhold?: boolean; look: Look; /** Estilo de jogo: nome, frase do menu e números. */ plays: string; about: string; style: Style }
 
-const IDS = ['hugo', 'wang'] as const;
+const IDS = ['hugo', 'wang', 'truls'] as const;
 export type AthleteId = (typeof IDS)[number];
 
 export const ATHLETES: Record<AthleteId, Athlete> = {
@@ -34,5 +34,11 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     plays: 'Ataque com o backhand', about: 'Flick de backhand na bola curta e pressão o tempo todo.',
     style: style({ bh: 1.08, fh: 1.05, near: 0.3, attack: 0.12, flick: 0.3, banana: 0.8, pivot: -0.1, chop: 0.1 }),
     look: { shirt: '#ef3b36', sleeve: '#c4231f', trim: '#ffd15c', shorts: '#23202b', skin: '#f2c49f', hair: '#1b1618', shoe: '#ffd15c', hairStyle: 'fluffy', band: '#ffffff', name: 'WANG CHUQIN', country: 'CHN' },
+  },
+  truls: {
+    id: 'truls', name: 'Truls Möregårdh', country: 'SWE', lefty: false,
+    plays: 'Criativo', about: 'Mistura efeito, curva, deixada e balão: nunca vem a mesma bola.',
+    style: style({ spin: 1.08, curve: 1.6, near: -0.35, attack: -0.05, push: 0.1, touch: 0.12, side: 0.35, lob: 0.55, serve: { back: 0.45, top: 0.35, short: 0.6, side: 0.95 } }),
+    look: { shirt: '#1667c9', sleeve: '#ffcf33', trim: '#ffcf33', shorts: '#122a5c', skin: '#f3c6a8', hair: '#f2ead6', brow: '#b08d5c', shoe: '#ffffff', hairStyle: 'messy', pattern: 'yoke', accent: ['#0f4f9f'], hex: true, name: 'MÖREGÅRDH', country: 'SWE' },
   },
 };
