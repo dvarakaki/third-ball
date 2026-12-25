@@ -19,7 +19,7 @@ export interface Look {
 }
 export interface Athlete { id: AthleteId; name: string; country: string; lefty: boolean; penhold?: boolean; look: Look; /** Estilo de jogo: nome, frase do menu e números. */ plays: string; about: string; style: Style }
 
-const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix', 'fan', 'malong', 'harimoto', 'lin'] as const;
+const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix', 'fan', 'malong', 'harimoto', 'lin', 'ovtcharov'] as const;
 export type AthleteId = (typeof IDS)[number];
 
 export const ATHLETES: Record<AthleteId, Athlete> = {
@@ -76,5 +76,11 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     plays: 'Mãos rápidas', about: 'Pernas leves, abre o ponto cedo e muda a direção.',
     style: style({ feet: 1.08, control: 1.04, curve: 1.2, near: 0.6, attack: 0.04, flick: 0.35, banana: 0.7, angle: 0.06, side: 0.1 }),
     look: { shirt: '#63bdf0', sleeve: '#ffffff', trim: '#17386b', shorts: '#17386b', skin: '#f4caa6', hair: '#181416', shoe: '#ffffff', hairStyle: 'bowl', pattern: 'sides', accent: ['#ffffff'], build: 0.93, name: 'LIN YUN-JU', country: 'TPE' },
+  },
+  ovtcharov: {
+    id: 'ovtcharov', name: 'Dimitrij Ovtcharov', country: 'GER', lefty: false,
+    plays: 'Backhand de longe', about: 'Saque venenoso e backhand de meia distância.',
+    style: style({ bh: 1.09, spin: 1.03, control: 0.96, curve: 1.3, feet: 0.97, near: -0.45, attack: 0.05, pivot: -0.15, chop: 0.15, serve: { back: 0.55, top: 0.4, short: 0.55, side: 1 } }),
+    look: { shirt: '#f3f1ea', sleeve: '#1b1a20', trim: '#1b1a20', shorts: '#1b1a20', skin: '#e9b690', hair: '#3b271a', shoe: '#ffc531', hairStyle: 'slick', pattern: 'hoops', accent: ['#1b1a20', '#e23b34', '#ffc531'], beard: true, build: 1.05, name: 'OVTCHAROV', country: 'GER' },
   },
 };
