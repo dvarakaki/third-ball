@@ -23,6 +23,7 @@ class Game {
   private acc = 0;
   private last = 0;
   private slow = 0;
+  private humanHits = 0;
 
   constructor() {
     this.human = new HumanController(this.stage.canvas);
@@ -66,6 +67,7 @@ class Game {
     this.stage.reset();
     this.stage.canvas.style.visibility = '';
     this.ui.clear();
+    this.humanHits = 0;
     this.slow = 0;
     this.refreshScore();
     this.setState('play');
@@ -91,6 +93,7 @@ class Game {
         this.stage.hit(e.pos, e.target, e.quality > 0.9, playing && e.side === 0, this.match.ref.hits, e.speed, e.shot === 'smash');
         if (e.shot === 'smash' && playing) this.slow = Math.max(this.slow, 0.1); // peso da pancada
         if (playing && e.side === 0) {
+          this.humanHits++;
           this.ui.feedback(e, this.stage.project(e.pos));
         }
         break;
@@ -131,6 +134,20 @@ class Game {
     }
   }
 
+  private updateTip(): void {
+    const m = this.match;
+    let t = '';
+    const n = this.humanHits;
+    if (m.server === 0 && m.phase === 'ready' && m.phaseTime > 0.4 && n < 8) t = 'Clique para lançar a bola e dê um golpe com o mouse';
+    else if (m.phase !== 'rally') t = '';
+    else if (n < 5) t = 'Quando o anel fechar, dê um golpe rápido para cima sobre ele';
+    else if (n < 10) t = 'Incline o golpe para os lados para mirar';
+    else if (m.players[0].plan?.kind === 'high' && n < 40) t = 'Bola alta! Bata com força para o smash';
+    else if (n < 18) t = 'Bola no backhand? Segure o botão do mouse para pivotar';
+    else if (n < 24) t = 'Puxe o mouse para baixo antes de subir: o golpe sai mais forte';
+    this.ui.tip(t);
+  }
+
   private frame = (now: number): void => {
     requestAnimationFrame(this.frame);
     const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
@@ -156,6 +173,7 @@ class Game {
     for (const e of ev) this.onEvent(e);
 
     if (this.state === 'play') {
+      this.updateTip();
       if (this.match.phase === 'done' && this.match.phaseTime > 2.6) this.setState('end');
     }
 
