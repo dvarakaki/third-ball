@@ -13,6 +13,8 @@ const dark = (hex: string, k = 0.82) => `rgb(${[1, 3, 5].map((i) => Math.round(p
 
 const light = (hex: string, k = 0.11) => `rgb(${[1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k); }).join(' ')})`;
 
+const RUBBER = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478';
+
 /** Desenha um atleta a partir das articulações: peças ordenadas da mais distante à mais próxima. */
 export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
   const parts: { d: number; f: () => void }[] = [];
@@ -93,6 +95,24 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
       for (const l of style.shine) lock(l, shine);
     }
   }, -0.03);
+
+  // raquete e mão que segura
+  add(j.blade, () => {
+    const y = j.grip.clone().negate(), z = j.normal.clone().addScaledVector(y, -j.normal.dot(y)).normalize();
+    const x = new THREE.Vector3().crossVectors(y, z);
+    const sees = cam.clone().sub(j.blade).dot(z) > 0;
+    const rim = (r: number, dz: number) => {
+      const pts = [];
+      for (let i = 0; i < 30; i++) { const a = (i * Math.PI) / 15; pts.push(pen.at(j.blade.clone().addScaledVector(x, Math.cos(a) * r * 0.95).addScaledVector(y, Math.sin(a) * r).addScaledVector(z, dz))); }
+      return pts;
+    };
+    const e = sees ? 1 : -1;
+    pen.blob([[j.blade.clone().addScaledVector(j.grip, 0.09), 0.016], [j.blade.clone().addScaledVector(j.grip, 0.215), 0.019]], '#b27a43');
+    pen.path(rim(0.108, -0.012 * e), dark(WOOD, 0.8));
+    pen.path(rim(0.108, 0), WOOD);
+    pen.path(rim(0.1, 0.008 * e), sees ? RUBBER : BLACK);
+    pen.dot(j.hand[1], 0.045, look.skin);
+  }, -0.05);
 
   parts.sort((a, b) => b.d - a.d);
   for (const p of parts) p.f();
