@@ -49,6 +49,9 @@ export const READY_FEET: Feet = { w: 0.37, l: -0.05, r: 0.08 };
 export const WIN = key({ hand: [0.26, 0.2, -0.26], tip: [-0.1, 1, -0.1], free: [-0.27, 0.22, -0.22], elbow: [0.6, -0.7, 0], crouch: 0.02, lean: 0.02 });
 export const LOSE = key({ hand: [0.24, -0.5, -0.05], tip: [0, -1, -0.2], free: [-0.24, -0.5, 0], elbow: [0.4, 0, 1], crouch: 0, lean: 0.2 });
 const FH_FEET: Feet = { w: 0.42, l: -0.12, r: 0.2 };
+/** Bola curta: o pé direito entra embaixo da mesa. */
+const STEP: Feet = { w: 0.27, l: 0.12, r: -0.3 };
+
 // mão livre: acompanha o giro na armação e abre na terminação, como contrapeso
 const FREE_IN: A3 = [0.1, -0.14, -0.42], FREE_OUT: A3 = [-0.34, -0.2, 0.02];
 
@@ -73,6 +76,13 @@ const FH: Partial<Record<Shot, Stroke>> = {
     back: key({ hand: [0.42, 0.14, 0.36], tip: [0.35, 0.75, 0.5], face: [-0.2, 0, -1], elbow: [0.5, -0.4, 0.8], free: [0.08, 0.12, -0.42], yaw: -1.25, hips: -0.8, crouch: 0.08, lean: 0.32, side: 0.14, weight: 1 }),
     hit: key({ tip: [0.6, 0.65, -0.35], face: [-0.1, -0.45, -1], elbow: [0.7, -0.6, 0.3], free: [-0.26, -0.04, -0.3], yaw: -0.02, hips: 0.3, crouch: 0.04, lean: 0.36, side: -0.02, weight: -0.1 }),
     end: key({ hand: [-0.3, -0.34, -0.24], tip: [-0.75, -0.5, 0.1], face: [-0.5, -0.65, 0.5], elbow: [0.4, -0.2, -0.9], free: [-0.36, -0.1, 0.14], yaw: 0.98, hips: 0.75, crouch: 0.14, lean: 0.62, side: -0.14, weight: -1 }),
+  },
+  // Flick: entra com o pé, braço sobre a mesa, só antebraço e punho
+  flick: {
+    feet: STEP, follow: 0.18, touch: true,
+    back: key({ hand: [0.32, -0.2, -0.32], tip: [0.85, -0.2, 0.15], face: [-0.1, 0.15, -1], free: [-0.2, -0.14, -0.3], yaw: -0.38, hips: -0.2, crouch: 0.15, lean: 0.74, weight: 0.3 }),
+    hit: key({ tip: [0.8, 0, -0.55], face: [-0.12, -0.12, -1], free: [-0.28, -0.14, -0.2], yaw: -0.08, hips: 0, crouch: 0.17, lean: 0.84, weight: 0.8 }),
+    end: key({ hand: [-0.2, 0.2, -0.04], tip: [-0.15, 0.75, -0.65], face: [-0.75, -0.45, -0.5], elbow: [0.7, -0.7, 0], free: [-0.34, -0.14, -0.1], yaw: 0.2, hips: 0.12, crouch: 0.15, lean: 0.76, weight: 0.8 }),
   },
 };
 
