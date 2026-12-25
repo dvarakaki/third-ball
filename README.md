@@ -9,6 +9,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-0e574f)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-213873)
 
+### [Play now](https://dvarakaki.github.io/third-ball/)
+
 English | [Português](README.pt-BR.md)
 
 <img src="docs/images/rally.gif" alt="A 21-shot rally between two athletes" width="720">
@@ -32,6 +34,8 @@ The interface is in Brazilian Portuguese.
 | ![Athlete selection screen](docs/images/menu.png) | ![Match result screen](docs/images/result.png) |
 
 ## Getting started
+
+Play in the browser at [dvarakaki.github.io/third-ball](https://dvarakaki.github.io/third-ball/), or run it locally.
 
 You need [Node.js](https://nodejs.org) 22.12 or newer.
 

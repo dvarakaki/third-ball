@@ -4,6 +4,8 @@
 
 **Um jogo de tênis de mesa 2D chapado, jogado só com o mouse, sobre uma simulação física de verdade.**
 
+### [Jogar agora](https://dvarakaki.github.io/third-ball/)
+
 [English](README.md) | Português
 
 <img src="docs/images/rally.gif" alt="Um rali de 21 golpes entre dois atletas" width="720">
@@ -21,6 +23,8 @@
 - **Sem arquivos de arte.** Todo desenho é código vetorial e todo som é sintetizado.
 
 ## Como rodar
+
+Jogue no navegador em [dvarakaki.github.io/third-ball](https://dvarakaki.github.io/third-ball/) ou rode na sua máquina.
 
 É preciso ter o [Node.js](https://nodejs.org) 22.12 ou mais novo.
 
