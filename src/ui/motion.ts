@@ -10,3 +10,16 @@ export const setMotion = (on: boolean) => { document.documentElement.classList.t
 export function enter(el: Element, from: Keyframe, ms = 260, delay = 0, easing = OUT): void {
   if (!still()) el.animate([from, {}], { duration: ms, delay, easing, fill: 'backwards' });
 }
+
+/** Conta de zero até o valor. O texto final já está na tela para quem não vê a contagem. */
+export function count(el: Element, to: number, text: (v: number) => string, delay = 0, ms = 650): void {
+  if (still() || !to) return;
+  const node = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)!, t0 = performance.now() + delay;
+  node.nodeValue = text(0);
+  const step = (now: number) => {
+    const x = Math.min(1, Math.max(0, (now - t0) / ms));
+    node.nodeValue = text(x === 1 ? to : to * (1 - (1 - x) ** 3));
+    if (x < 1 && el.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
