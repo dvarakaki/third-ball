@@ -1,11 +1,20 @@
-import { NET, TABLE } from '../sim/constants';
+import { COURT, NET, TABLE } from '../sim/constants';
 import type { Pen } from './pen';
 
 /** Paleta do Third Ball: quadra verde-mar, mesa marinho, painéis petróleo e detalhes coral. */
 export const INK = '#0b2b31', CREAM = '#fbf1dd', CORAL = '#ff6b4a';
-const TABLE_TOP = '#1c2f63', TABLE_IN = '#213873';
+const FLOOR = '#1b8a7a', LANE = '#1f9886', TABLE_TOP = '#1c2f63', TABLE_IN = '#213873';
 const P = (x: number, y: number, z: number) => ({ x, y, z });
 const quad = (x0: number, x1: number, y: number, z0: number, z1: number) => [P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)];
+
+export function drawArena(pen: Pen, t: number, cheer: number): void {
+  const c = pen.c;
+  c.fillStyle = INK;
+  c.fillRect(0, 0, pen.w, pen.h);
+  const { halfW: W, halfL: L } = COURT;
+  pen.poly(quad(-W, W, 0, -L, L), FLOOR);
+  pen.poly(quad(-1.9, 1.9, 0, -L, L), LANE);
+}
 
 export function drawTableShadow(pen: Pen): void {
   pen.poly(quad(-TABLE.halfW - 0.1, TABLE.halfW + 0.02, 0, -TABLE.halfL + 0.1, TABLE.halfL + 0.12), 'rgb(11 43 49 / .3)');
