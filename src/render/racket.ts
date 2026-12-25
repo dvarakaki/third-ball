@@ -42,6 +42,10 @@ export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam:
   };
   const rubber = hex ? HEX : OVAL, blade = [...rubber, ...SHOULDER];
 
+  /** O indicador se apoia no lado preto, ao longo da base da borracha: visto do lado vermelho, fica atrás da raquete. */
+  const finger = () => pen.blob([[at(0.012, -0.128, -0.016 * e), 0.016], [at(0.052, -0.082, -0.014 * e), 0.0115]], skin);
+
+  if (sees) finger();
   layer(rubber, 0.96, -0.009, sees ? BLACK : RED);
   layer(blade, 0.98, -0.003, EDGE);
   layer(blade, 0.98, 0.002, WOOD);
@@ -51,5 +55,6 @@ export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam:
   pen.path(hull(box), GRIP);
   pen.path([[-0.006, NECK[0]], [0.006, NECK[0]], [0.008, BUTT[0]], [-0.008, BUTT[0]]].map(([a, d]) => pen.at(at(a, -d, THICK))), INLAY);
 
+  if (!sees) finger();
   pen.dot(j.hand[1], 0.043, skin);
 }
