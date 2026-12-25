@@ -1,5 +1,5 @@
 import { clamp, lerp } from './ball';
-import { type Controller, type Intent, type Match } from './match';
+import { type Controller, type Intent, type Match, SERVE_CONTACT } from './match';
 import { type Side, other } from './rules';
 import type { Target } from './solver';
 import { FAMILY, type Shot, shotAim } from './shots';
@@ -25,11 +25,13 @@ export class AiController implements Controller {
   private releaseAt = 0;
   private startAt = 0;
   private side = 0;
+  private serveFor = -1;
 
   constructor(readonly profile: AiProfile) {}
 
   update(m: Match, me: Side): Intent {
     const idle: Intent = { hold: null, aim: this.aim, sideSpin: this.side };
+    if (m.server === me && (m.phase === 'ready' || m.phase === 'toss')) return this.serve(m, me, idle);
     const plan = m.players[me].plan;
     if (!plan || m.phase !== 'rally') return idle;
     if (plan.id !== this.planId) {
@@ -84,4 +86,23 @@ export class AiController implements Controller {
     this.releaseAt = Math.max(this.releaseAt, this.startAt + 0.02);
   }
 
+  private serve(m: Match, me: Side, idle: Intent): Intent {
+    const { rng } = m;
+    const k = sgn(me);
+    if (m.phase === 'ready') {
+      this.serveFor = -1;
+      if (m.phaseTime < 1.1) return idle;
+    }
+    if (this.serveFor < 0) {
+      this.serveFor = SERVE_CONTACT - SWING_LEAD + clamp(rng.gauss() * this.profile.timingSigma * 0.7, -0.12, 0.08);
+      const r = rng.next(), sv = m.style(me).serve;
+      this.stroke = r < sv.back ? 'backspin' : r < sv.back + sv.top ? 'topspin' : 'flat';
+      const short = this.stroke === 'backspin' && rng.next() < sv.short;
+      this.shot = this.stroke === 'backspin' ? 'push' : 'drive';
+      this.aim = { x: rng.range(-0.55, 0.55), z: -k * (short ? rng.range(0.42, 0.7) : rng.range(0.95, 1.2)) };
+      this.side = rng.next() < sv.side ? rng.range(-1, 1) * this.profile.aggression : 0;
+    }
+    const hold = m.phase === 'ready' || m.phaseTime < this.serveFor;
+    return { ...idle, aim: this.aim, sideSpin: this.side, hold: hold ? this.stroke : null };
+  }
 }
