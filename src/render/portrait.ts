@@ -59,11 +59,11 @@ function easel(a: Athlete, size: number, shot: Shot, turn: 1 | -1) {
   c.scale(k, k);
   c.lineCap = c.lineJoin = 'round';
   const hero = shot === 'hero';
-  const cam = new THREE.PerspectiveCamera(hero ? 18.5 : 13, 1, 0.1, 20);
+  const cam = new THREE.PerspectiveCamera(hero ? 18.5 : 10.8, 1, 0.1, 20);
   // a raquete do lado de lá da câmera precisa de mais espaço no quadro
   const m = a.lefty ? -1 : 1, x = hero ? (m === turn ? 0.03 : 0.12) * m : 0;
   cam.position.set(x + (hero ? 0.95 : 0.55) * turn, hero ? 1.5 : 1.68, hero ? -2.75 : -2.6);
-  cam.lookAt(x, hero ? 1.38 : 1.555, 0);
+  cam.lookAt(x, hero ? 1.38 : 1.6, 0);
   cam.updateMatrixWorld();
   pen.look(cam, size * wide, size);
   return { canvas, c, pen, cam };
