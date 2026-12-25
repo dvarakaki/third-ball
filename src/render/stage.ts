@@ -20,6 +20,7 @@ export class Stage {
   private t = 0;
   private cheerV = 0;
   private trail: Spot[] = [];
+  private burst = { p: new THREE.Vector3(), t: 1, good: false, big: false };
   private dpr = 1;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -59,6 +60,7 @@ export class Stage {
 
   /** Qualquer golpe: estouro no contato e contador do rali. */
   hit(pos: THREE.Vector3Like, target: { x: number; z: number }, good: boolean, mine: boolean, rally: number, speed: number, smash: boolean): void {
+    this.burst = { p: new THREE.Vector3().copy(pos), t: 0, good, big: smash };
     this.trail.length = 0;
   }
 
@@ -107,6 +109,7 @@ export class Stage {
     if (!done && ball.z < near - 0.75) { paintBall(); done = true; }
     this.drawPlayer(0, m, simDt, cam);
     if (!done) paintBall();
+    this.drawBurst(dt);
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -136,6 +139,22 @@ export class Stage {
     }
     pen.dot(p, r + 0.007, INK, 5);
     pen.dot(p, r, '#ffffff', 3.8);
+  }
+
+  private drawBurst(dt: number): void {
+    const b = this.burst, c = this.pen.c;
+    b.t = Math.min(1, b.t + dt / (b.big ? 0.32 : 0.2));
+    if (b.t >= 1) return;
+    const o = this.pen.at(b.p), e = 1 - (1 - b.t) ** 3, R = o.s * (b.big ? 0.5 : b.good ? 0.24 : 0.16);
+    c.strokeStyle = b.good ? FH : CREAM;
+    c.lineWidth = o.s * 0.022 * (1 - b.t);
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 + 0.3;
+      c.moveTo(o.x + Math.cos(a) * R * (0.35 + 0.5 * e), o.y + Math.sin(a) * R * (0.35 + 0.5 * e));
+      c.lineTo(o.x + Math.cos(a) * R * (0.45 + 0.6 * e), o.y + Math.sin(a) * R * (0.45 + 0.6 * e));
+    }
+    c.stroke();
   }
 
 }
