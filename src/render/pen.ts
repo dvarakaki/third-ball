@@ -85,4 +85,14 @@ export class Pen {
     for (let i = 0; i < 36; i++) pts.push({ x: x + rx * Math.cos((i * Math.PI) / 18), y, z: z + rz * Math.sin((i * Math.PI) / 18) });
     this.poly(pts, fill);
   }
+  line(a: P, b: P, width: number, color: string): void {
+    const p = this.at(a), q = this.at(b), c = this.c;
+    if (p.d < NEAR || q.d < NEAR) return;
+    c.beginPath();
+    c.moveTo(p.x, p.y);
+    c.lineTo(q.x, q.y);
+    c.strokeStyle = color;
+    c.lineWidth = Math.max(0.6, (width * (p.s + q.s)) / 2);
+    c.stroke();
+  }
 }
