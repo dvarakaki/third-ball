@@ -60,6 +60,13 @@ const FH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [0.85, 0.12, -0.4], face: [-0.12, -0.4, -1], elbow: [0.5, -0.8, 0.5], free: [-0.2, -0.16, -0.36], yaw: -0.05, hips: 0.2, crouch: 0.14, lean: 0.56, side: 0.02, weight: 0 }),
     end: key({ hand: [-0.08, 0.2, -0.36], tip: [-0.5, 0.8, -0.2], face: [-0.65, -0.7, -0.35], elbow: [0.7, -0.6, -0.4], free: FREE_OUT, yaw: 0.62, hips: 0.55, crouch: 0.11, lean: 0.48, side: -0.08, weight: -0.85 }),
   },
+  // Contra backspin: raquete desce até o joelho e o corpo inteiro sobe
+  loop: {
+    feet: { w: 0.45, l: -0.12, r: 0.22 }, follow: 0.27,
+    back: key({ hand: [0.36, -0.5, 0.26], tip: [0.45, -0.75, 0.45], face: [-0.1, -0.35, -1], elbow: [0.3, -0.4, 1], free: FREE_IN, yaw: -1.1, hips: -0.72, crouch: 0.31, lean: 0.66, side: 0.2, weight: 1 }),
+    hit: key({ tip: [0.85, -0.05, -0.35], face: [-0.1, -0.28, -1], elbow: [0.5, -0.8, 0.5], free: [-0.2, -0.16, -0.36], yaw: -0.08, hips: 0.2, crouch: 0.17, lean: 0.5, side: 0.05, weight: 0 }),
+    end: key({ hand: [-0.03, 0.34, -0.28], tip: [-0.3, 0.95, 0.05], face: [-0.75, -0.55, -0.35], elbow: [0.8, -0.4, -0.4], free: FREE_OUT, yaw: 0.6, hips: 0.55, crouch: 0.05, lean: 0.34, side: -0.1, weight: -0.9 }),
+  },
 };
 
 const BH: Partial<Record<Shot, Stroke>> = {
