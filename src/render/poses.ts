@@ -84,6 +84,13 @@ const FH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [0.8, 0, -0.55], face: [-0.12, -0.12, -1], free: [-0.28, -0.14, -0.2], yaw: -0.08, hips: 0, crouch: 0.17, lean: 0.84, weight: 0.8 }),
     end: key({ hand: [-0.2, 0.2, -0.04], tip: [-0.15, 0.75, -0.65], face: [-0.75, -0.45, -0.5], elbow: [0.7, -0.7, 0], free: [-0.34, -0.14, -0.1], yaw: 0.2, hips: 0.12, crouch: 0.15, lean: 0.76, weight: 0.8 }),
   },
+  // Balão: longe da mesa, de baixo do joelho até acima da cabeça
+  lob: {
+    feet: FH_FEET, follow: 0.3,
+    back: key({ hand: [0.4, -0.5, 0.16], tip: [0.35, -0.8, 0.35], face: [0, 0.2, -1], elbow: [0.3, -0.3, 1], free: FREE_IN, yaw: -0.85, hips: -0.5, crouch: 0.26, lean: 0.5, side: 0.16, weight: 0.8 }),
+    hit: key({ tip: [0.8, -0.35, -0.35], face: [0, 0.3, -1], free: [-0.26, -0.14, -0.3], yaw: -0.1, hips: 0.1, crouch: 0.15, lean: 0.36, weight: 0.1 }),
+    end: key({ hand: [0.1, 0.42, -0.3], tip: [-0.1, 1, 0.05], face: [-0.7, 0.1, -0.7], elbow: [0.8, -0.3, -0.3], free: FREE_OUT, yaw: 0.35, hips: 0.35, crouch: 0.02, lean: 0.12, weight: -0.5 }),
+  },
 };
 
 const BH: Partial<Record<Shot, Stroke>> = {
