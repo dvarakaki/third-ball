@@ -78,6 +78,7 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
       face();
       // costeletas fecham o rosto dos lados
       for (const s of [-1, 1]) pen.blob([[H(s * 0.074, 0.074, 0.026), 0.026], [H(s * 0.086, 0.014, 0.014), 0.009]], look.hair);
+      if (look.band) pen.blob([[H(-0.08, 0.05, 0.03), 0.0095], [H(0, 0.052, 0.085), 0.0095], [H(0.08, 0.05, 0.03), 0.0095]], look.band);
       pen.blob(style.hairline.map(([x, y, z, r]) => [H(x, y, z), r]), look.hair);
       for (const l of style.fringe) lock(l, look.hair);
       for (const l of style.fringe.filter((_, n) => n % 2)) lock(l, shine, 0.32);
@@ -93,6 +94,10 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
       for (const l of style.crown) lock(l, look.hair);
       for (const l of style.nape) lock(l, look.hair);
       for (const l of style.shine) lock(l, shine);
+      if (look.band) {
+        const back = [-1, -0.75, -0.4, 0, 0.4, 0.75, 1].map((a) => H(Math.sin(a * 1.5) * 0.095, 0.022, -0.035 - Math.cos(a * 1.5) * 0.105));
+        for (let n = 1; n < back.length; n++) pen.blob([[back[n - 1], 0.0095], [back[n], 0.0095]], look.band);
+      }
     }
   }, -0.03);
 
