@@ -36,4 +36,10 @@ describe('movimentação para a frente e para trás', () => {
     expect(r.low).toBeLessThan(2.5);
     expect(r.range).toBeGreaterThan(0.6);
   }, 120000);
+
+  it('quem joga com o mouse não recua para fora da tela', () => {
+    const r = defence(2, true);
+    expect(r.max[0]).toBeLessThan(3.25);
+    expect(r.max[1]).toBeGreaterThan(r.max[0]);
+  }, 120000);
 });
