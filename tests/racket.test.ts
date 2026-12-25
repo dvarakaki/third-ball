@@ -62,4 +62,13 @@ describe('golpe por gesto', () => {
     const r = play({ vx: 0, vy: 0, off: 0.9 }, 0, 30);
     expect(r.rally.length).toBe(0);
   }, 120000);
+  it.runIf(process.env.BALANCE)('relatório por nível', () => {
+    LEVELS.forEach((l, i) => { for (const vy of [3, 4.5]) { const r = play({ vx: 1.2, vy, pivot: true }, i, 70); console.log(l.id, vy, `golpes por ponto ${(r.rally.length / Math.max(1, r.points)).toFixed(1)} ${(r.speed * 3.6).toFixed(0)}km/h perdidos ${r.lost}/${r.points}`); } });
+  }, 120000);
+  it.runIf(process.env.BALANCE)('relatório', () => {
+    for (const [n, g] of Object.entries({ up: { vx: 0, vy: 3 }, forte: { vx: 0, vy: 5 }, cedo: { vx: 0, vy: 3, lag: -0.06 }, tarde: { vx: 0, vy: 3, lag: 0.06 }, corta: { vx: 0, vy: -2.5 }, parado: { vx: 0, vy: 0 }, torto: { vx: 0, vy: 3, off: 0.12 } })) {
+      const r = play(g);
+      console.log(n, `golpes ${r.rally.length} por ponto ${(r.rally.length / Math.max(1, r.points)).toFixed(1)} saques ${r.serves} dentro ${(r.inPct * 100).toFixed(0)}% furos ${r.whiffs} q ${r.q.toFixed(2)} ${(r.speed * 3.6).toFixed(0)}km/h placar ${r.games} ${r.score}`);
+    }
+  }, 120000);
 });
