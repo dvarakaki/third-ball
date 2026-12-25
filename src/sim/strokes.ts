@@ -1,5 +1,6 @@
-import { lerp } from './ball';
+import { type V3, lerp } from './ball';
 import type { Swing3 } from './impact';
+import type { Side } from './rules';
 
 export type StrokeType = 'topspin' | 'backspin' | 'flat';
 
@@ -16,3 +17,15 @@ export const CHARGE_TIME = 0.45;
 export const SWING_LEAD = 0.09;
 export const EARLY_WINDOW = 0.24;
 export const LATE_WINDOW = 0.13;
+
+/** +1 para o jogador em z>0, -1 para o adversário. */
+export const sgn = (s: Side): 1 | -1 => (s === 0 ? 1 : -1);
+
+/** Vetor de spin do golpe. O eixo y não muda de sinal entre os lados: girar a mesa 180° o preserva. */
+export function spinVector(s: Side, amount: number, sideSpin: number): V3 {
+  const d = -sgn(s);
+  return { x: d * amount, y: -sideSpin, z: 0 };
+}
+
+/** Topspin (+) ou backspin (-) relativo à direção de viagem. */
+export const topAmount = (w: V3, v: V3): number => w.x * Math.sign(v.z || 1);
