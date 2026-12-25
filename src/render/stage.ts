@@ -16,7 +16,7 @@ type Spot = { p: THREE.Vector3; t: number };
 export class Stage {
   readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
   private pen: Pen;
-  private rigs: { rig: Rig; who: Athlete }[] = [];
+  private rigs: { rig: Rig; who: Athlete; swoosh: { a: THREE.Vector3; b: THREE.Vector3; t: number }[] }[] = [];
   private t = 0;
   private cheerV = 0;
   private trail: Spot[] = [];
@@ -52,7 +52,7 @@ export class Stage {
     this.resize();
   }
   setPlayers(a: Athlete, b: Athlete): void {
-    this.rigs = [a, b].map((who, i) => ({ rig: new Rig(i as Side, who.lefty, who.penhold), who }));
+    this.rigs = [a, b].map((who, i) => ({ rig: new Rig(i as Side, who.lefty, who.penhold), who, swoosh: [] }));
   }
   celebrate(winner: Side, power: number): void {
     this.rigs[winner].rig.mood = power;
@@ -131,7 +131,17 @@ export class Stage {
   private drawPlayer(i: Side, m: Match, dt: number, cam: THREE.Vector3): void {
     const r = this.rigs[i];
     if (!r) return;
-    const j = r.rig.joints;
+    const j = r.rig.joints, sw = m.players[i].swing;
+    // rastro da raquete: forma cheia que afina
+    if (dt > 0) r.swoosh.unshift({ a: j.blade.clone().addScaledVector(j.grip, -0.1), b: j.blade.clone().addScaledVector(j.grip, 0.06), t: m.time });
+    while (r.swoosh.length && m.time - r.swoosh[r.swoosh.length - 1].t > 0.11) r.swoosh.pop();
+    if (sw && m.time > sw.contactAt - 0.05 && r.swoosh.length > 2) {
+      const n = r.swoosh.length, A: THREE.Vector3[] = [], B: THREE.Vector3[] = [];
+      r.swoosh.forEach((s, k) => { const f = k / (n - 1); A.push(s.a); B.unshift(s.b.clone().lerp(s.a, f)); });
+      this.pen.c.globalAlpha = 0.55 * clamp(1 - (m.time - sw.contactAt) / 0.24, 0, 1);
+      this.pen.poly([...A, ...B], sw.hand === 'fh' ? FH : BH);
+      this.pen.c.globalAlpha = 1;
+    }
     drawFigure(this.pen, j, r.who.look, cam);
   }
 
