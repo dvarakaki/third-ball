@@ -198,13 +198,14 @@ export class Match {
 
   /**
    * Onde esperar a resposta da bola que acabou de sair.
-   * Quem estava longe volta só parte do caminho a cada golpe.
+   * Bola curta traz para perto. No resto, quem estava longe volta só parte do caminho a cada golpe.
    */
   private settle(s: Side, shot: Shot): void {
-    const p = this.players[s], far = this.far(s);
+    const p = this.players[s], plan = this.players[other(s)].plan, far = this.far(s);
     const now = Math.min(far, Math.abs(p.z));
     let home = lerp(HOME, now, shot === 'loop' ? 0.75 : 0.45);
     if (shot === 'lob' || shot === 'chop') home = Math.max(home, 2.9);
+    if (plan?.kind === 'short') home = Math.min(home, 1.85);
     p.home = clamp(home, 1.8, far);
   }
 
