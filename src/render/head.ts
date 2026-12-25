@@ -155,6 +155,7 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
   c.beginPath();
   for (const d of [0, 1]) { rim.forEach((p, i) => (i ? c.lineTo(p.x - 3.2 * d * px, p.y - 2.2 * d * px) : c.moveTo(p.x - 3.2 * d * px, p.y - 2.2 * d * px))); c.closePath(); }
   wash(0.15); c.fillStyle = '#3a1208'; c.fill('evenodd'); wash(1);
+  if (near) for (const [x, y] of h.moles ?? []) if (facing(x, y) > 0) { const p = on(x, y); c.beginPath(); c.arc(p.x, p.y, 1.5 * px, 0, 7); c.fillStyle = shade(tone, 0.62); c.fill(); }
   // sombra do cabelo na testa
   cover(4.5);
   c.fillStyle = shade(tone, 0.2);
