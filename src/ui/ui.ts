@@ -47,7 +47,8 @@ const gauge = (v: number) => Math.min(1, Math.max(0.08, (v - 75) / 24));
 const half = (key: 'me' | 'foe', who: string) => `
   <fieldset class="half" data-pick="${key}"><legend class="sr">${who}</legend>
     <div class="stand">
-      <dl class="attrs">${ATTRS.map(([n], i) => `<div style="--i:${i}"><dt>${n}</dt><dd><i></i><span class="sr"></span></dd></div>`).join('')}</dl>
+      <div class="card"><p class="ovr"><b></b> <span>Overall</span></p>
+      <dl class="attrs">${ATTRS.map(([n], i) => `<div style="--i:${i}"><dt>${n}</dt><dd><i></i><span class="sr"></span></dd></div>`).join('')}</dl></div>
       <div class="hero" aria-hidden="true"></div>
     </div>
     <div class="info" aria-live="polite">
@@ -197,11 +198,13 @@ export class Ui {
       this.shown[k] = a.id;
       $(box, 'h2 span').textContent = a.name;
       $(box, '.cc').textContent = `${a.country}${a.lefty ? ', canhoto' : a.penhold ? ', caneteiro' : ''}`;
+      $(box, '.ovr b').textContent = String(a.overall);
       $(box, '.plays strong').textContent = `${a.plays}.`;
       $(box, '.plays span').textContent = a.about;
       this.duel.set(k === 'me' ? 0 : 1, a);
       if (swap) {
         enter($(box, 'h2 span'), { translate: '0 105%' }, 340, 60);
+        enter($(box, '.ovr b'), { opacity: 0, translate: '0 10px' }, 260, 100);
         enter($(box, '.role .cc'), { opacity: 0 }, 200, 160);
         enter($(box, '.plays'), { opacity: 0, translate: '0 8px' }, 260, 140);
       }

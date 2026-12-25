@@ -56,7 +56,7 @@ button.icon:hover { background: var(--ink-2); }
 .top button:hover { background: rgb(11 43 49 / .45); }
 
 .table { z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 860px; align-self: center; height: 100%; }
-.half { container-type: inline-size; position: relative; display: grid; grid-template: minmax(150px, 1fr) auto auto / minmax(0, 1fr); background: var(--table); border: 4px solid var(--paper); }
+.half { container-type: inline-size; position: relative; display: grid; grid-template: minmax(200px, 1fr) auto auto / minmax(0, 1fr); background: var(--table); border: 4px solid var(--paper); }
 .half:first-child { border-right: 0; } .half:last-child { border-left: 0; }
 .net { position: absolute; z-index: 2; left: 50%; top: -9px; bottom: -9px; width: 8px; margin-left: -4px; background: var(--paper); border: solid var(--ball); border-width: 14px 0; }
 
@@ -65,7 +65,11 @@ button.icon:hover { background: var(--ink-2); }
 .hero { position: relative; height: 100%; flex: 1; min-width: 0; }
 .hero canvas { position: absolute; bottom: 0; right: 1cqi; height: 100%; max-height: 520px; aspect-ratio: 1.6; transform: translateX(18.75%); }
 .half:last-child .hero canvas { right: auto; left: 5cqi; transform: translateX(-18.75%); }
-.attrs { display: grid; gap: clamp(5px, 1.1vh, 11px); width: clamp(104px, 30cqi, 190px); padding-block: clamp(12px, 2.4vh, 26px); z-index: 1; }
+.attrs { display: grid; gap: clamp(5px, 1.1vh, 11px); padding-bottom: clamp(10px, 2.4vh, 26px); }
+.card { z-index: 1; height: 0; min-height: 100%; width: clamp(104px, 30cqi, 190px); display: flex; flex-direction: column; justify-content: space-between; }
+.ovr { display: flex; align-items: baseline; gap: 8px; padding-top: clamp(8px, 2vh, 22px); color: var(--soft-blue); }
+.half:last-child .ovr { flex-direction: row-reverse; }
+.ovr b { font-size: clamp(44px, 12cqi, 76px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--paper); }
 .attrs dt { font-size: 15px; line-height: 1.25; }
 .attrs dd { height: 6px; margin-top: 3px; background: var(--table); }
 .attrs i { display: block; height: 100%; background: var(--good); transform-origin: left; transition: transform .42s var(--out) calc(var(--i) * 45ms); animation: grow .5s var(--out) calc(.45s + var(--i) * 60ms) backwards; }
@@ -86,6 +90,7 @@ button.icon:hover { background: var(--ink-2); }
 .faces input:checked + span canvas { animation: pop .42s var(--spring); }
 .faces label:hover span { background: #3d5fb0; }
 .faces input:checked + span { background: var(--paper); box-shadow: 0 0 0 3px var(--paper), 0 7px var(--ball); }
+@container (max-width: 400px) { .ovr span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container (min-width: 620px) { .faces { grid-template-columns: repeat(10, minmax(0, 1fr)); } .plays { min-height: 1.4em; } }
 
 .bar { z-index: 1; display: flex; align-items: end; gap: 12px clamp(14px, 2.4vw, 36px); }
@@ -253,6 +258,7 @@ button.icon:hover { background: var(--ink-2); }
   .rally { display: none; }
   .half .stand, .half:last-child .stand { padding: 0; border-bottom: 0; background: none; min-height: 128px; }
   .attrs { display: none; }
+  .card { position: absolute; top: 10px; left: 10px; width: auto; height: auto; min-height: 0; } .ovr { padding: 0; } .ovr b { font-size: 32px; }
   .hero canvas, .half:last-child .hero canvas { left: 50%; right: auto; transform: translateX(-50%); height: 128px; }
   .info { padding: 12px 14px 0 4px; } .half h2 { font-size: clamp(22px, 7.2vw, 40px); }
   .faces { grid-column: 1 / -1; padding: 8px 12px 14px; }
@@ -267,6 +273,8 @@ button.icon:hover { background: var(--ink-2); }
   .msg strong { font-size: 34px; } .msg { padding-inline: 22px; } .tip { font-size: 17px; }
   .acts { grid-template-columns: 1fr; }
 }
+/* pouca altura: overall e barras mais juntos */
+@media (max-height: 800px) and (min-width: 761px) { .ovr { padding-top: 8px; } .ovr b { font-size: 42px; } .attrs { gap: 4px; padding-bottom: 12px; } .attrs dt { font-size: 14px; line-height: 1.15; } }
 /* telas baixas (celular deitado): rola, com o Jogar sempre à mão */
 @media (max-height: 560px) and (min-width: 761px) {
   .menu { grid-template-rows: auto auto auto; padding-bottom: 0; } .table { height: auto; }
