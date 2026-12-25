@@ -11,9 +11,18 @@ export function drawArena(pen: Pen, t: number, cheer: number): void {
   const c = pen.c;
   c.fillStyle = INK;
   c.fillRect(0, 0, pen.w, pen.h);
-  const { halfW: W, halfL: L } = COURT;
+  const { halfW: W, halfL: L, barrierH: H } = COURT;
   pen.poly(quad(-W, W, 0, -L, L), FLOOR);
   pen.poly(quad(-1.9, 1.9, 0, -L, L), LANE);
+  // painéis
+  const wall = (a: [number, number], b: [number, number], fill: string) => {
+    pen.poly([P(a[0], 0, a[1]), P(b[0], 0, b[1]), P(b[0], H, b[1]), P(a[0], H, a[1])], fill);
+    pen.poly([P(a[0], 0, a[1]), P(b[0], 0, b[1]), P(b[0], 0.09, b[1]), P(a[0], 0.09, a[1])], CORAL);
+  };
+  wall([-W, -L], [-W, L], '#11434a');
+  wall([W, -L], [W, L], '#11434a');
+  wall([-W, L], [W, L], '#11434a');
+  wall([-W, -L], [W, -L], '#0e3a41');
 }
 
 export function drawTableShadow(pen: Pen): void {
