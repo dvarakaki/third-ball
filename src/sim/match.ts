@@ -21,3 +21,23 @@ export interface Intent {
 /** Raio do ponteiro no mundo: x(z) = x + ax (z - z0), idem para y. */
 export interface Ray { x: number; y: number; z: number; ax: number; ay: number }
 export const rayAt = (r: Ray, z: number) => ({ x: r.x + r.ax * (z - r.z), y: r.y + r.ay * (z - r.z) });
+
+/** Estado da raquete livre. */
+export interface Racket {
+  z: number;
+  x: number;
+  y: number;
+  /** Velocidades recentes (m/s), da mais nova para a mais antiga. */
+  trail: { x: number; y: number }[];
+  ref: { x: number; y: number };
+  /** Tempo desde que o gesto passou do limiar (0 = parado). */
+  flick: number;
+  /** Quanto o ponteiro andou (m) desde que esta bola (`ball`) começou a vir. */
+  path: number;
+  ball: number;
+  /** 0..1: quanto o jogador puxou para armar antes de bater. */
+  load: number;
+  /** Gesto para baixo à espera: pode ser backspin ou só a armação do topspin. */
+  pend: { x: number; y: number; best: number; at: number } | null;
+  missed: number; // id do último plano já resolvido
+}
