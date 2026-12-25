@@ -1,0 +1,23 @@
+import { TABLE } from '../sim/constants';
+import type { Pen } from './pen';
+
+/** Paleta do Third Ball: quadra verde-mar, mesa marinho, painéis petróleo e detalhes coral. */
+export const INK = '#0b2b31', CREAM = '#fbf1dd', CORAL = '#ff6b4a';
+const TABLE_TOP = '#1c2f63', TABLE_IN = '#213873';
+const P = (x: number, y: number, z: number) => ({ x, y, z });
+const quad = (x0: number, x1: number, y: number, z0: number, z1: number) => [P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)];
+
+export function drawTable(pen: Pen): void {
+  const { halfW: W, halfL: L, top: Y } = TABLE;
+  // pés em V
+  for (const z of [-L + 0.45, L - 0.45]) for (const s of [-1, 1]) {
+    pen.poly([P(s * 0.16, Y - 0.05, z), P(s * 0.34, Y - 0.05, z), P(s * 0.62, 0, z), P(s * 0.5, 0, z)], CORAL);
+  }
+  pen.poly([P(-W, Y - 0.07, L), P(W, Y - 0.07, L), P(W, Y, L), P(-W, Y, L)], '#13214a');
+  for (const s of [-1, 1]) pen.poly([P(s * W, Y - 0.07, -L), P(s * W, Y - 0.07, L), P(s * W, Y, L), P(s * W, Y, -L)], '#13214a');
+  pen.poly(quad(-W, W, Y, -L, L), CREAM);
+  const e = 0.024;
+  pen.poly(quad(-W + e, W - e, Y, -L + e, L - e), TABLE_TOP);
+  pen.poly(quad(-W + e, W - e, Y, 0, L - e), TABLE_IN);
+  pen.poly(quad(-0.005, 0.005, Y, -L, L), CREAM);
+}
