@@ -18,3 +18,27 @@ h1, h2, p, dl, dd, ul, ol, fieldset { margin: 0; padding: 0; border: 0; min-widt
 legend { padding: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- controles */
+button { font: 600 17px/1 var(--font); min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--r); cursor: pointer; color: var(--paper); background: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: background var(--fast), transform var(--fast); touch-action: manipulation; }
+button:hover { background: #1b4f57; }
+button:active { transform: scale(.97); }
+button.primary { background: var(--ball); color: var(--ink); font-weight: 700; font-size: 20px; }
+button.primary:hover { background: var(--ball-2); }
+button.quiet { background: none; color: var(--soft); }
+button.quiet:hover { color: var(--paper); background: var(--ink-2); }
+button.icon { width: 48px; padding: 0; background: none; }
+button.icon:hover { background: var(--ink-2); }
+:focus-visible, input:focus-visible + span { outline: 3px solid var(--good); outline-offset: 3px; }
+.faces input, .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+.seg legend { color: var(--soft); font-size: 15px; margin-bottom: 6px; }
+.seg > div { display: flex; background: var(--ink); border-radius: var(--r); }
+.seg label { cursor: pointer; flex: 1; position: relative; }
+.seg span { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: var(--r); white-space: nowrap; transition: background var(--fast), color var(--fast); }
+.seg label:hover span { background: var(--ink-2); }
+.seg input:checked + span { background: none; color: var(--ink); font-weight: 700; }
+.seg > div { position: relative; }
+.seg span { position: relative; }
+.pill { position: absolute; top: 0; left: 0; height: 100%; border-radius: var(--r); background: var(--paper); }
+.pill.on { transition: translate .26s var(--out), width .26s var(--out); }
