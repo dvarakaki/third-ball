@@ -45,4 +45,38 @@ describe('repertório', () => {
     expect(armed.top).toBeGreaterThan(0.95);
     expect(armed.speed).toBeGreaterThan(flat.speed * 1.03);
   }, 120000);
+
+  /** Golpe para cima que vira para um lado (1 direita, -1 esquerda, 0 reto). */
+  class Arc implements Controller {
+    constructor(private side: number) {}
+    update(m: Match): Intent {
+      const p = m.players[0], cam = { x: 0, y: 3.7, z: 5.3 }, toss = m.phase === 'toss';
+      const c = toss || !p.plan ? { x: m.ball.p.x, y: 0.99, z: m.phase === 'rally' ? 1.5 : m.ball.p.z } : p.plan.pos;
+      const t = (toss ? m.phaseTime - 0.55 : p.plan ? m.time - p.plan.time : -1) + SWING_LEAD;
+      const a = Math.min(0.15, Math.max(0, t + 0.05)), w = 10, R = 0.35;
+      const side = toss ? 0 : this.side;
+      const dx = side * R * (1 - Math.cos(w * a)), dy = -0.15 + (side ? R * Math.sin(w * a) : 3.5 * a);
+      const ray: Ray = { ...cam, ax: (c.x + dx - cam.x) / (c.z - cam.z), ay: (c.y + dy - cam.y) / (c.z - cam.z) };
+      return { hold: null, aim: { x: 0, z: -1 }, sideSpin: 0, ray, toss: m.phase === 'ready' && m.phaseTime > 0.5 };
+    }
+  }
+  const arc = (side: number) => {
+    const o = LEVELS[0];
+    const m = new Match([new Arc(side), new AiController(o.ai)], [{ speed: 4.2, forgiveness: 1.7 }, { speed: o.speed, forgiveness: 1 }], { bestOf: 7, seed: 5, firstServer: 0 });
+    let n = 0, curved = 0, spin = 0;
+    for (let i = 0; i < 240 * 50; i++) {
+      m.step();
+      for (const e of m.events) if (e.type === 'hit' && e.side === 0 && !e.serve && (e.shot === 'drive' || e.shot === 'loop')) { n++; curved += e.curve ? 1 : 0; spin += m.ball.w.y; }
+      m.events.length = 0;
+    }
+    return { n, curved: curved / n, spin: spin / n };
+  };
+  it('gesto em arco dá curva para os dois lados; gesto reto não', () => {
+    const right = arc(1), left = arc(-1), flat = arc(0);
+    expect(Math.min(right.n, left.n, flat.n)).toBeGreaterThan(5);
+    expect(right.curved).toBeGreaterThan(0.8);
+    expect(left.curved).toBeGreaterThan(0.8);
+    expect(flat.curved).toBe(0);
+    expect(right.spin * left.spin).toBeLessThan(0);
+  }, 120000);
 });
