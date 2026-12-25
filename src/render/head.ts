@@ -227,6 +227,7 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
     wash(1);
   }
   c.restore();
+  if (h.part !== undefined && Math.abs(h.part - turn) < 80) { wash(0.7); stroke([over(h.part, line.reduce((v, [a, y]) => (Math.abs(a - h.part!) < 9 ? Math.max(v, y) : v), 40)), over(h.part, top - 14), over(h.part, top - 3)], 1.8, h.dark); wash(1); }
   for (const s of [-1, 1]) if (s * vx >= 0.3) ear(s);
 
 }
