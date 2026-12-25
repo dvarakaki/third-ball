@@ -79,6 +79,6 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     id: 'ovtcharov', name: 'Dimitrij Ovtcharov', country: 'GER', lefty: false,
     plays: 'Backhand de longe', about: 'Saque venenoso e backhand de meia distância.',
     style: style({ bh: 1.09, spin: 1.03, control: 0.96, curve: 1.3, feet: 0.97, near: -0.45, attack: 0.05, pivot: -0.15, chop: 0.15, serve: { back: 0.55, top: 0.4, short: 0.55, side: 1 } }),
-    look: { shirt: '#f3f1ea', sleeve: '#1b1a20', trim: '#1b1a20', shorts: '#1b1a20', skin: '#e6b299', shoe: '#ffc531', head: HEADS.ovtcharov, build: 1.07, pattern: 'hoops', accent: ['#1b1a20', '#e23b34', '#ffc531'], name: 'OVTCHAROV', country: 'GER' },
+    look: { shirt: '#8c2024', sleeve: '#1b191d', trim: '#e8b850', shorts: '#141317', skin: '#e6b299', shoe: '#ffc531', head: HEADS.ovtcharov, build: 1.07, pattern: 'sides', accent: ['#1b191d'], name: 'OVTCHAROV', country: 'GER' },
   },
 };
