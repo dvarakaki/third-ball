@@ -24,14 +24,16 @@ interface Body { hand: THREE.Vector3; tip: THREE.Vector3; face: THREE.Vector3; e
 const YAW = 0, HIPS = 1, WEIGHT = 5;
 const VECS = ['hand', 'tip', 'face', 'elbow', 'free'] as const;
 
-const cache = new Map<Key, Body>();
+const cache = [new Map<Key, Body>(), new Map<Key, Body>()];
+/** Caneteiro segura a raquete como uma caneta: a ponta cai para o chão em vez de apontar para o lado. */
+const penTip = ([x, y, z]: Key['tip']): Key['tip'] => [x * 0.6, y * 0.45 - 0.62, z * 0.6 - 0.1];
 /** `flip`: no backhand quem bate é a outra borracha; guardamos sempre a normal da de forehand. */
-function pose(k: Key, flip: boolean): Body {
-  const memo = cache;
+function pose(k: Key, flip: boolean, pen: boolean): Body {
+  const memo = cache[pen ? 1 : 0];
   let b = memo.get(k);
   if (!b) {
     const f = (v: readonly number[]) => V(v[0], v[1], v[2]).applyAxisAngle(UP, -k.yaw);
-    b = { hand: f(k.hand), tip: f(k.tip).normalize(), face: f(k.face).normalize().multiplyScalar(flip ? -1 : 1), elbow: f(k.elbow).normalize(), free: f(k.free), n: [k.yaw, k.hips, k.crouch, k.lean, k.side, k.weight] };
+    b = { hand: f(k.hand), tip: f(pen ? penTip(k.tip) : k.tip).normalize(), face: f(k.face).normalize().multiplyScalar(flip ? -1 : 1), elbow: f(k.elbow).normalize(), free: f(k.free), n: [k.yaw, k.hips, k.crouch, k.lean, k.side, k.weight] };
     memo.set(k, b);
   }
   return b;
@@ -101,8 +103,8 @@ export class Rig {
   /** -1 para canhotos: tudo é animado destro e espelhado. */
   private readonly m: 1 | -1;
 
-  constructor(readonly side: Side, lefty: boolean) {
-    this.cur = copy(pose(READY, false));
+  constructor(readonly side: Side, lefty: boolean, private readonly penhold = false) {
+    this.cur = copy(pose(READY, false, penhold));
     this.m = lefty ? -1 : 1;
     const mk = (x: number): Foot => {
       const p = V(x * sgn(side) * this.m, 0, 2 * sgn(side));
@@ -118,7 +120,7 @@ export class Rig {
 
   update(m: Match, dt: number): void {
     const s = this.side, k = sgn(s), p = m.players[s], cur = this.cur;
-    const body = (q: Key, flip = false) => pose(q, flip);
+    const body = (q: Key, flip = false) => pose(q, flip, this.penhold);
     const ease = (r: number) => 1 - Math.exp(-r * dt);
     this.mood *= Math.exp(-dt * 0.55);
     const relaxed = m.phase === 'over' || m.phase === 'done';
