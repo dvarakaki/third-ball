@@ -78,4 +78,16 @@ export const HEADS = {
     line: [[-54, -12], [-55, 6], [-55, 26], [-51, 42], [-42, 54], [-25, 61], [-4, 65], [16, 64], [32, 59], [43, 48], [50, 28], [54, 6], [54, -12]],
     nape: -44, spike: 10, quiff: 16, sweep: 48, fade: 0.1,
   },
+  // cabelo castanho-avermelhado raspado baixo, rosto largo e óculos quadrados azul-escuros
+  alexis: {
+    chin: 91, length: 0.12, width: [57, 60, 61, 60, 57, 51, 38], ear: 1.15,
+    eyes: { x: 27, w: 13, open: 4.1, low: 3.3, tilt: 0.4, fold: 3.4, iris: '#5b4030' },
+    brow: [[10, 15.3], [33, 16], [46.5, 13.5]], browSize: 4.9, browColor: '#7a4c34', browAlpha: 0.9,
+    nose: [13, -30], mouth: [22, -51, 4.4, 5.4, -1], lips: '#cf8a7c', smirk: -2.2, beard: 0.17, beardColor: '#8a5236', blush: 0.04,
+    color: '#87563a', light: '#ab7a55', dark: '#643b26',
+    hair: [[93, 16], [87, 40], [76, 54], [60, 64], [42, 68], [20, 68], [2, 64], [-16, 55], [-45, 46]],
+    line: [[-60, -10], [-62, 8], [-58, 26], [-53, 42], [-42, 50], [-22, 55], [0, 57], [22, 55], [42, 50], [53, 42], [58, 26], [62, 8], [60, -10]],
+    nape: -42, spike: 0, quiff: 2, sweep: 30, fade: 0.16,
+    glasses: { color: '#18222f', inner: 5, outer: 54, top: 12.5, bottom: -21, taper: 0.1, rim: 3 },
+  },
 } satisfies Record<string, Head>;
