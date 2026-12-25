@@ -1,4 +1,5 @@
-import { type V3 } from './ball';
+import { type BallEvent, type V3 } from './ball';
+import { type PointReason, type Side } from './rules';
 import { type Target } from './solver';
 import { type BallKind, type Shot } from './shots';
 import { type Swing3 } from './impact';
@@ -110,3 +111,14 @@ export interface PlayerConfig {
   /** 0..1: vontade de pivotar (só para a IA). */
   pivot?: number;
 }
+
+export type MatchEvent =
+  | { type: 'hit'; side: Side; stroke: StrokeType; shot: Shot; curve: boolean; speed: number; rpm: number; timing: number; quality: number; serve: boolean; hand: Hand; pivot: boolean; pos: V3; target: Target }
+  | { type: 'ball'; e: BallEvent }
+  | { type: 'whiff'; side: Side }
+  | { type: 'toss'; side: Side }
+  | { type: 'let' }
+  | { type: 'point'; winner: Side; reason: PointReason; result: 'point' | 'game' | 'match'; rally: number }
+  | { type: 'serveReady'; server: Side };
+
+export type Phase = 'ready' | 'toss' | 'rally' | 'over' | 'done';
