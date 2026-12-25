@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type BallEvent, makeBall, stepBall, v3 } from '../src/sim/ball';
 import { CONTACT_Y, DT } from '../src/sim/constants';
-import { solveShot } from '../src/sim/solver';
+import { solveServe, solveShot } from '../src/sim/solver';
 
 const run = (from: { x: number; y: number; z: number }, v: { x: number; y: number; z: number }, w: { x: number; y: number; z: number }, n = 480) => {
   const b = { p: { ...from }, v: { ...v }, w: { ...w } };
@@ -61,5 +61,24 @@ describe('solver', () => {
             expect(Math.abs(e.z + 1.1)).toBeLessThan(0.05);
           }
         }
+  });
+
+  it('saque quica nos dois lados e cai perto do alvo', () => {
+    for (const wx of [-300, 0, 250])
+      for (const wy of [-200, 0, 200])
+        for (const z of [-0.45, -0.8, -1.2])
+          for (const s of [1, -1]) {
+            const from = v3(-0.4 * s, 0.98, 1.55 * s);
+            const w = v3(wx * s, wy, 0);
+            const v = solveServe(from, w, { x: 0.4 * s, z: z * s });
+            const e = run(from, v, w).slice(0, 2);
+            expect(e.map((q) => q.type)).toEqual(['table', 'table']);
+            const [a, b] = e;
+            if (a.type === 'table' && b.type === 'table') {
+              expect(a.z * s).toBeGreaterThan(0);
+              expect(Math.abs(b.z - z * s)).toBeLessThan(0.12);
+              expect(Math.abs(b.x - 0.4 * s)).toBeLessThan(0.08);
+            }
+          }
   });
 });
