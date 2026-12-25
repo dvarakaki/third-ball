@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Players resemble their real counterparts: each one has his own face, hair, beard or glasses, measured from official portraits
+- Kits, skin tones and builds are closer to the real ones
 - Players move in and out much more: they drop back when the ball goes up, step back to recover after each stroke and step into the next one
 - The production build uses relative paths, so it can be served from any folder
 
