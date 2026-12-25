@@ -35,4 +35,14 @@ describe('técnica dos golpes', () => {
       expect(r.el, r.id).toBeLessThan(14);
     }
   });
+
+  it('forehand: o corpo gira, o quadril puxa os ombros, o peso passa e a raquete termina no alto', () => {
+    const { at } = run('drive', 'fh'), back = at(-0.13), mid = at(-0.06), hit = at(0), end = at(0.24);
+    expect(end.yaw - back.yaw).toBeGreaterThan(1.2);
+    expect((mid.hips - back.hips) / (hit.hips - back.hips)).toBeGreaterThan((mid.yaw - back.yaw) / (hit.yaw - back.yaw));
+    expect(back.j.hips.x - end.j.hips.x).toBeGreaterThan(0.12);
+    expect(back.j.blade.y).toBeLessThan(hit.j.blade.y - 0.12);
+    expect(end.j.blade.y).toBeGreaterThan(end.j.neck.y);
+    expect(end.j.blade.x).toBeLessThan(hit.j.blade.x - 0.4);
+  });
 });
