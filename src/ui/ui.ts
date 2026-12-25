@@ -1,7 +1,8 @@
 import { ATHLETES, type Athlete } from '../athletes';
 import { portrait } from '../render/portrait';
 import { LEVELS } from '../sim/ai';
-import type { Match } from '../sim/match';
+import type { Match, MatchEvent } from '../sim/match';
+import type { Shot } from '../sim/shots';
 import type { Style } from '../sim/style';
 import { Duel } from './duel';
 import { ICON } from './icons';
@@ -31,6 +32,10 @@ const $ = <T extends HTMLElement>(root: ParentNode, sel: string) => root.querySe
 export const REASON: Record<string, string> = {
   net: 'Na rede', out: 'Para fora', doubleBounce: 'Dois quiques', ownSide: 'Quicou no próprio lado',
   serveFault: 'Falta no saque', ace: 'Ace', winner: 'Winner',
+};
+
+const SHOT: Partial<Record<Shot, string>> = {
+  loop: 'Topspin pesado', smash: 'Smash', flick: 'Flick', chiquita: 'Chiquita', lob: 'Lob', chop: 'Cortada', drop: 'Deixada',
 };
 
 /** O que o jogador sente ao escolher alguém, de 0 a 1 na faixa que existe no elenco. */
@@ -278,4 +283,21 @@ export class Ui {
     this.msgTimer = window.setTimeout(() => el.classList.remove('on'), secs * 1000);
   }
 
+  /** Retorno do golpe, ao lado do ponto de contato. */
+  feedback(e: Extract<MatchEvent, { type: 'hit' }> | null, at: { x: number; y: number }): void {
+    const el = $(this.hud, '.fb');
+    const good = !!e && e.quality > 0.9;
+    const word = !e ? 'Passou' : good ? 'Perfeito' : e.quality > 0.75 ? 'Boa' : e.timing < 0 ? 'Cedo' : 'Tarde';
+    const name = e && !e.serve ? (SHOT[e.shot] ?? (e.pivot ? 'Pivô' : e.curve ? 'Curva' : '')) : '';
+    el.textContent = name ? `${name}! ${word}` : word;
+    el.className = 'fb';
+    void el.offsetWidth; // reinicia a animação
+    el.className = `fb show ${good ? 'good' : !e ? 'bad' : ''}`;
+    el.style.left = `${Math.min(innerWidth - 80, Math.max(80, at.x))}px`;
+    el.style.top = `${Math.max(130, at.y - 74)}px`;
+  }
+  clear(): void {
+    $(this.hud, '.msg').classList.remove('on');
+    $(this.hud, '.fb').className = 'fb';
+  }
 }
