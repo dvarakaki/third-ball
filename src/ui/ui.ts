@@ -5,7 +5,7 @@ import { LEVELS } from '../sim/ai';
 import type { Match, MatchEvent } from '../sim/match';
 import type { Side } from '../sim/rules';
 import type { Shot } from '../sim/shots';
-import type { Style } from '../sim/style';
+import type { Skills } from '../sim/style';
 import { Duel } from './duel';
 import { ICON } from './icons';
 import { SPRING, confetti, count, enter, setMotion, still } from './motion';
@@ -40,12 +40,9 @@ const SHOT: Partial<Record<Shot, string>> = {
   loop: 'Topspin pesado', smash: 'Smash', flick: 'Flick', chiquita: 'Chiquita', lob: 'Lob', chop: 'Cortada', drop: 'Deixada',
 };
 
-/** O que o jogador sente ao escolher alguém, de 0 a 1 na faixa que existe no elenco. */
-const ATTRS: [string, (s: Style) => number][] = [
-  ['Forehand', (s) => s.fh], ['Backhand', (s) => s.bh], ['Efeito', (s) => (s.spin + 1 + (s.curve - 1) * 0.2) / 2],
-  ['Precisão', (s) => s.control], ['Pernas', (s) => s.feet],
-];
-const gauge = (v: number) => Math.min(1, Math.max(0.08, (v - 0.92) / 0.19));
+const ATTRS: [string, keyof Skills][] = [['Forehand', 'fh'], ['Backhand', 'bh'], ['Efeito', 'spin'], ['Precisão', 'control'], ['Pernas', 'feet']];
+/** Nota em barra: no elenco ninguém fica abaixo de 75, então a barra começa ali e as diferenças aparecem. Cheia só no 99. */
+const gauge = (v: number) => Math.min(1, Math.max(0.08, (v - 75) / 24));
 
 const half = (key: 'me' | 'foe', who: string) => `
   <fieldset class="half" data-pick="${key}"><legend class="sr">${who}</legend>
@@ -209,9 +206,9 @@ export class Ui {
         enter($(box, '.plays'), { opacity: 0, translate: '0 8px' }, 260, 140);
       }
       box.querySelectorAll<HTMLElement>('.attrs dd').forEach((d, i) => {
-        const v = gauge(ATTRS[i][1](a.style));
-        $(d, 'i').style.transform = `scaleX(${v.toFixed(2)})`;
-        $(d, 'span').textContent = `${Math.round(v * 10)} de 10`;
+        const v = a.skills[ATTRS[i][1]];
+        $(d, 'i').style.transform = `scaleX(${gauge(v).toFixed(2)})`;
+        $(d, 'span').textContent = `${v} de 99`;
       });
     }
   }
