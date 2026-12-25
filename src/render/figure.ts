@@ -110,7 +110,8 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
       for (const l of style.fringe) lock(l, look.hair);
       for (const l of style.fringe.filter((_, n) => n % 2)) lock(l, shine, 0.32);
       for (const s of [-1, 1]) {
-        pen.blob([[H(s * 0.032, 0.01, 0.09), 0.0085], [H(s * 0.032, 0, 0.09), 0.0085]], '#1d1418');
+        if (j.lid) pen.blob([[H(s * 0.021, 0.001, 0.09), 0.0032], [H(s * 0.043, 0.001, 0.088), 0.0032]], '#1d1418');
+        else pen.blob([[H(s * 0.032, 0.01, 0.09), 0.0085], [H(s * 0.032, 0, 0.09), 0.0085]], '#1d1418');
         pen.blob([[H(s * 0.02, 0.029, 0.09), 0.005], [H(s * 0.046, 0.031, 0.086), 0.005]], look.brow ?? look.hair);
       }
       if (look.glasses) {

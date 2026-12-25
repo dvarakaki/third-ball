@@ -75,6 +75,8 @@ export interface Joints {
   shoulder: Two; elbow: Two; hand: Two; hip: Two; knee: Two; ankle: Two; toe: Two;
   /** Direita, cima e frente do tronco, do quadril e da cabeça. */
   torso: Frame; pelvis: Frame; face: Frame;
+  /** Olhos fechados (1). Só os retratos piscam. */
+  lid?: number;
   /** `normal` é a da borracha de forehand. */
   blade: THREE.Vector3; normal: THREE.Vector3; grip: THREE.Vector3;
 }
