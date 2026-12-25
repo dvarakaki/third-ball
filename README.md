@@ -26,3 +26,24 @@ The interface is in Brazilian Portuguese.
 | Athlete selection | Match result |
 | --- | --- |
 | ![Athlete selection screen](docs/images/menu.png) | ![Match result screen](docs/images/result.png) |
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 22.12 or newer.
+
+```bash
+git clone https://github.com/dvarakaki/third-ball.git
+cd third-ball
+npm install
+npm run dev
+```
+
+Then open the address Vite prints in the terminal.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server |
+| `npm test` | Runs the physics, rules, animation and AI match tests |
+| `npm run typecheck` | Checks types without emitting files |
+| `npm run build` | Type-checks and builds to `dist/` |
+| `npm run preview` | Serves the production build locally |
