@@ -1,5 +1,6 @@
 import { AiController, LEVELS } from '../src/sim/ai';
-import { Match, type MatchEvent } from '../src/sim/match';
+import { type Controller, type Intent, Match, type MatchEvent, type Ray, SERVE_CONTACT } from '../src/sim/match';
+import { SWING_LEAD } from '../src/sim/strokes';
 
 /** Joga uma partida IA x IA sem renderização. */
 export function playMatch(a: number, b: number, seed: number, maxSeconds = 1500, log?: (e: MatchEvent, m: Match) => void) {
@@ -22,4 +23,20 @@ export function playMatch(a: number, b: number, seed: number, maxSeconds = 1500,
     m.events.length = 0;
   }
   return { m, reasons, avgRally: hits / m.stats.points, lets, avgSpeed: speed / Math.max(1, n) };
+}
+
+/** Mão simulada: câmera real do jogo, gesto em rampa que cruza a bola em `lag` segundos após o ideal. */
+export class Hand implements Controller {
+  constructor(private g: { vx: number; vy: number; lag: number; off: number; pivot?: boolean }) {}
+  update(m: Match): Intent {
+    const p = m.players[0];
+    const cam = { x: 0, y: 3.2, z: 5 };
+    const toss = m.phase === 'toss';
+    const c = toss || !p.plan ? { x: m.ball.p.x, y: 0.99, z: m.phase === 'rally' ? 1.5 : m.ball.p.z } : p.plan.pos;
+    const t0 = (toss ? m.time - m.phaseTime + SERVE_CONTACT : p.plan?.time ?? m.time + 1) - SWING_LEAD;
+    const t = Math.max(-0.12, Math.min(0.12, m.time - t0 - this.g.lag));
+    const w = { x: c.x + this.g.vx * t + this.g.off, y: c.y + this.g.vy * t };
+    const ray: Ray = { ...cam, ax: (w.x - cam.x) / (c.z - cam.z), ay: (w.y - cam.y) / (c.z - cam.z) };
+    return { hold: null, aim: { x: 0, z: -1 }, sideSpin: 0, ray, toss: m.phase === 'ready' && m.phaseTime > 0.5, pivot: this.g.pivot };
+  }
 }
