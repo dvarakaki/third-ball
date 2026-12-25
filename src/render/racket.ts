@@ -19,8 +19,8 @@ const OVAL: Outline = Array.from({ length: 19 }, (_, i) => {
 });
 /** Lâmina hexagonal: topo reto, mais larga no meio. */
 const HEX: Outline = [[0.52, 1.02], [1.04, 0.08], [0.66, CUT]];
-/** Base arredondada da madeira, abaixo da borracha. */
-const BASE: Outline = [[0.44, -0.91], [0.23, -0.98]];
+/** Ombros: a madeira afina em curva até a largura do cabo. */
+const SHOULDER: Outline = [[0.44, -0.93], [0.31, -1.03], [0.225, -1.13], [0.2, -1.26]];
 
 /** Raquete com a mão que a segura. */
 export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam: V): void {
@@ -30,7 +30,7 @@ export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam:
   const at = (px: number, py: number, pz: number) => j.blade.clone().addScaledVector(x, px).addScaledVector(y, py).addScaledVector(z, pz * e);
   /** Camada chapada. */
   const layer = (half: Outline, k: number, dz: number, color: string) => pen.path(mirror(half).map(([a, b]) => pen.at(at(a * R * k, b * R * k, dz))), color);
-  const rubber = hex ? HEX : OVAL, blade = [...rubber, ...BASE];
+  const rubber = hex ? HEX : OVAL, blade = [...rubber, ...SHOULDER];
 
   pen.blob([[at(0, -0.09, 0), 0.016], [at(0, -0.215, 0), 0.019]], GRIP);
   layer(blade, 1, -0.012, EDGE);
