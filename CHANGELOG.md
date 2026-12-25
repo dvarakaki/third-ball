@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-25
+
+First public release.
+
+### Added
+
+- Deterministic 240 Hz simulation with drag, Magnus effect, spin-aware bounces and racket impact
+- ITTF scoring, lets and rally refereeing, in matches of best of 1, 3, 5 or 7 games
+- Mouse gestures for timing, power, spin, curve and aim, with a pivot on button hold
+- Ten shots chosen from the gesture and the incoming ball
+- Ten athletes with their own look and playing style, including left-handed and penhold players
+- AI opponent with four difficulty levels
+- Procedural full-body animation for every stroke
+- Flat 2D court, crowd, ball trails and timing ring
+- Synthesised sound
+- Animated athlete selection, scoreboard, pause and result screens
+- Settings for the timing ring, interface animations and volume
+
+[Unreleased]: https://github.com/dvarakaki/third-ball/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/dvarakaki/third-ball/releases/tag/v1.0.0
