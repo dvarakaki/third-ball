@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Athlete } from '../athletes';
-import { clamp } from '../sim/ball';
+import { clamp, lerp } from '../sim/ball';
 import { drawFigure } from './figure';
 import { Pen } from './pen';
 import type { Joints } from './rig';
@@ -9,6 +9,7 @@ type XYZ = [number, number, number];
 /** O que se mexe num atleta parado de frente. Tudo descrito como destro; o canhoto é espelhado no fim. */
 interface Motion { breath: number; sway: number; twist: number; yaw: number; pitch: number; hand: XYZ; tip: XYZ; lid: number }
 
+const mix = (a: XYZ, b: XYZ, t: number): XYZ => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const rest = (a: Athlete): Motion => ({
   breath: 0, sway: 0, twist: 0, yaw: 0, pitch: 0, lid: 0,
   // caneteiro segura com a ponta para baixo
@@ -73,4 +74,67 @@ export function portrait(a: Athlete, size: number, shot: Shot = 'face', turn: 1 
   const { canvas, pen, cam } = easel(a, size, shot, turn);
   drawFigure(pen, pose(a, shot === 'hero'), a.look, cam.position);
   return canvas;
+}
+
+/** Instantes do golpe, em segundos: arma, bate, termina, volta. */
+export const CONTACT = 0.36;
+const KEYS = [0, 0.24, CONTACT, 0.52, 1.05];
+const SIZE = 420;
+
+/** Atleta vivo do menu: respira, pisca, acompanha algo com o olhar e solta um forehand quando pedem. */
+export class Hero {
+  readonly canvas: HTMLCanvasElement;
+  /** Ponto de contato do golpe, em fração do quadro. */
+  readonly contact: { x: number; y: number };
+  private e: ReturnType<typeof easel>;
+  private t0 = -9;
+  private yaw = 0;
+  private pitch = 0;
+  private seed = Math.random() * 10;
+
+  constructor(readonly a: Athlete, private turn: 1 | -1) {
+    this.e = easel(a, SIZE, 'hero', turn);
+    this.canvas = this.e.canvas;
+    const p = this.e.pen.at(pose(a, true, this.motion(CONTACT, 0)).blade);
+    this.contact = { x: p.x / (SIZE * WIDE), y: p.y / SIZE };
+    this.draw(0, 0, null);
+  }
+  swing(t: number): void { this.t0 = t; }
+
+  /** `u`: segundos desde o começo do golpe. */
+  private motion(u: number, t: number): Motion {
+    const r = rest(this.a), pen = !!this.a.penhold;
+    const hands: XYZ[] = [r.hand, [0.44, 1.0, 0.1], [0.26, 1.2, -0.36], [-0.02, 1.22, -0.36], r.hand];
+    const tips: XYZ[] = [r.tip, pen ? [0.6, -0.75, 0.3] : [0.8, 0.1, 0.45], pen ? [0.45, -0.8, -0.4] : [0.6, 0.65, -0.35], pen ? [-0.5, -0.6, -0.6] : [-0.72, 0.62, -0.3], r.tip];
+    const twists = [0, -0.55, 0.12, 0.45, 0];
+    const i = KEYS.findIndex((k, n) => u >= k && u < (KEYS[n + 1] ?? -1));
+    if (i >= 0) {
+      const x = (u - KEYS[i]) / (KEYS[i + 1] - KEYS[i]), s = i === 1 ? x * x : i === 2 ? x * (2 - x) : x * x * (3 - 2 * x);
+      r.hand = mix(hands[i], hands[i + 1], s);
+      r.tip = mix(tips[i], tips[i + 1], s);
+      r.twist = lerp(twists[i], twists[i + 1], s);
+    }
+    const w = t + this.seed, idle = Math.sin(w * 1.25);
+    r.breath = Math.sin(w * 2.1) * 0.005;
+    r.sway = Math.sin(w * 0.8) * 0.011;
+    r.twist += Math.sin(w * 0.8 + 0.6) * 0.035;
+    r.hand = [r.hand[0], r.hand[1] + idle * 0.012, r.hand[2]];
+    r.tip = [r.tip[0] + idle * 0.07, r.tip[1], r.tip[2]];
+    const b = w % 3.7;
+    r.lid = b < 0.13 || (b > 0.3 && b < 0.4 && w % 11 < 3.7) ? 1 : 0;
+    return r;
+  }
+
+  /** `gaze`: para onde olhar, em quadros a partir do rosto (x para a direita, y para cima). */
+  draw(t: number, dt: number, gaze: { x: number; y: number } | null): void {
+    const { c, pen, cam, canvas } = this.e, k = 1 - Math.exp(-dt * 7), m = this.a.lefty ? -1 : 1;
+    // sem alvo, olha um pouco para o adversário
+    this.yaw += ((gaze ? clamp(gaze.x * 0.6, -0.42, 0.42) : 0.18 * this.turn) - this.yaw) * k;
+    this.pitch += ((gaze ? clamp(gaze.y * 0.5, -0.3, 0.25) : 0) - this.pitch) * k;
+    const q = this.motion(t - this.t0, t);
+    q.yaw = this.yaw * m;
+    q.pitch = this.pitch;
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    drawFigure(pen, pose(this.a, true, q), this.a.look, cam.position);
+  }
 }
