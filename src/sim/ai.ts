@@ -1,0 +1,87 @@
+import { clamp, lerp } from './ball';
+import { type Controller, type Intent, type Match } from './match';
+import { type Side, other } from './rules';
+import type { Target } from './solver';
+import { FAMILY, type Shot, shotAim } from './shots';
+import { CHARGE_TIME, SWING_LEAD, type StrokeType, sgn } from './strokes';
+
+export interface AiProfile {
+  reaction: number; // s até começar a se mover
+  timingSigma: number; // s
+  power: [number, number];
+  aggression: number; // 0..1: ângulos, profundidade e ataque
+  chop: number; // 0..1: preferência por backspin longe da mesa
+  pivot: number; // 0..1: dá a volta para bater de forehand
+  spinRead: number; // 0..1: chance de escolher o golpe certo para o efeito
+}
+
+/** IA que joga pelas mesmas regras do humano: só produz um Intent, sem trapaça na física. */
+export class AiController implements Controller {
+  private planId = -1;
+  private seenAt = 0;
+  private stroke: StrokeType = 'topspin';
+  private shot: Shot = 'drive';
+  private aim: Target = { x: 0, z: 0 };
+  private releaseAt = 0;
+  private startAt = 0;
+  private side = 0;
+
+  constructor(readonly profile: AiProfile) {}
+
+  update(m: Match, me: Side): Intent {
+    const idle: Intent = { hold: null, aim: this.aim, sideSpin: this.side };
+    const plan = m.players[me].plan;
+    if (!plan || m.phase !== 'rally') return idle;
+    if (plan.id !== this.planId) {
+      this.planId = plan.id;
+      this.seenAt = m.time;
+      this.decide(m, me);
+    }
+    if (m.time < this.seenAt + this.profile.reaction) {
+      // ainda lendo a bola: segura a posição
+      return { ...idle, wait: true };
+    }
+    if (m.time >= this.startAt && m.time < this.releaseAt) return { ...idle, hold: this.stroke, shot: this.shot };
+    return { ...idle, shot: this.shot };
+  }
+
+  private decide(m: Match, me: Side): void {
+    const { rng } = m;
+    const st = m.style(me);
+    // no nível baixo as preferências pesam menos: ali cada bola passiva ou agressiva a mais decide o ponto
+    const bias = lerp(0.35, 1, clamp(this.profile.aggression / 0.7, 0, 1));
+    const pr = { ...this.profile, aggression: clamp(this.profile.aggression + st.attack * bias, 0, 1) };
+    const plan = m.players[me].plan!;
+    const under = plan.incomingTop < -60;
+    const reads = rng.next() < pr.spinRead;
+    let charge = rng.range(pr.power[0], pr.power[1]);
+    const foeFar = Math.abs(m.players[other(me)].z) > 2.5;
+    const r = rng.next();
+
+    this.shot = 'drive';
+    if (plan.kind === 'high' && r < 0.45 + pr.aggression * 0.55) {
+      this.shot = 'smash';
+      charge = Math.max(charge, 0.45 + 0.4 * pr.aggression);
+    } else if (foeFar && plan.kind !== 'deep' && plan.pressure < 0.5 && r < 0.12 + pr.aggression * 0.3 + st.touch) this.shot = 'drop';
+    else if (plan.kind === 'deep' || (plan.pressure > 0.72 && r < 0.3)) this.shot = r < st.lob * (plan.kind === 'deep' ? 1 : 0.4) ? 'lob' : r < st.lob + st.chop ? 'chop' : 'loop';
+    else if (plan.kind === 'short') this.shot = r < 0.3 + pr.aggression * 0.5 + st.flick ? (plan.hand === 'bh' ? 'chiquita' : 'flick') : r < 0.92 - st.touch ? 'push' : 'drop';
+    else if (r < pr.chop + st.push * bias) this.shot = 'push';
+    else if (under) {
+      this.shot = rng.next() < 0.4 * (1 - pr.aggression * 0.5) ? 'push' : 'loop';
+      if (reads) charge = Math.max(charge, 0.6);
+    } else if (!reads && rng.next() < 0.3) this.shot = 'push';
+    this.stroke = FAMILY[this.shot];
+
+    const k = sgn(me);
+    const foe = m.players[other(me)];
+    const away = foe.x + 0.18 * m.handSign(other(me)) > 0 ? -1 : 1;
+    const dirX = rng.next() < 0.5 + pr.aggression * 0.35 ? away : -away;
+    const aim = shotAim(this.shot, charge);
+    this.aim = { x: dirX * rng.range(0.1, Math.min(aim.wide, lerp(0.35, 0.66, pr.aggression) + st.angle)), z: -k * aim.depth * rng.range(lerp(0.86, 0.94, pr.aggression), 1) };
+    this.side = rng.next() < 0.2 + st.side ? rng.range(-0.7, 0.7) : 0;
+    this.releaseAt = plan.time - SWING_LEAD + rng.gauss() * pr.timingSigma * (1 + 0.8 * plan.pressure * plan.pressure);
+    this.startAt = Math.max(m.time + pr.reaction, this.releaseAt - charge * CHARGE_TIME);
+    this.releaseAt = Math.max(this.releaseAt, this.startAt + 0.02);
+  }
+
+}
