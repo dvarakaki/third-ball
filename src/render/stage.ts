@@ -7,9 +7,10 @@ import type { Side } from '../sim/rules';
 import { drawFigure } from './figure';
 import { Pen } from './pen';
 import { Rig } from './rig';
-import { INK, drawArena, drawNet, drawTable, drawTableShadow } from './scene';
+import { CREAM, INK, drawArena, drawNet, drawTable, drawTableShadow } from './scene';
 
 export const FH = '#ffc53d', BH = '#8fe4ff';
+type Spot = { p: THREE.Vector3; t: number };
 
 /** Palco 2D: vetor chapado sobre uma câmera em perspectiva. Só lê a simulação. */
 export class Stage {
@@ -18,6 +19,7 @@ export class Stage {
   private rigs: { rig: Rig; who: Athlete }[] = [];
   private t = 0;
   private cheerV = 0;
+  private trail: Spot[] = [];
   private dpr = 1;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -53,7 +55,12 @@ export class Stage {
     this.rigs[1 - winner].rig.mood = -power;
   }
   cheer(v: number): void { this.cheerV = Math.max(this.cheerV, v); }
-  resetBall(): void {  }
+  resetBall(): void { this.trail.length = 0;  }
+
+  /** Qualquer golpe: estouro no contato e contador do rali. */
+  hit(pos: THREE.Vector3Like, target: { x: number; z: number }, good: boolean, mine: boolean, rally: number, speed: number, smash: boolean): void {
+    this.trail.length = 0;
+  }
 
   /** Ponteiro (NDC) -> raio no mundo. */
   ray(nx: number, ny: number, out: Ray): void {
@@ -76,6 +83,9 @@ export class Stage {
 
     const b = m.ball;
     const ball = new THREE.Vector3(b.p.x + b.v.x * ahead, b.p.y + b.v.y * ahead, b.p.z + b.v.z * ahead);
+    const live = m.phase === 'rally' || m.phase === 'over';
+    if (live && simDt > 0) this.trail.unshift({ p: ball.clone(), t: m.time });
+    while (this.trail.length && m.time - this.trail[this.trail.length - 1].t > 0.13) this.trail.pop();
 
     drawArena(pen, this.t, this.cheerV);
     drawTableShadow(pen);
@@ -110,6 +120,20 @@ export class Stage {
   private drawBall(m: Match, p: THREE.Vector3, over: boolean): void {
     const pen = this.pen, r = BALL.r * 1.5;
     if (m.phase !== 'done') pen.disc(p.x, over ? TABLE.top : 0, p.z, r * 1.2, r * 1.2, 'rgb(5 16 30 / .45)');
+    const top = m.ball.w.x * Math.sign(m.ball.v.z || 1);
+    const color = Math.abs(top) < 60 ? CREAM : top > 0 ? FH : BH;
+    if (this.trail.length > 2) {
+      const n = this.trail.length, L: { x: number; y: number }[] = [], R: typeof L = [];
+      this.trail.forEach((s, i) => {
+        const a = pen.at(this.trail[Math.max(0, i - 1)].p), q = pen.at(this.trail[Math.min(n - 1, i + 1)].p), o = pen.at(s.p);
+        const l = Math.hypot(q.x - a.x, q.y - a.y) || 1, w = r * o.s * (1 - i / (n - 1)) * 0.95;
+        L.push({ x: o.x - ((q.y - a.y) / l) * w, y: o.y + ((q.x - a.x) / l) * w });
+        R.unshift({ x: o.x + ((q.y - a.y) / l) * w, y: o.y - ((q.x - a.x) / l) * w });
+      });
+      pen.c.globalAlpha = 0.6;
+      pen.path([...L, ...R], color);
+      pen.c.globalAlpha = 1;
+    }
     pen.dot(p, r + 0.007, INK, 5);
     pen.dot(p, r, '#ffffff', 3.8);
   }
