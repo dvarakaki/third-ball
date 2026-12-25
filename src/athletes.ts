@@ -19,7 +19,7 @@ export interface Look {
 }
 export interface Athlete { id: AthleteId; name: string; country: string; lefty: boolean; penhold?: boolean; look: Look; /** Estilo de jogo: nome, frase do menu e números. */ plays: string; about: string; style: Style }
 
-const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix', 'fan', 'malong'] as const;
+const IDS = ['hugo', 'wang', 'truls', 'alexis', 'felix', 'fan', 'malong', 'harimoto'] as const;
 export type AthleteId = (typeof IDS)[number];
 
 export const ATHLETES: Record<AthleteId, Athlete> = {
@@ -64,5 +64,11 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     plays: 'Controle total', about: 'Erra pouco, comanda o jogo curto e escolhe a hora de atacar de forehand.',
     style: style({ fh: 1.04, control: 1.12, attack: -0.02, pivot: 0.15, push: 0.08, touch: 0.08, angle: 0.03, serve: { back: 0.65, top: 0.25, short: 0.85, side: 0.6 } }),
     look: { shirt: '#d92b2b', sleeve: '#ffffff', trim: '#ffffff', shorts: '#8f1620', skin: '#eebd95', hair: '#14110f', shoe: '#ffffff', hairStyle: 'quiff', pattern: 'chevron', accent: ['#f2b632'], name: 'MA LONG', country: 'CHN' },
+  },
+  harimoto: {
+    id: 'harimoto', name: 'Tomokazu Harimoto', country: 'JPN', lefty: false,
+    plays: 'Colado na mesa', about: 'Bate a bola subindo e não dá tempo de respirar.',
+    style: style({ bh: 1.07, control: 1.02, near: 1, attack: 0.08, flick: 0.25, banana: 0.6, pivot: -0.25, lob: 0.1, chop: 0.1 }),
+    look: { shirt: '#f04e7a', sleeve: '#1d1f45', trim: '#ffffff', shorts: '#1d1f45', skin: '#f0c29c', hair: '#1a1514', shoe: '#ffffff', hairStyle: 'spiky', pattern: 'sash', accent: ['#1d1f45'], name: 'HARIMOTO', country: 'JPN' },
   },
 };
