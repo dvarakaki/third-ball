@@ -407,6 +407,21 @@ export class Match {
     p.z = k * clamp((p.z + p.vz * DT) * k, MIN_Z, 5);
   }
 
+  /** Gesto em arco: enquanto a bola não chega, a raquete ainda pode contorná-la e dar curva. */
+  private bend(sw: Swing, v: { x: number; y: number }): void {
+    const a = sw.from!, la = Math.hypot(a.x, a.y), lv = Math.hypot(v.x, v.y);
+    if (lv < 0.4 * a.best) return;
+    const turn = Math.atan2(a.x * v.y - a.y * v.x, a.x * v.x + a.y * v.y);
+    if (la < 0.5 || Math.abs(turn) < 0.5 || Math.abs(turn) > 2) return; // reto, ou já voltando
+    const bend = -Math.sign(turn) * clamp((Math.abs(turn) - 0.3) / 0.8, 0, 1) * Math.sign(a.y || 1);
+    if (Math.abs(bend) <= Math.abs(sw.bend ?? 0)) return;
+    const extra = bend - (sw.bend ?? 0);
+    sw.bend = bend;
+    sw.curve = true;
+    if (sw.motion) sw.motion.side += extra * Math.min(a.best, 6.5) * 1.8;
+    else sw.sideSpin = clamp(sw.sideSpin + extra * 0.6, -1, 1);
+  }
+
   /**
    * Golpe por gesto. O corpo já foi até a bola e armou do lado certo; o gesto perto do
    * anel solta uma batida completa no instante ideal. Parado sobre o anel, bloqueia.
@@ -434,6 +449,7 @@ export class Match {
       this.events.push({ type: 'toss', side: s });
       return;
     }
+    if (p.swing?.from && !p.swing.done) this.bend(p.swing, r.trail[0]);
     const toss = this.phase === 'toss' && serving;
     if (p.swing || (!toss && !(this.phase === 'rally' && p.plan && this.ref.canHit(s)))) { p.hold = null; p.charge = 0; r.flick = 0; r.pend = null; return; }
 
@@ -516,6 +532,9 @@ export class Match {
       aim: { x: clamp(b.p.x * 0.15 + gx * k * 0.85, -aim.wide, aim.wide), z: -k * aim.depth }, done: false, serve: toss, pivot,
     };
     if (!toss) p.swing.motion = shotMotion(shot, v, up, gx * k, this.handSign(s));
+    // direção em que o gesto começou, para medir o arco até o contato
+    const first = r.trail.filter((c) => Math.hypot(c.x, c.y) > 0.5 * best && c.x * g.x + c.y * g.y > 0).at(-1);
+    if (!block && !held && first && shot !== 'smash' && shot !== 'drop') p.swing.from = { x: first.x, y: first.y, best };
     p.hold = null;
     p.charge = 0;
     r.flick = 0;
