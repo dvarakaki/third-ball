@@ -5,6 +5,8 @@ export class Sound {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
   private noise!: AudioBuffer;
+  private clap!: AudioBuffer;
+  private crowd!: GainNode;
   volume = 0.7;
 
   /** Navegadores só liberam áudio após um gesto do usuário. */
@@ -19,6 +21,24 @@ export class Sound {
     this.noise = c.createBuffer(1, sr * 2, sr);
     const n = this.noise.getChannelData(0);
     for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+    // Aplauso: milhares de estalos curtos e aleatórios
+    this.clap = c.createBuffer(2, sr * 3, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = this.clap.getChannelData(ch);
+      for (let k = 0; k < 900; k++) {
+        const at = Math.floor(Math.random() * (d.length - 900)), g = 0.04 + Math.random() * 0.11, tau = 60 + Math.random() * 160;
+        for (let i = 0; i < 900; i++) d[at + i] += (Math.random() * 2 - 1) * g * Math.exp(-i / tau);
+      }
+    }
+    const src = c.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.6;
+    this.crowd = c.createGain();
+    this.crowd.gain.value = 0.018;
+    src.connect(f).connect(this.crowd).connect(this.master);
+    src.start();
   }
 
   setVolume(v: number): void {
@@ -72,4 +92,21 @@ export class Sound {
   whoosh(): void { this.burst(900, 0.7, 0.16, 0.12, 0); }
   ui(): void { this.tone(980, 0.05, 0.12, 0, 'triangle', 1.1); }
 
+  applause(level: number): void {
+    const c = this.ctx;
+    if (!c) return;
+    const t = c.currentTime, s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+    s.buffer = this.clap;
+    f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.5;
+    const d = 1 + level * 1.7;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.5 * level, t + 0.18);
+    g.gain.linearRampToValueAtTime(0, t + d);
+    s.connect(f).connect(g).connect(this.master);
+    s.start(t);
+    s.stop(t + d);
+    this.crowd.gain.cancelScheduledValues(t);
+    this.crowd.gain.setTargetAtTime(0.018 + 0.1 * level, t, 0.12);
+    this.crowd.gain.setTargetAtTime(0.018, t + 0.8, 0.7);
+  }
 }
