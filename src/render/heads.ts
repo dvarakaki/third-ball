@@ -90,4 +90,16 @@ export const HEADS = {
     nape: -42, spike: 0, quiff: 2, sweep: 30, fade: 0.16,
     glasses: { color: '#18222f', inner: 5, outer: 54, top: 12.5, bottom: -21, taper: 0.1, rim: 3 },
   },
+  // loiro-arruivado curtinho, pele rosada, óculos pretos largos e sorriso aberto
+  felix: {
+    chin: 101, length: 0.119, width: [57, 60, 60, 58, 56, 50, 38], ear: 1.3,
+    eyes: { x: 29, w: 13, open: 4, low: 3.3, tilt: 0.4, fold: 3, iris: '#6c86a6' },
+    brow: [[12, 16.3], [35, 16.5], [49.5, 14.5]], browSize: 4, browColor: '#c08a4e', browAlpha: 0.8,
+    nose: [14.5, -32, 2], mouth: [23, -53, 4.4, 6, 2], lips: '#de8679', teeth: 4.2, lines: 0.18, blush: 0.08,
+    color: '#d39c5f', light: '#efc793', dark: '#ad743d',
+    hair: [[90, 16], [84, 42], [72, 57], [58, 65], [40, 70], [20, 70], [2, 63], [-16, 54], [-50, 46]],
+    line: [[-60, -10], [-62, 8], [-59, 24], [-53, 38], [-40, 46], [-20, 50], [0, 50], [20, 49], [40, 45], [53, 37], [59, 24], [62, 8], [60, -10]],
+    nape: -46, spike: 0, quiff: 3, sweep: -26, fade: 0.12,
+    glasses: { color: '#121217', inner: 5, outer: 55, top: 11.5, bottom: -20, taper: 0.16, rim: 2, clear: true },
+  },
 } satisfies Record<string, Head>;
