@@ -101,3 +101,7 @@ Read more in [Architecture](docs/architecture.md) and [Tuning and balancing](doc
 ## Disclaimer
 
 Third Ball is an unofficial fan project. It is not affiliated with, sponsored by or endorsed by any athlete, federation or event. Athlete names appear only to identify the stylised characters, and all uniforms are invented.
+
+## License
+
+The code is available under the [MIT License](LICENSE). The license does not cover the names or likenesses of real people: get permission or rename the characters in `src/athletes.ts` before any commercial use.
