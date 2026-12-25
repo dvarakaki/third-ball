@@ -42,3 +42,85 @@ button.icon:hover { background: var(--ink-2); }
 .seg span { position: relative; }
 .pill { position: absolute; top: 0; left: 0; height: 100%; border-radius: var(--r); background: var(--paper); }
 .pill.on { transition: translate .26s var(--out), width .26s var(--out); }
+
+/* ---- escolha: a mesa */
+.menu { position: absolute; inset: 0; pointer-events: auto; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: clamp(12px, 2.2vh, 24px); padding: clamp(10px, 2vh, 24px) var(--pad); overflow: hidden auto; }
+.menu > * { position: relative; width: 100%; max-width: 1440px; margin-inline: auto; }
+.menu::before, .menu::after { content: ""; position: fixed; top: 0; bottom: 0; width: 50.1%; background: var(--floor); }
+.menu::before { left: 0; } .menu::after { right: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 1; }
+.top h1 { font-size: 26px; line-height: 1; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.top nav { display: flex; gap: 4px; }
+.top button { background: none; padding: 0 14px; }
+.top button:hover { background: rgb(11 43 49 / .45); }
+
+.table { z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 860px; align-self: center; height: 100%; }
+.half { container-type: inline-size; position: relative; display: grid; grid-template: minmax(150px, 1fr) auto auto / minmax(0, 1fr); background: var(--table); border: 4px solid var(--paper); }
+.half:first-child { border-right: 0; } .half:last-child { border-left: 0; }
+.net { position: absolute; z-index: 2; left: 50%; top: -9px; bottom: -9px; width: 8px; margin-left: -4px; background: var(--paper); border: solid var(--ball); border-width: 14px 0; }
+
+.stand { position: relative; overflow: hidden; background: var(--table-2); border-bottom: 3px solid var(--paper); display: flex; align-items: end; justify-content: space-between; padding-left: clamp(16px, 5cqi, 40px); }
+.half:last-child .stand { flex-direction: row-reverse; padding: 0 clamp(16px, 5cqi, 40px) 0 0; }
+.hero { position: relative; height: 100%; flex: 1; min-width: 0; }
+.hero canvas { position: absolute; bottom: 0; right: 1cqi; height: 100%; max-height: 520px; aspect-ratio: 1.6; transform: translateX(18.75%); }
+.half:last-child .hero canvas { right: auto; left: 5cqi; transform: translateX(-18.75%); }
+.attrs { display: grid; gap: clamp(5px, 1.1vh, 11px); width: clamp(104px, 30cqi, 190px); padding-block: clamp(12px, 2.4vh, 26px); z-index: 1; }
+.attrs dt { font-size: 15px; line-height: 1.25; }
+.attrs dd { height: 6px; margin-top: 3px; background: var(--table); }
+.attrs i { display: block; height: 100%; background: var(--good); transform-origin: left; transition: transform .42s var(--out) calc(var(--i) * 45ms); animation: grow .5s var(--out) calc(.45s + var(--i) * 60ms) backwards; }
+
+.info { padding: clamp(12px, 2vh, 22px) clamp(16px, 5cqi, 40px) 0; }
+.half h2 { font-size: clamp(28px, 9.4cqi, 60px); line-height: 1.06; letter-spacing: -.015em; white-space: nowrap; overflow: clip; padding-block: .06em .16em; margin-block: -.06em -.16em; }
+.half h2 span { display: block; }
+.role { color: var(--soft-blue); margin-bottom: 4px; }
+.cc { font-weight: 600; } .role .cc { color: var(--paper); margin-left: 6px; }
+.plays { color: var(--soft-blue); margin-top: 4px; min-height: 2.8em; text-wrap: pretty; }
+.plays strong { color: var(--good); font-weight: 600; }
+
+.faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 8px; padding: clamp(8px, 1.4vh, 14px) clamp(16px, 5cqi, 40px) clamp(14px, 2.2vh, 24px); }
+.faces label { cursor: pointer; position: relative; }
+.faces span { display: block; height: clamp(46px, 7.4vh, 76px); overflow: hidden; border-radius: var(--r); background: var(--table-2); transition: background var(--fast), box-shadow .22s var(--out); }
+.faces canvas { display: block; height: 100%; width: auto; margin: auto; transform-origin: 50% 100%; transition: scale .2s var(--out); }
+.faces label:hover canvas { scale: 1.14; }
+.faces input:checked + span canvas { animation: pop .42s var(--spring); }
+.faces label:hover span { background: #3d5fb0; }
+.faces input:checked + span { background: var(--paper); box-shadow: 0 0 0 3px var(--paper), 0 7px var(--ball); }
+@container (min-width: 620px) { .faces { grid-template-columns: repeat(10, minmax(0, 1fr)); } .plays { min-height: 1.4em; } }
+
+.bar { z-index: 1; display: flex; align-items: end; gap: 12px clamp(14px, 2.4vw, 36px); }
+.bar .primary { margin-left: auto; min-width: clamp(150px, 22vw, 300px); min-height: 60px; font-size: 24px; }
+
+.hero { cursor: pointer; }
+.rally { position: absolute; z-index: 3; top: -9px; left: -9px; width: 18px; height: 18px; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none; }
+.dot { display: inline-block; width: .3em; height: .3em; margin-left: .12em; border-radius: 50%; background: var(--ball); }
+.primary .dot { width: 12px; height: 12px; margin: 0; background: var(--paper); }
+.primary:hover .dot, .primary:focus-visible .dot { animation: bounce .5s cubic-bezier(.3, 0, .7, 1) infinite alternate; }
+.top button svg { transition: rotate .3s var(--spring); } .top button:hover svg { rotate: 14deg; }
+
+/* chegada: as metades se encontram na rede, a rede cai e o resto aparece em sequência */
+.menu::before, .half:first-child { animation: from-left .52s var(--out) backwards; }
+.menu::after, .half:last-child { animation: from-right .52s var(--out) backwards; }
+.net { animation: net .34s var(--spring) .42s backwards; }
+.hero { animation: up .5s var(--out) .3s backwards; }
+.info { animation: up-soft .4s var(--out) .38s backwards; }
+.faces label { animation: up-soft .34s var(--out) calc(.42s + var(--i) * 28ms) backwards; }
+.top { animation: down .4s var(--out) .3s backwards; } .bar { animation: up-soft .4s var(--out) .5s backwards; }
+.top .dot { animation: land 1.1s linear .7s backwards; }
+@keyframes from-left { from { translate: -110% 0; } } @keyframes from-right { from { translate: 110% 0; } }
+@keyframes net { from { scale: 1 0; } } @keyframes grow { from { transform: scaleX(0); } }
+@keyframes up { from { translate: 0 40%; } } @keyframes up-soft { from { translate: 0 18px; opacity: 0; } } @keyframes down { from { translate: 0 -24px; opacity: 0; } }
+@keyframes pop { from { scale: .72; } }
+@keyframes bounce { from { translate: 0 5px; scale: 1.15 .85; } 20% { scale: 1; } to { translate: 0 -11px; } }
+/* três quiques, cada um mais baixo: a terceira bola */
+@keyframes land {
+  0% { translate: -1.6em -1.9em; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 28% { translate: -1em 0; animation-timing-function: cubic-bezier(0, .4, .5, 1); }
+  46% { translate: -.68em -.9em; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 64% { translate: -.36em 0; animation-timing-function: cubic-bezier(0, .4, .5, 1); }
+  76% { translate: -.2em -.4em; animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 88%, 100% { translate: 0 0; }
+}
+
+/* a mesa se abre na rede */
+.menu > *, .menu::before, .menu::after, .half, .net { transition: transform var(--slide), opacity .2s; }
+.leaving { overflow: hidden; }
+.leaving::before, .leaving .half:first-child { transform: translateX(-110%); }
+.leaving::after, .leaving .half:last-child { transform: translateX(110%); }
+.leaving .top, .leaving .bar, .leaving .net { opacity: 0; }
