@@ -138,6 +138,10 @@ export class Rig {
       this.calm = 0;
       const { sw, st } = act;
       feet = st.feet;
+      if (sw.shot === 'smash') {
+        const d = m.time - sw.contactAt;
+        hopT = 0.13 * smooth(clamp(1 - Math.abs(d) / (d < 0 ? Math.max(0.05, sw.contactAt - sw.start) : 0.19), 0, 1));
+      }
       if (m.time < act.t0) {
         blend(cur, cur, act.back, ease(24));
         act.from = copy(cur);
