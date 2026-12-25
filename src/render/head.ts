@@ -258,4 +258,20 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
   if (h.part !== undefined && Math.abs(h.part - turn) < 80) { wash(0.7); stroke([over(h.part, line.reduce((v, [a, y]) => (Math.abs(a - h.part!) < 9 ? Math.max(v, y) : v), 40)), over(h.part, top - 14), over(h.part, top - 3)], 1.8, h.dark); wash(1); }
   for (const s of [-1, 1]) if (s * vx >= 0.3) ear(s);
 
+  // ---- óculos por cima de tudo
+  if (h.glasses && vz > -0.25) {
+    const { color, inner, outer, top: gt, bottom, taper, rim: thick, clear } = h.glasses, mid = (inner + outer) / 2, half = (outer - inner) / 2, cy = (gt + bottom) / 2, hy = (gt - bottom) / 2;
+    const z = (x: number) => 1.12 * W + 9 - (x * x) / (W * 2.6);
+    for (const s of [-1, 1]) if (s * vx > -0.8) {
+      const lens = Array.from({ length: 36 }, (_, i) => {
+        const a = i * 10 * DEG, q = (v: number) => Math.sign(v) * Math.abs(v) ** 0.42, v = q(Math.sin(a)), x = s * (mid + half * q(Math.cos(a)) * (v < 0 ? 1 + v * taper : 1));
+        return at(x, cy + hy * v, z(x));
+      });
+      pen.path(lens, 'rgb(235 244 255 / .2)');
+      c.strokeStyle = color; c.lineWidth = Math.max(0.8, thick * px); c.stroke();
+      if (clear) { c.beginPath(); lens.slice(0, 19).forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.lineWidth = Math.max(1, thick * 1.7 * px); c.stroke(); }
+      if (s * vx > -0.2) stroke([at(s * outer, gt - 5, z(outer)), at(s * (W + 3), gt - 6, W * 0.45), ...(s * vx > 0.2 ? [at(s * (W + 4), gt - 9, -4)] : [])], thick * 0.95, color);
+    }
+    stroke([at(-inner, gt - 6, z(inner)), at(0, gt - 4, z(0) + 1), at(inner, gt - 6, z(inner))], thick * 1.15, color);
+  }
 }
