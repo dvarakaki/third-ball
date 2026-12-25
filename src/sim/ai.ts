@@ -112,4 +112,6 @@ export interface Level { id: string; label: string; speed: number; ai: AiProfile
 export const LEVELS: Level[] = [
   { id: 'facil', label: 'Fácil', speed: 2.1, time: 0.86, forgiveness: 1.7,
     ai: { reaction: 0.2, timingSigma: 0.046, power: [0.05, 0.35], aggression: 0.1, chop: 0.1, pivot: 0.15, spinRead: 0.7 } },
+  { id: 'medio', label: 'Médio', speed: 2.6, time: 0.92, forgiveness: 1.45,
+    ai: { reaction: 0.15, timingSigma: 0.036, power: [0.2, 0.6], aggression: 0.35, chop: 0.08, pivot: 0.35, spinRead: 0.88 } },
 ];
