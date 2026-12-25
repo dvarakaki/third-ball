@@ -5,6 +5,9 @@ export type Lock = [number, number, number, number, number, number, number];
 export interface Hair { cap: [number, number, number, number][]; hairline: [number, number, number, number][]; crown: Lock[]; fringe: Lock[]; nape: Lock[]; shine: Lock[] }
 /** Reflexos de costas, comuns aos cabelos com volume. */
 const STREAKS: Lock[] = [[-0.045, 0.085, -0.09, 0.009, -0.062, 0.15, -0.05], [-0.01, 0.09, -0.1, 0.01, -0.014, 0.17, -0.05], [0.028, 0.088, -0.095, 0.009, 0.04, 0.16, -0.05], [-0.03, 0.01, -0.125, 0.007, -0.038, -0.035, -0.12], [0.034, 0.01, -0.125, 0.007, 0.042, -0.035, -0.12]];
+const curls = (n: number, R: number, r: number): [number, number, number, number][] =>
+  Array.from({ length: n }, (_, i) => { const a = -0.45 + (i * (Math.PI + 0.9)) / (n - 1); return [Math.cos(a) * R, 0.06 + Math.sin(a) * R, -0.01, r + (i % 2) * 0.006]; });
+
 export const HAIR: Record<HairStyle, Hair> = {
   // lados baixos, topo cheio e penteado para cima e para a frente
   short: {
@@ -44,5 +47,14 @@ export const HAIR: Record<HairStyle, Hair> = {
     fringe: [[-0.03, 0.118, 0.06, 0.036, -0.098, 0.082, 0.085], [0.0, 0.122, 0.065, 0.036, -0.055, 0.058, 0.105], [0.035, 0.118, 0.062, 0.036, 0.0, 0.07, 0.11], [0.06, 0.106, 0.05, 0.032, 0.098, 0.05, 0.07]],
     nape: [[-0.045, -0.04, -0.055, 0.034, -0.058, -0.1, -0.06], [0, -0.05, -0.07, 0.036, -0.012, -0.112, -0.075], [0.045, -0.04, -0.055, 0.034, 0.056, -0.098, -0.06]],
     shine: STREAKS,
+  },
+  // cachos: bolinhas em volta da cabeça toda
+  curly: {
+    cap: [[0, 0.055, -0.02, 0.1], [0, 0.0, -0.048, 0.086], ...curls(11, 0.092, 0.036)],
+    hairline: [[-0.07, 0.088, 0.04, 0.028], [0, 0.108, 0.055, 0.034], [0.07, 0.088, 0.04, 0.028]],
+    crown: [],
+    fringe: [-0.07, -0.036, 0, 0.036, 0.07].map((x, i): Lock => [x, 0.094 + (i % 2) * 0.014, 0.066 - x * x * 3, 0.03, x + 0.008, 0.078 + (i % 2) * 0.014, 0.085 - x * x * 3]),
+    nape: [-0.05, -0.018, 0.018, 0.05].map((x): Lock => [x, -0.05, -0.06, 0.03, x, -0.066, -0.064]),
+    shine: [[-0.05, 0.1, -0.09, 0.012, -0.052, 0.112, -0.09], [-0.01, 0.125, -0.09, 0.013, -0.006, 0.138, -0.09], [0.04, 0.09, -0.1, 0.012, 0.044, 0.102, -0.1], [-0.03, 0.045, -0.12, 0.012, -0.03, 0.057, -0.12], [0.02, 0.03, -0.125, 0.012, 0.024, 0.042, -0.125], [0.055, 0.02, -0.105, 0.011, 0.058, 0.03, -0.105]],
   },
 };
