@@ -22,6 +22,7 @@ class Game {
   private who!: [Athlete, Athlete];
   private acc = 0;
   private last = 0;
+  private slow = 0;
 
   constructor() {
     this.human = new HumanController(this.stage.canvas);
@@ -65,6 +66,7 @@ class Game {
     this.stage.reset();
     this.stage.canvas.style.visibility = '';
     this.ui.clear();
+    this.slow = 0;
     this.refreshScore();
     this.setState('play');
   }
@@ -87,6 +89,7 @@ class Game {
       case 'hit':
         this.sound.hit(e.stroke, e.speed, e.pos.x);
         this.stage.hit(e.pos, e.target, e.quality > 0.9, playing && e.side === 0, this.match.ref.hits, e.speed, e.shot === 'smash');
+        if (e.shot === 'smash' && playing) this.slow = Math.max(this.slow, 0.1); // peso da pancada
         if (playing && e.side === 0) {
           this.ui.feedback(e, this.stage.project(e.pos));
         }
@@ -119,6 +122,7 @@ class Game {
         const who = e.winner === 0 && playing ? 'Ponto seu' : `Ponto de ${this.who[e.winner].name}`;
         const title = e.result === 'match' ? 'Fim de jogo' : e.result === 'game' ? 'Game!' : good ? REASON[e.reason] : who;
         this.ui.message(title, `${good && e.result === 'point' ? who : REASON[e.reason]}, rali de ${e.rally}`, 1.8);
+        if (e.reason === 'winner' && playing) this.slow = 0.7;
         this.refreshScore();
         break;
       }
@@ -134,8 +138,9 @@ class Game {
     this.ui.tick(dt); // o menu também se mexe enquanto a mesa se abre
     if (this.state === 'menu') return; // a tela de escolha cobre a quadra
     const running = this.state !== 'pause';
+    this.slow = Math.max(0, this.slow - dt);
     const pace = this.level.time;
-    const simDt = running ? dt * pace : 0;
+    const simDt = running ? dt * pace * (this.slow > 0 ? 0.35 : 1) : 0;
 
     const h = this.human;
     this.stage.ray(h.pointer.x, h.pointer.y, h.target);
