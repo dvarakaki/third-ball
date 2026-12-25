@@ -1,4 +1,4 @@
-import { type Ball, type V3, fly, lerp } from './ball';
+import { type Ball, type V3, clamp, fly, len, lerp } from './ball';
 import { BALL, CONTACT_Y, DT, NET, TABLE } from './constants';
 
 export interface Flight { v: V3; T: number; netClear: number; ownClear: boolean }
@@ -36,4 +36,23 @@ export function flyTo(from: V3, spin: V3, target: Target, T: number): Flight {
     v.z += ez / T;
   }
   return { v, T, netClear, ownClear };
+}
+
+export interface ShotSpec { power: number; tSlow: number; vMax: number; netMargin: number }
+
+/** Golpe de rali: a potência interpola entre o voo lento e o mais rápido fisicamente possível. */
+export function solveShot(from: V3, spin: V3, target: Target, s: ShotSpec): Flight {
+  const ok = (f: Flight) => f.ownClear && f.netClear >= s.netMargin && len(f.v) <= s.vMax;
+  let hi = 1.2, lo = 0.12;
+  let best = flyTo(from, spin, target, hi);
+  for (let i = 0; i < 8; i++) {
+    const m = (hi + lo) / 2;
+    const f = flyTo(from, spin, target, m);
+    if (ok(f)) { hi = m; best = f; } else lo = m;
+  }
+  // interpola em velocidade (1/T), para a carga ser sentida de forma linear
+  const T = 1 / lerp(1 / Math.max(s.tSlow, hi), 1 / hi, clamp(s.power, 0, 1));
+  if (T - hi < DT) return best;
+  const f = flyTo(from, spin, target, T);
+  return f.ownClear && f.netClear >= s.netMargin * 0.5 ? f : best;
 }
