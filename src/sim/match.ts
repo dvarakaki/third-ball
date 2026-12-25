@@ -146,8 +146,8 @@ const FLICK = 1.5;
 /** Quanto do estilo colado na mesa vale para quem joga com o mouse. */
 const HUMAN_NEAR = 0.3;
 const MIN_Z = TABLE.halfL + 0.28;
-/** Base neutra e recuo máximo. */
-const HOME = 2, FAR = 3.6;
+/** Base neutra e recuo máximo. Quem joga com o mouse recua menos: a câmera é fixa e fica atrás dele. */
+const HOME = 2, FAR = 3.6, HUMAN_FAR = 3;
 
 export interface Stats { winners: [number, number]; aces: [number, number]; topSpeed: [number, number]; longestRally: number; points: number }
 
@@ -194,12 +194,14 @@ export class Match {
     return this.players[s].racket && n > 0 ? n * HUMAN_NEAR : n;
   }
 
+  private far(s: Side): number { return this.players[s].racket ? HUMAN_FAR : FAR; }
+
   /**
    * Onde esperar a resposta da bola que acabou de sair.
    * Quem estava longe volta só parte do caminho a cada golpe.
    */
   private settle(s: Side, shot: Shot): void {
-    const p = this.players[s], far = FAR;
+    const p = this.players[s], far = this.far(s);
     const now = Math.min(far, Math.abs(p.z));
     let home = lerp(HOME, now, shot === 'loop' ? 0.75 : 0.45);
     if (shot === 'lob' || shot === 'chop') home = Math.max(home, 2.9);
