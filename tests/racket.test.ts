@@ -35,4 +35,7 @@ describe('golpe por gesto', () => {
     expect(still.rally.some((h) => h.stroke === 'topspin')).toBe(false);
     for (const r of [up, down, still]) expect(r.inPct).toBeGreaterThan(0.7);
   }, 120000);
+  it('mais velocidade, mais potência', () => {
+    expect(play({ vx: 0, vy: 5 }, 0, 40).speed).toBeGreaterThan(play({ vx: 0, vy: 1.6 }, 0, 40).speed + 2);
+  }, 120000);
 });
