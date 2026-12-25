@@ -55,7 +55,7 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     id: 'fan', name: 'Fan Zhendong', country: 'CHN', lefty: false,
     plays: 'Força dos dois lados', about: 'Golpes pesados e contra-ataque: quase não defende.',
     style: style({ fh: 1.07, bh: 1.09, spin: 1.03, control: 0.98, feet: 0.98, near: 0.1, attack: 0.1, flick: 0.25, banana: 0.6, lob: 0.1, chop: 0.05 }),
-    look: { shirt: '#26222e', sleeve: '#e0342f', trim: '#ffd15c', shorts: '#17151d', skin: '#f0c9b0', shoe: '#e0342f', head: HEADS.fan, build: 1.13, pattern: 'yoke', accent: ['#e0342f'], name: 'FAN ZHENDONG', country: 'CHN' },
+    look: { shirt: '#1d1b26', sleeve: '#4a3fc0', trim: '#ffffff', shorts: '#17151d', skin: '#f0c9b0', shoe: '#e0342f', head: HEADS.fan, build: 1.13, pattern: 'sash', accent: ['#e0569e'], name: 'FAN ZHENDONG', country: 'CHN' },
   },
   malong: {
     id: 'malong', name: 'Ma Long', country: 'CHN', lefty: false,
