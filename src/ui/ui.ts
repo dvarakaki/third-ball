@@ -51,6 +51,20 @@ const half = (key: 'me' | 'foe', who: string) => `
 const seg = (name: string, legend: string, opts: [string | number, string | number][]) => `
   <fieldset class="seg ${name}"><legend>${legend}</legend><div data-l="${legend}"><i class="pill"></i>${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"><span>${l}</span></label>`).join('')}</div></fieldset>`;
 
+const MOVES: [keyof typeof ICON, string, string][] = [
+  ['up', 'Para cima', 'Topspin. Na bola curta, flick ou chiquita.'],
+  ['down', 'Para baixo', 'Backspin. De leve na bola curta, deixada.'],
+  ['load', 'Puxe e suba', 'Arma o golpe, que sai mais forte.'],
+  ['arc', 'Em arco', 'A bola faz curva.'],
+  ['still', 'Leve ao anel e pare', 'Bloqueio.'],
+  ['hold', 'Segure o botão', 'Pivô no lado do backhand.'],
+];
+
+const dialog = (id: string, title: string, body: string) => `
+  <dialog class="sheet" data-dialog="${id}" aria-labelledby="t-${id}">
+    <header><h2 id="t-${id}">${title}</h2><button class="icon" data-act="close" aria-label="Fechar">${ICON.close}</button></header>${body}
+  </dialog>`;
+
 const tools = `<button data-open="help">${ICON.help}<span>Como jogar</span></button><button data-open="prefs">${ICON.prefs}<span>Ajustes</span></button>`;
 
 export class Ui {
@@ -91,6 +105,8 @@ export class Ui {
         <button class="primary" data-act="resume">Continuar</button>${tools}
         <button class="quiet" data-act="quit">Sair da partida</button></div></section>
       <section class="modal end" role="dialog" aria-modal="true" aria-label="Resultado" hidden><div class="panel"></div></section>
+      ${dialog('help', 'Como jogar', `<p>O jogador vai até a bola sozinho. Quando o anel fechar, dê o golpe com o mouse: a direção do gesto escolhe o golpe, a velocidade dá a força e a inclinação mira.</p>
+        <ul class="moves">${MOVES.map(([i, t, d], n) => `<li style="--i:${n}">${ICON[i]}<div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>`)}
       `;
     this.menu = $(root, '.menu'); this.hud = $(root, '.hud'); this.pauseEl = $(root, '.pause'); this.endEl = $(root, '.end');
 
