@@ -1,4 +1,5 @@
 import { ATHLETES, type Athlete } from '../athletes';
+import { LOGO } from '../logo';
 import { portrait } from '../render/portrait';
 import { LEVELS } from '../sim/ai';
 import type { Match, MatchEvent } from '../sim/match';
@@ -97,7 +98,7 @@ export class Ui {
     setMotion(settings.motion);
     root.innerHTML = `
       <section class="menu" aria-label="Escolha de jogadores">
-        <header class="top"><h1>Third Ball<i class="dot"></i></h1><nav aria-label="Ajuda e ajustes">${tools}</nav></header>
+        <header class="top"><h1>${LOGO}<span class="sr">Third Ball</span></h1><nav aria-label="Ajuda e ajustes">${tools}</nav></header>
         <div class="table">${half('me', 'Você')}<div class="net" aria-hidden="true"></div>${half('foe', 'Adversário')}</div>
         <footer class="bar">
           ${seg('level', 'Dificuldade', LEVELS.map((l) => [l.id, l.label]))}
