@@ -42,4 +42,11 @@ describe('golpe por gesto', () => {
     expect(play({ vx: -1.8, vy: 2.6 }, 0, 40).aimX).toBeLessThan(-0.3);
     expect(play({ vx: 1.8, vy: 2.6 }, 0, 40).aimX).toBeGreaterThan(0.3);
   }, 120000);
+  it('lê forehand e backhand, e só pivota quando pedem', () => {
+    const a = play({ vx: 0, vy: 3 }, 1, 60), b = play({ vx: 0, vy: 3, pivot: true }, 1, 60);
+    expect(new Set(a.rally.map((h) => h.hand)).size).toBe(2);
+    expect(a.rally.some((h) => h.pivot)).toBe(false);
+    expect(b.rally.some((h) => h.pivot)).toBe(true);
+    expect(b.rally.filter((h) => h.pivot).every((h) => h.hand === 'fh')).toBe(true);
+  }, 120000);
 });
