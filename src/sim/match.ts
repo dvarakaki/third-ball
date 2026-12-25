@@ -334,7 +334,7 @@ export class Match {
         bestCost = cost;
         best = {
           id: 0, time: this.time + i * DT, pos: { ...c.p }, incomingTop: topAmount(c.w, c.v), pressure: clamp((len(c.v) - 3) / 7, 0, 1), hand: 'fh', zone: 'fh', pivot: false,
-          kind: isHigh(c.p.y) ? 'high' : az > 2.05 ? 'deep' : az < 1.16 ? 'short' : 'normal', rise,
+          kind: isHigh(c.p.y) ? 'high' : az > 2.2 ? 'deep' : az < 1.16 ? 'short' : 'normal', rise,
         };
       }
     }
