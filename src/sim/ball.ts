@@ -1,7 +1,12 @@
-import { AIR, BALL, G } from './constants';
+import { AIR, BALL, G, NET, TABLE } from './constants';
 
 export interface V3 { x: number; y: number; z: number }
 export interface Ball { p: V3; v: V3; w: V3 }
+
+export type BallEvent =
+  | { type: 'table'; side: 0 | 1; x: number; z: number; speed: number }
+  | { type: 'net'; cord: boolean; speed: number }
+  | { type: 'floor'; x: number; z: number; speed: number };
 
 export const v3 = (x = 0, y = 0, z = 0): V3 => ({ x, y, z });
 export const makeBall = (): Ball => ({ p: v3(), v: v3(), w: v3() });
@@ -76,4 +81,39 @@ export function bounce(b: Ball, e: number, mu: number): void {
   const k = (1.5 * a) / r;
   w.x += k * tz;
   w.z -= k * tx;
+}
+
+/** Avança a bola um passo, com colisões contínuas (varridas) contra mesa, rede, piso e barreiras. */
+export function stepBall(b: Ball, dt: number, out?: BallEvent[]): void {
+  const { p, v, w } = b;
+  const px = p.x, py = p.y, pz = p.z;
+  fly(b, dt);
+
+  // Rede
+  if ((pz > 0 && p.z <= 0) || (pz < 0 && p.z >= 0)) {
+    const f = pz / (pz - p.z);
+    const y = py + (p.y - py) * f;
+    const x = px + (p.x - px) * f;
+    const depth = NET.top + BALL.r - y;
+    if (depth > 0 && y > TABLE.top - BALL.r && Math.abs(x) < NET.halfW) {
+      const speed = len(v);
+      const cord = depth < BALL.r * 0.9;
+      if (cord) {
+        v.z *= 0.72;
+        v.y = Math.abs(v.y) * 0.25 + 0.7;
+        w.x *= 0.6; w.y *= 0.6; w.z *= 0.6;
+        p.y = Math.max(p.y, NET.top + BALL.r);
+      } else {
+        p.x = x;
+        p.y = y;
+        p.z = Math.sign(pz) * (BALL.r + 0.002);
+        v.x *= 0.3;
+        v.y *= 0.3;
+        v.z *= -0.1;
+        w.x *= 0.2; w.y *= 0.2; w.z *= 0.2;
+      }
+      out?.push({ type: 'net', cord, speed });
+    }
+  }
+
 }
