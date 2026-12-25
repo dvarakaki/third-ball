@@ -1,0 +1,20 @@
+/* Third Ball: as cores são as da quadra. A tela de escolha é a mesa vista de cima. */
+:root {
+  --ink: #0b2b31; --ink-2: #123c43; --line: #2b5a60;       /* painéis */
+  --floor: #0e574f; --table: #213873; --table-2: #2c4a92; --table-line: #46609f;
+  --paper: #fbf1dd; --soft: #b5d2cd; --soft-blue: #c0cdee;  /* texto e texto de apoio */
+  --ball: #ff6b4a; --ball-2: #ff8468; --good: #ffc53d; --bad: #ff9c86;
+  --font: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --r: 4px; --fast: .16s cubic-bezier(.2, .8, .2, 1); --slide: .44s cubic-bezier(.7, 0, .3, 1);
+  --out: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.6, .5, 1);
+  --pad: clamp(14px, 2.4vw, 36px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 16px/1.4 var(--font); }
+[hidden] { display: none !important; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+h1, h2, p, dl, dd, ul, ol, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; list-style: none; }
+legend { padding: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
