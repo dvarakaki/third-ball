@@ -2,11 +2,12 @@ import { ATHLETES, type Athlete } from '../athletes';
 import { portrait } from '../render/portrait';
 import { LEVELS } from '../sim/ai';
 import type { Match, MatchEvent } from '../sim/match';
+import type { Side } from '../sim/rules';
 import type { Shot } from '../sim/shots';
 import type { Style } from '../sim/style';
 import { Duel } from './duel';
 import { ICON } from './icons';
-import { SPRING, enter, setMotion, still } from './motion';
+import { SPRING, confetti, count, enter, setMotion, still } from './motion';
 
 export interface Settings { me: Athlete['id']; foe: Athlete['id']; level: string; bestOf: number; ring: boolean; motion: boolean; volume: number }
 
@@ -306,4 +307,27 @@ export class Ui {
     el.classList.toggle('on', !!t);
   }
 
+  end(m: Match, who: [Athlete, Athlete]): void {
+    const { score: sc, stats: st } = m, w = sc.winner as Side, km = (v: number) => `${Math.round(v * 3.6)} km/h`;
+    const total: [number, number] = [0, 0];
+    for (const g of sc.history) { total[0] += g[0]; total[1] += g[1]; }
+    const rows: [string, [number, number], (v: number) => string][] = [
+      ['Pontos', total, String], ['Winners', st.winners, String], ['Aces', st.aces, String], ['Golpe mais rápido', st.topSpeed, km],
+    ];
+    const one = sc.bestOf === 1, big = one ? sc.history[0] : sc.games;
+    const panel = $(this.endEl, '.panel');
+    panel.innerHTML = `
+      <h2>${w === 0 ? 'Vitória' : `Vitória de ${who[1].name}`}</h2>
+      <div class="duel">${who.map((a, i) => `<div class="${i === w ? 'won' : ''}" style="--from:${i ? 1 : -1}"><span class="mug"></span><b>${a.name}</b></div>`).join('')}
+        <p class="big"><span class="${w === 0 ? 'won' : ''}">${big[0]}</span><i></i><span class="${w === 1 ? 'won' : ''}">${big[1]}</span></p></div>
+      ${one ? '' : `<ol class="sets" aria-label="Placar de cada game">${sc.history.map(([a, b], i) => `<li style="--i:${i}"><span class="${a > b ? 'won' : ''}">${a}</span><span class="${b > a ? 'won' : ''}">${b}</span></li>`).join('')}</ol>`}
+      <dl class="stats">${rows.map(([l, v, f], n) => { const top = Math.max(v[0], v[1], 1e-6); return `<div style="--i:${n}"><dt>${l}</dt>${v.map((q, i) => `<dd class="${q === top ? 'won' : ''}">${f(q)}<i style="--v:${(q / top).toFixed(2)}"></i></dd>`).join('')}</div>`; }).join('')}</dl>
+      <p class="longest">Rali mais longo: <b>${st.longestRally} golpes</b></p>
+      <div class="acts"><button class="primary" data-act="start">Jogar de novo</button><button data-act="quit">Trocar jogadores</button></div>`;
+    panel.querySelectorAll('.mug').forEach((e, i) => e.append(portrait(who[i], 96, 'face', i ? -1 : 1)));
+    this.show('end');
+    panel.querySelectorAll('.big span').forEach((e, i) => count(e, big[i], (v) => String(Math.round(v)), 260, 500));
+    panel.querySelectorAll('.stats > div').forEach((row, n) => row.querySelectorAll('dd').forEach((d, i) => count(d, rows[n][1][i], (v) => rows[n][2](n === 3 ? v : Math.round(v)), 420 + n * 80)));
+    if (w === 0) confetti(this.endEl, [kit(who[0]), '#ffc53d', '#ff6b4a', '#fbf1dd', '#8fe4ff']);
+  }
 }
