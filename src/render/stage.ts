@@ -7,7 +7,7 @@ import type { Side } from '../sim/rules';
 import { drawFigure } from './figure';
 import { Pen } from './pen';
 import { Rig } from './rig';
-import { CREAM, INK, drawArena, drawNet, drawTable, drawTableShadow } from './scene';
+import { CREAM, INK, drawArena, drawNet, drawRally, drawTable, drawTableShadow } from './scene';
 
 export const FH = '#ffc53d', BH = '#8fe4ff';
 type Spot = { p: THREE.Vector3; t: number };
@@ -21,6 +21,7 @@ export class Stage {
   private cheerV = 0;
   private trail: Spot[] = [];
   private burst = { p: new THREE.Vector3(), t: 1, good: false, big: false };
+  private rally = { n: 0, pulse: 0 };
   private dpr = 1;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -56,11 +57,12 @@ export class Stage {
     this.rigs[1 - winner].rig.mood = -power;
   }
   cheer(v: number): void { this.cheerV = Math.max(this.cheerV, v); }
-  resetBall(): void { this.trail.length = 0;  }
+  resetBall(): void { this.trail.length = 0; this.rally.n = 0; }
 
   /** Qualquer golpe: estouro no contato e contador do rali. */
   hit(pos: THREE.Vector3Like, target: { x: number; z: number }, good: boolean, mine: boolean, rally: number, speed: number, smash: boolean): void {
     this.burst = { p: new THREE.Vector3().copy(pos), t: 0, good, big: smash };
+    this.rally = { n: rally, pulse: 1 };
     this.trail.length = 0;
   }
 
@@ -80,6 +82,7 @@ export class Stage {
     this.t += dt;
     const pen = this.pen, c = pen.c, cam = this.camera.position;
     this.cheerV += (0.02 - this.cheerV) * (1 - Math.exp(-dt * 0.8));
+    this.rally.pulse *= Math.exp(-dt * 9);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.lineCap = c.lineJoin = 'round';
 
@@ -90,6 +93,7 @@ export class Stage {
     while (this.trail.length && m.time - this.trail[this.trail.length - 1].t > 0.13) this.trail.pop();
 
     drawArena(pen, this.t, this.cheerV);
+    if (m.phase === 'rally' || m.phase === 'over') drawRally(pen, this.rally.n, this.rally.pulse);
     drawTableShadow(pen);
     for (const r of this.rigs) {
       r.rig.update(m, simDt);
