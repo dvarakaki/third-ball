@@ -53,4 +53,9 @@ describe('golpe por gesto', () => {
     const shots = new Set([1, 3].flatMap((l) => play({ vx: 0, vy: 4 }, l, 90).rally.map((h) => h.shot)));
     for (const s of ['drive', 'loop', 'smash'] as const) expect(shots).toContain(s);
   }, 120000);
+  it('funciona igual para canhoto', () => {
+    const r = play({ vx: 0, vy: 3 }, 0, 40, true);
+    expect(r.rally.length).toBeGreaterThan(5);
+    expect(r.inPct).toBeGreaterThan(0.8);
+  }, 120000);
 });
