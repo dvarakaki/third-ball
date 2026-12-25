@@ -319,7 +319,7 @@ export class Match {
     const wantY = apex > 1.24 ? Math.min(1.42, apex - 0.05) : TABLE.top + 0.24;
     const { feet, pivot, banana } = this.style(s), near = this.near(s);
     const rise = clamp((apex - 1.12) / 0.45, 0, 1);
-    const wantZ = me.home - 0.27 - 0.25 * near;
+    const wantZ = me.home - 0.27 + 0.5 * rise - 0.25 * near;
     for (const { i, b: c } of path) {
       const az = c.p.z * k;
       const cost =
