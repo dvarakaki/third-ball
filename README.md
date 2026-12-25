@@ -89,3 +89,11 @@ tests/       unit tests and simulated matches
 ```
 
 Read more in [Architecture](docs/architecture.md) and [Tuning and balancing](docs/balancing.md).
+
+## Roadmap
+
+- [ ] Point replay
+- [ ] Training mode
+- [ ] Tournaments and progression
+- [ ] Online play
+- [ ] Desktop build
