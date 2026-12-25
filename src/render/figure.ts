@@ -86,6 +86,17 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
         pen.blob([[H(s * 0.032, 0.01, 0.09), 0.0085], [H(s * 0.032, 0, 0.09), 0.0085]], '#1d1418');
         pen.blob([[H(s * 0.02, 0.029, 0.09), 0.005], [H(s * 0.046, 0.031, 0.086), 0.005]], look.brow ?? look.hair);
       }
+      if (look.glasses) {
+        const c = pen.c, w = pen.at(j.head).s * 0.0065;
+        c.strokeStyle = look.glasses; c.lineWidth = Math.max(1, w);
+        for (const s of [-1, 1]) {
+          const o = pen.at(H(s * 0.034, 0.003, 0.094)), e = pen.at(H(s * 0.06, 0.003, 0.088));
+          c.beginPath(); c.ellipse(o.x, o.y, Math.max(1, Math.hypot(e.x - o.x, e.y - o.y)), o.s * 0.023, 0, 0, Math.PI * 2);
+          c.fillStyle = 'rgb(255 255 255 / .22)'; c.fill(); c.stroke();
+          pen.line(H(s * 0.06, 0.006, 0.088), H(s * 0.088, 0.008, 0.01), 0.0065, look.glasses);
+        }
+        pen.line(H(-0.01, 0.006, 0.1), H(0.01, 0.006, 0.1), 0.0065, look.glasses);
+      }
       pen.blob([[H(-0.017, -0.05, 0.088), 0.0045], [H(0.017, -0.05, 0.088), 0.0045]], dark(look.skin, 0.6));
     } else {
       face();
