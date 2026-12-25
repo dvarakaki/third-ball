@@ -52,4 +52,13 @@ describe('técnica dos golpes', () => {
     expect(end.j.blade.x - back.j.blade.x).toBeGreaterThan(0.6);
     expect(end.j.blade.y).toBeGreaterThan(back.j.blade.y + 0.4);
   });
+  it('cozinhada: curta, desce para a frente e termina com a raquete aberta', () => {
+    for (const h of ['fh', 'bh'] as const) {
+      const { at } = run('push', h), back = at(-0.13), end = at(0.2), n = end.j.normal.clone().multiplyScalar(h === 'fh' ? 1 : -1);
+      expect(back.j.blade.y).toBeGreaterThan(end.j.blade.y + 0.15);
+      expect(end.j.blade.z).toBeLessThan(back.j.blade.z - 0.2);
+      expect(n.y).toBeGreaterThan(0.8);
+      expect(Math.abs(end.yaw - back.yaw)).toBeLessThan(0.6);
+    }
+  });
 });
