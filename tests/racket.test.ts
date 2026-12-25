@@ -58,4 +58,8 @@ describe('golpe por gesto', () => {
     expect(r.rally.length).toBeGreaterThan(5);
     expect(r.inPct).toBeGreaterThan(0.8);
   }, 120000);
+  it('longe da bola não acerta', () => {
+    const r = play({ vx: 0, vy: 0, off: 0.9 }, 0, 30);
+    expect(r.rally.length).toBe(0);
+  }, 120000);
 });
