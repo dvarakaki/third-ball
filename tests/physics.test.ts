@@ -33,4 +33,14 @@ describe('física da bola', () => {
     expect(land(-300)).toBeGreaterThan(land(0) + 0.1);
     expect(land(300)).toBeLessThan(land(0) - 0.1);
   });
+
+  it('topspin acelera no quique e backspin freia', () => {
+    const after = (wx: number) => {
+      const b = { p: v3(0, CONTACT_Y + 0.01, -0.5), v: v3(0, -3, -5), w: v3(wx, 0, 0) };
+      for (let i = 0; i < 4; i++) stepBall(b, DT);
+      return -b.v.z;
+    };
+    expect(after(-500)).toBeGreaterThan(after(0));
+    expect(after(300)).toBeLessThan(after(0));
+  });
 });
