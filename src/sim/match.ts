@@ -141,6 +141,8 @@ const FRONT = 0.48;
 const HUMAN_NEAR = 0.3;
 const MIN_Z = TABLE.halfL + 0.28;
 
+export interface Stats { winners: [number, number]; aces: [number, number]; topSpeed: [number, number]; longestRally: number; points: number }
+
 export class Match {
   time = 0;
   phase: Phase = 'ready';
@@ -150,6 +152,7 @@ export class Match {
   ref: Referee;
   players: [PlayerState, PlayerState];
   events: MatchEvent[] = [];
+  stats: Stats = { winners: [0, 0], aces: [0, 0], topSpeed: [0, 0], longestRally: 0, points: 0 };
   readonly rng: Rng;
   private planId = 0;
   private quiet = 0;
@@ -243,6 +246,11 @@ export class Match {
   }
 
   private award(winner: Side, reason: PointReason): void {
+    const st = this.stats;
+    st.points++;
+    st.longestRally = Math.max(st.longestRally, this.ref.hits);
+    if (reason === 'ace') st.aces[winner]++;
+    if (reason === 'winner' || reason === 'doubleBounce') st.winners[winner]++;
     const result = this.score.add(winner);
     this.events.push({ type: 'point', winner, reason, result, rally: this.ref.hits });
     this.setPhase(result === 'match' ? 'done' : 'over');
@@ -491,6 +499,7 @@ export class Match {
     this.quiet = 0;
     this.ref.onHit(s);
     const speed = len(v);
+    this.stats.topSpeed[s] = Math.max(this.stats.topSpeed[s], speed);
     this.events.push({
       type: 'hit', side: s, stroke: sw.type, shot: sw.shot, curve: !!sw.curve, speed, rpm: (len(spin) * 60) / (2 * Math.PI),
       timing: sw.timing, quality, serve: sw.serve, hand: sw.hand, pivot: !!sw.pivot, pos: { ...this.ball.p }, target,
