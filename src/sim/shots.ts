@@ -1,4 +1,4 @@
-import { lerp } from './ball';
+import { clamp, lerp } from './ball';
 import type { Swing3 } from './impact';
 import type { StrokeType } from './strokes';
 
@@ -61,3 +61,6 @@ export function shotAim(shot: Shot, power: number): { depth: number; wide: numbe
     default: return { depth: lerp(0.98, 1.2, power), wide: 0.62 };
   }
 }
+
+/** Tempo de voo do balão. */
+export const lobTime = (power: number): number => lerp(1.0, 1.14, clamp(power * 2, 0, 1));
