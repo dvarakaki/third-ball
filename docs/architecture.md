@@ -45,3 +45,9 @@ Only reads simulation state. Three.js is used for vector and camera math; everyt
 - **The simulation is deterministic.** The same seed and intents produce the same match on the same platform.
 - **Events drive feedback.** The match emits `MatchEvent`s; sound, HUD and crowd react to them.
 - **Motion is a game setting.** Interface animations follow the in-game "Animações" switch, not `prefers-reduced-motion`.
+
+## Known simplifications
+
+- Players do not change ends between games.
+- There are no volleys, obstruction calls, time-outs or expedite rule.
+- The vertical angle of the return is assisted; speed and spin come from the impact.
