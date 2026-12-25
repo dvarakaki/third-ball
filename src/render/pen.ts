@@ -31,4 +31,26 @@ export class Pen {
   }
   at(p: P): Pt { return this.flat(this.view(p)); }
 
+  /** Polígono do mundo, recortado no plano próximo. */
+  poly(pts: P[], fill: string): void {
+    const q = pts.map((p) => this.view(p)), out: Pt[] = [];
+    q.forEach((a, i) => {
+      const b = q[(i + 1) % q.length];
+      if (a[2] >= NEAR) out.push(this.flat(a));
+      if (a[2] >= NEAR !== b[2] >= NEAR) {
+        const t = (NEAR - a[2]) / (b[2] - a[2]);
+        out.push(this.flat([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]));
+      }
+    });
+    if (out.length > 2) this.path(out, fill);
+  }
+  path(pts: { x: number; y: number }[], fill: string): void {
+    const c = this.c;
+    c.beginPath();
+    pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+  }
+
 }
