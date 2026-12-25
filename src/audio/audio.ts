@@ -1,0 +1,65 @@
+import type { StrokeType } from '../sim/strokes';
+
+/** Todo o som é sintetizado: sem arquivos, sem licenças. */
+export class Sound {
+  private ctx: AudioContext | null = null;
+  private master!: GainNode;
+  private noise!: AudioBuffer;
+  volume = 0.7;
+
+  /** Navegadores só liberam áudio após um gesto do usuário. */
+  unlock(): void {
+    if (this.ctx) { void this.ctx.resume(); return; }
+    const c = (this.ctx = new AudioContext());
+    this.master = c.createGain();
+    this.master.gain.value = this.volume;
+    const comp = c.createDynamicsCompressor();
+    this.master.connect(comp).connect(c.destination);
+    const sr = c.sampleRate;
+    this.noise = c.createBuffer(1, sr * 2, sr);
+    const n = this.noise.getChannelData(0);
+    for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+  }
+
+  setVolume(v: number): void {
+    this.volume = v;
+    if (this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
+  }
+
+  private tone(freq: number, dur: number, gain: number, pan: number, type: OscillatorType = 'sine', drop = 0.8): void {
+    const c = this.ctx;
+    if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(freq * drop, t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    p.pan.value = pan;
+    o.connect(g).connect(p).connect(this.master);
+    o.start(t);
+    o.stop(t + dur);
+  }
+  private burst(freq: number, q: number, dur: number, gain: number, pan: number): void {
+    const c = this.ctx;
+    if (!c) return;
+    const t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner();
+    s.buffer = this.noise;
+    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    p.pan.value = pan;
+    s.connect(f).connect(g).connect(p).connect(this.master);
+    s.start(t, Math.random());
+    s.stop(t + dur);
+  }
+
+  hit(stroke: StrokeType, speed: number, x: number): void {
+    const v = Math.min(1, 0.35 + speed / 22), pan = Math.max(-0.7, Math.min(0.7, x * 0.6));
+    const f = stroke === 'flat' ? 1050 : stroke === 'topspin' ? 820 : 640;
+    this.tone(f, 0.05, 0.5 * v, pan, 'triangle', 0.7);
+    this.tone(f * 0.42, 0.07, 0.35 * v, pan);
+    this.burst(stroke === 'backspin' ? 2600 : 1900, 0.9, stroke === 'flat' ? 0.03 : 0.06, 0.5 * v, pan);
+  }
+
+}
