@@ -47,3 +47,28 @@ Then open the address Vite prints in the terminal.
 | `npm run typecheck` | Checks types without emitting files |
 | `npm run build` | Type-checks and builds to `dist/` |
 | `npm run preview` | Serves the production build locally |
+
+## How to play
+
+Click to toss the ball on your serve. In a rally, wait for the ring to close and make a gesture:
+
+| Gesture | Result |
+| --- | --- |
+| Quick stroke up | Topspin |
+| Stroke down | Backspin |
+| Pull down, then up | Loads the shot for more power |
+| Curved stroke | Bends the ball sideways |
+| Move onto the ring and stop | Block |
+| Tilt the stroke | Aims left or right |
+| Hold the button | Pivot: forehand from the backhand side |
+
+Faster gestures hit harder. <kbd>Esc</kbd> pauses.
+
+The incoming ball decides the final shot:
+
+| Incoming ball | Stroke up | Stroke down |
+| --- | --- | --- |
+| Normal | Drive, or loop against backspin | Push |
+| High | Smash | Smash, or drop shot if gentle |
+| Short | Flick (forehand) or chiquita (backhand) | Push, or drop shot if gentle |
+| Deep or very fast | Drive or loop, or lob if gentle | Chop |
