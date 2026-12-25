@@ -57,3 +57,23 @@ export function fly(b: Ball, dt: number): void {
   w.y *= d;
   w.z *= d;
 }
+
+/**
+ * Quique em superfície horizontal com atrito de Coulomb. A bola é uma casca
+ * esférica (I = 2/3 m r²): desliza ou agarra, trocando velocidade por spin.
+ */
+export function bounce(b: Ball, e: number, mu: number): void {
+  const { v, w } = b;
+  const r = BALL.r;
+  const vn = -v.y;
+  const tx = v.x + w.z * r;
+  const tz = v.z - w.x * r;
+  const slip = Math.hypot(tx, tz);
+  const a = slip < 1e-6 ? 0 : Math.min((mu * (1 + e) * vn) / slip, 0.4);
+  v.x -= a * tx;
+  v.z -= a * tz;
+  v.y = e * vn;
+  const k = (1.5 * a) / r;
+  w.x += k * tz;
+  w.z -= k * tx;
+}
