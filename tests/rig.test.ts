@@ -45,4 +45,11 @@ describe('técnica dos golpes', () => {
     expect(end.j.blade.y).toBeGreaterThan(end.j.neck.y);
     expect(end.j.blade.x).toBeLessThan(hit.j.blade.x - 0.4);
   });
+  it('backhand: arma dentro do corpo e abre para fora, com menos giro que o forehand', () => {
+    const { at } = run('drive', 'bh'), back = at(-0.13), end = at(0.22);
+    expect(back.yaw - end.yaw).toBeGreaterThan(0.5);
+    expect(back.yaw - end.yaw).toBeLessThan(1.2);
+    expect(end.j.blade.x - back.j.blade.x).toBeGreaterThan(0.6);
+    expect(end.j.blade.y).toBeGreaterThan(back.j.blade.y + 0.4);
+  });
 });
