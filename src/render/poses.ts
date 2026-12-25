@@ -105,6 +105,13 @@ const FH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [0.85, -0.1, -0.4], face: [0, 0.6, -1], free: [-0.26, -0.1, -0.26], yaw: -0.4, hips: -0.2, crouch: 0.2, lean: 0.5, weight: 0.1 }),
     end: key({ hand: [-0.14, -0.32, -0.2], tip: [0.35, -0.45, -0.85], face: [0, 1, -0.4], free: [-0.38, -0.08, 0.02], yaw: 0.08, hips: 0.1, crouch: 0.3, lean: 0.64, weight: -0.6 }),
   },
+  // Deixada: a mesma preparação da cozinhada, quase sem movimento
+  drop: {
+    feet: STEP, follow: 0.16, touch: true,
+    back: key({ hand: [0.32, -0.08, -0.26], tip: [0.7, 0.5, -0.4], face: [-0.05, 0.7, -1], free: [-0.2, -0.16, -0.3], yaw: -0.3, hips: -0.15, crouch: 0.15, lean: 0.74, weight: 0.4 }),
+    hit: key({ tip: [0.8, 0.05, -0.6], face: [0, 0.9, -0.8], free: [-0.28, -0.14, -0.2], yaw: -0.12, hips: 0, crouch: 0.18, lean: 0.84, weight: 0.8 }),
+    end: key({ hand: [0, -0.03, -0.05], tip: [0.7, 0.02, -0.7], face: [0, 0.95, -0.6], free: [-0.3, -0.14, -0.18], yaw: -0.1, hips: 0, crouch: 0.18, lean: 0.84, weight: 0.8 }),
+  },
 };
 
 const BH: Partial<Record<Shot, Stroke>> = {
