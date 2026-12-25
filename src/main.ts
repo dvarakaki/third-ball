@@ -140,7 +140,9 @@ class Game {
     const running = this.state !== 'pause';
     this.slow = Math.max(0, this.slow - dt);
     const pace = this.level.time;
-    const simDt = running ? dt * pace * (this.slow > 0 ? 0.35 : 1) : 0;
+    // rali longo esquenta: o ritmo sobe até 15%
+    const heat = this.state === 'play' && this.match.phase === 'rally' ? 1 + Math.min(0.15, this.match.ref.hits * 0.008) : 1;
+    const simDt = running ? dt * pace * heat * (this.slow > 0 ? 0.35 : 1) : 0;
 
     const h = this.human;
     this.stage.ray(h.pointer.x, h.pointer.y, h.target);
