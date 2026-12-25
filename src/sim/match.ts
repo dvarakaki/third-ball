@@ -3,7 +3,7 @@ import { CONTACT_Y, DT, TABLE } from './constants';
 import { Rng } from './rng';
 import { type PointReason, Referee, Score, type Side, other } from './rules';
 import { type Target, flyTo, solveServe } from './solver';
-import { type BallKind, type Shot, lobTime, shotMotion } from './shots';
+import { type BallKind, FAMILY, type Shot, lobTime, pickShot, shotAim, shotMotion } from './shots';
 import { type Swing3, flight, impact, isHigh, netMargin } from './impact';
 import { NEUTRAL, type Style } from './style';
 import { CHARGE_TIME, EARLY_WINDOW, LATE_WINDOW, SWING_LEAD, type StrokeType, sgn, spinError, spinVector, strokeMotion, topAmount } from './strokes';
@@ -134,9 +134,15 @@ const TOSS_Y = 1.02;
 const SERVE_Y = 0.99;
 /** Instante do contato ideal do saque, contado do lançamento. */
 export const SERVE_CONTACT = (TOSS_V + Math.sqrt(TOSS_V * TOSS_V + 2 * 9.81 * (TOSS_Y - SERVE_Y))) / 9.81;
+/** Bloqueio: raio do anel (m) e quanto o ponteiro precisa andar em cada bola. */
+const BLOCK = 0.16, REACH = 0.1;
 const FH_OFFSET = 0.52;
 const BH_OFFSET = -0.16;
 const FRONT = 0.48;
+/** Distância do ponteiro à bola em que o gesto vale (m), antes da tolerância. */
+const CATCH = 0.27;
+/** Velocidade que separa apontar de golpear (m/s). */
+const FLICK = 1.5;
 /** Quanto do estilo colado na mesa vale para quem joga com o mouse. */
 const HUMAN_NEAR = 0.3;
 const MIN_Z = TABLE.halfL + 0.28;
@@ -341,6 +347,7 @@ export class Match {
 
     if (p.swing && this.time >= p.swing.contactAt && !p.swing.done) this.contact(s, p, p.swing);
     if (p.swing && this.time > p.swing.contactAt + 0.28) p.swing = null;
+    if (it.ray) { this.stepGesture(s, p, it, it.ray, cfg, k); return; }
 
     const serving = this.server === s;
     if (this.phase === 'ready') {
@@ -398,6 +405,123 @@ export class Match {
     p.vz += dz * f;
     p.x = clamp(p.x + p.vx * DT, -2.6, 2.6);
     p.z = k * clamp((p.z + p.vz * DT) * k, MIN_Z, 5);
+  }
+
+  /**
+   * Golpe por gesto. O corpo já foi até a bola e armou do lado certo; o gesto perto do
+   * anel solta uma batida completa no instante ideal. Parado sobre o anel, bloqueia.
+   */
+  private stepGesture(s: Side, p: PlayerState, it: Intent, ray: Ray, cfg: PlayerConfig, k: number): void {
+    const ref = rayAt(ray, 1.5 * k);
+    const r = (p.racket ??= { x: ref.x, y: ref.y, z: 1.5 * k, trail: [], ref, flick: 0, path: 0, ball: -1, load: 0, pend: null, missed: -1 });
+    r.trail.unshift({ x: (ref.x - r.ref.x) / DT, y: (ref.y - r.ref.y) / DT });
+    if (r.trail.length > 24) r.trail.pop();
+    if (p.plan && p.plan.id !== r.ball) { r.ball = p.plan.id; r.path = 0; }
+    r.path += Math.hypot(r.trail[0].x, r.trail[0].y) * DT;
+    // puxar para baixo arma o golpe; parado, a armação se desfaz
+    const vy = r.trail[0].y;
+    r.load = clamp(r.load + (vy < -0.7 ? (-vy * DT) / 0.28 : -1.6 * DT), 0, 1);
+    r.ref = ref;
+    const serving = this.server === s && (this.phase === 'ready' || this.phase === 'toss');
+    r.z += ((serving ? this.ball.p.z : p.plan ? p.plan.pos.z : 1.5 * k) - r.z) * (1 - Math.exp(-14 * DT));
+    Object.assign(r, rayAt(ray, r.z));
+
+    if (this.phase === 'ready' && serving && it.toss && this.phaseTime > 0.25) {
+      this.setPhase('toss');
+      this.ball.v = v3(0, TOSS_V, 0);
+      p.hand = 'fh';
+      r.flick = 0;
+      this.events.push({ type: 'toss', side: s });
+      return;
+    }
+    const toss = this.phase === 'toss' && serving;
+    if (p.swing || (!toss && !(this.phase === 'rally' && p.plan && this.ref.canHit(s)))) { p.hold = null; p.charge = 0; r.flick = 0; r.pend = null; return; }
+
+    const plan = p.plan;
+    const id = toss ? -2 : plan!.id;
+    const ideal = toss ? this.time - this.phaseTime + SERVE_CONTACT : plan!.time;
+    const pos = toss ? v3(this.ball.p.x, SERVE_Y, this.ball.p.z) : plan!.pos;
+    const at = rayAt(ray, pos.z);
+    // ---- lado do golpe: zona natural, ponteiro decide no meio, botão pede o pivô
+    if (!toss && r.missed !== id) {
+      const side = (at.x - pos.x) * this.handSign(s);
+      if (plan!.zone === 'mid') { if (it.pivot || side > 0.06) plan!.hand = 'fh'; else if (side < -0.06) plan!.hand = 'bh'; }
+      else plan!.hand = plan!.zone === 'fh' || it.pivot ? 'fh' : 'bh';
+      plan!.pivot = plan!.zone === 'bh' && plan!.hand === 'fh';
+      p.hand = plan!.hand;
+    }
+    const left = ideal - this.time;
+    if (r.missed !== id && left < 0.5) {
+      p.hold = 'topspin';
+      p.charge = clamp((1 - left / 0.5) * (0.75 + 0.35 * r.load), 0, 1);
+      // ponteiro acima da bola: vai descer, então o corpo arma a cozinhada
+      p.prep = toss ? 'drive' : pickShot({ speed: 3.5, up: at.y - pos.y > 0.07 ? -1 : 1 }, plan!.kind, p.hand, plan!.incomingTop, plan!.pressure);
+    } else { p.hold = null; p.charge = 0; }
+
+    const tight = cfg.forgiveness * (toss ? 1.2 : 1 - 0.3 * plan!.pressure);
+    const t = this.time - (ideal - SWING_LEAD);
+    const early = 0.17 * tight, late = 0.13 * tight, R = CATCH * cfg.forgiveness;
+    if (r.missed === id) return;
+    const d = Math.hypot(at.x - pos.x, (at.y - pos.y) * 0.7);
+
+    // pico recente do gesto, dando mais peso ao que acabou de acontecer
+    let g = { x: 0, y: 0 }, best = 0;
+    const v0 = r.trail[0], n0 = Math.hypot(v0.x, v0.y);
+    for (let i = 0; i < Math.min(16, r.trail.length); i++) {
+      const v = r.trail[i], w = 1 - (0.6 * i) / 16;
+      if (n0 > 0.6 && v.x * v0.x + v.y * v0.y < 0) break; // o gesto virou: só vale a parte nova
+      const m = Math.hypot(v.x, v.y) * w;
+      if (m > best) { best = m; g = { x: v.x * w, y: v.y * w }; }
+    }
+    const now = Math.hypot(r.trail[0].x, r.trail[0].y);
+    if (t < -early) { r.flick = 0; r.pend = null; return; }
+    const high = !toss && plan!.kind === 'high';
+    if (best > FLICK && g.y / best <= -0.35 && !high) {
+      // descendo antes da hora: pode ser só a armação. Decide perto do contato.
+      if (d < R) r.pend = { ...g, best: Math.max(best, r.pend?.best ?? 0), at: this.time };
+      if (t < -0.03) { r.flick = 0; return; }
+    }
+    let held = false;
+    if (r.pend && t >= -0.03 && this.time - r.pend.at < 0.09 && !(best > FLICK && g.y > 0)) {
+      g = { x: r.pend.x, y: r.pend.y };
+      best = Math.hypot(g.x, g.y);
+      held = true;
+    }
+    if (best > FLICK && (d < R || r.flick > 0)) r.flick += DT; else r.flick = 0;
+    // bloquear é levar a raquete até a bola: mouse largado não joga sozinho
+    const block = best < FLICK && t > SWING_LEAD + 0.02 && (toss ? d < R : d < BLOCK * Math.sqrt(cfg.forgiveness) && r.path > REACH);
+    if (!held && !block && !(r.flick > 0.045 || (r.flick > 0.012 && now < best * 0.6))) {
+      if (t > late) { r.missed = id; p.hold = null; if (!toss) this.events.push({ type: 'whiff', side: s }); }
+      return;
+    }
+    if (block) best = 0;
+
+    const gx = best ? (g.x / best) * k : 0, up = best ? g.y / best : 0; // gx: direita do jogador
+    const load = up > 0 || high ? r.load : 0;
+    const v = Math.min(best, 6.5) * (1 + 0.16 * load) * (!toss && plan!.pivot ? 1.12 : 1);
+    const power = clamp((best * (1 + 0.16 * load) - 1.2) / 5, 0, 1);
+    const shot: Shot = toss ? (up > -0.35 ? 'drive' : 'push') : pickShot({ speed: best, up }, plan!.kind, p.hand, plan!.incomingTop, plan!.pressure);
+    const type = FAMILY[shot];
+    const aim = toss ? { depth: type === 'backspin' ? lerp(0.5, 1.12, power) : lerp(0.8, 1.2, power), wide: 0.62 } : shotAim(shot, power);
+    const n = Math.max(0, Math.abs(t) - 0.04) / ((t < 0 ? early : late) - 0.04);
+    const near = clamp((d - 0.12) / (R - 0.12), 0, 1);
+    const timing = block ? 0.9 : held ? 1 : 1 - 0.45 * Math.pow(clamp(n, 0, 1), 1.4);
+    const contactAt = Math.max(ideal, this.time + 0.05);
+    const b = cloneBall(this.ball);
+    for (let q = this.time; q < contactAt - DT / 2; q += DT) stepBall(b, DT);
+    const pivot = !toss && plan!.pivot;
+    p.swing = {
+      type, shot, hand: p.hand, charge: power, start: this.time, contactAt, pos: b.p, timing: held ? 0 : t, quality: clamp(timing - 0.15 * near * near, 0, 1),
+      sideSpin: (Math.abs(gx) > 0.55 ? Math.sign(gx) * (Math.abs(gx) - 0.55) * 1.6 * power : 0),
+      aim: { x: clamp(b.p.x * 0.15 + gx * k * 0.85, -aim.wide, aim.wide), z: -k * aim.depth }, done: false, serve: toss, pivot,
+    };
+    if (!toss) p.swing.motion = shotMotion(shot, v, up, gx * k, this.handSign(s));
+    p.hold = null;
+    p.charge = 0;
+    r.flick = 0;
+    r.load = 0;
+    r.pend = null;
+    r.missed = toss ? -1 : id;
   }
 
   private release(s: Side, p: PlayerState, type: StrokeType, it: Intent, cfg: PlayerConfig): void {
