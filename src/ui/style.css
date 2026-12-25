@@ -268,3 +268,12 @@ button.icon:hover { background: var(--ink-2); }
   .acts { grid-template-columns: 1fr; }
 }
 /* telas baixas (celular deitado): rola, com o Jogar sempre à mão */
+@media (max-height: 560px) and (min-width: 761px) {
+  .menu { grid-template-rows: auto auto auto; padding-bottom: 0; } .table { height: auto; }
+  .bar { position: sticky; bottom: 0; background: var(--floor); padding-block: 10px; } .seg legend { position: absolute; clip-path: inset(50%); } .bestOf > div::before { content: attr(data-l); align-self: center; padding: 0 6px 0 14px; color: var(--soft); white-space: nowrap; }
+  .bar .primary { min-height: 48px; }
+}
+/* "Animações" desligada nos Ajustes */
+.still *, .still *::before, .still *::after, .still ::backdrop { transition: none !important; animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+.still .fb.show { animation-duration: .7s !important; }
+
