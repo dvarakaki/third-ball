@@ -98,6 +98,13 @@ const FH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [0.8, 0.12, -0.6], face: [-0.05, 0.8, -0.85], free: [-0.26, -0.16, -0.24], yaw: -0.12, hips: -0.05, crouch: 0.18, lean: 0.74, weight: 0.5 }),
     end: key({ hand: [-0.09, -0.12, -0.2], tip: [0.35, -0.12, -1], face: [0, 1, -0.3], free: [-0.32, -0.16, -0.12], yaw: 0.02, hips: 0.02, crouch: 0.21, lean: 0.84, weight: 0.8 }),
   },
+  // Cortada de defesa: da orelha até perto do joelho, dobrando as pernas
+  chop: {
+    feet: { w: 0.4, l: -0.14, r: 0.26 }, follow: 0.27, touch: true,
+    back: key({ hand: [0.34, 0.16, 0.2], tip: [0.3, 0.9, 0.2], face: [-0.1, 0.35, -1], elbow: [0.6, -0.7, 0.5], free: [0, -0.06, -0.4], yaw: -1.05, hips: -0.7, crouch: 0.06, lean: 0.34, side: 0.08, weight: 0.8 }),
+    hit: key({ tip: [0.85, -0.1, -0.4], face: [0, 0.6, -1], free: [-0.26, -0.1, -0.26], yaw: -0.4, hips: -0.2, crouch: 0.2, lean: 0.5, weight: 0.1 }),
+    end: key({ hand: [-0.14, -0.32, -0.2], tip: [0.35, -0.45, -0.85], face: [0, 1, -0.4], free: [-0.38, -0.08, 0.02], yaw: 0.08, hips: 0.1, crouch: 0.3, lean: 0.64, weight: -0.6 }),
+  },
 };
 
 const BH: Partial<Record<Shot, Stroke>> = {
