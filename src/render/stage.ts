@@ -7,7 +7,7 @@ import type { Side } from '../sim/rules';
 import { drawFigure } from './figure';
 import { Pen } from './pen';
 import { Rig } from './rig';
-import { CREAM, INK, drawArena, drawNet, drawRally, drawTable, drawTableShadow } from './scene';
+import { CORAL, CREAM, INK, drawArena, drawNet, drawRally, drawTable, drawTableShadow } from './scene';
 
 export const FH = '#ffc53d', BH = '#8fe4ff';
 type Spot = { p: THREE.Vector3; t: number };
@@ -22,6 +22,7 @@ export class Stage {
   private trail: Spot[] = [];
   private burst = { p: new THREE.Vector3(), t: 1, good: false, big: false };
   private mark = { x: 0, z: 0, t: 0 };
+  private cursor: { x: number; y: number; t: number }[] = [];
   private rally = { n: 0, pulse: 0 };
   private kick = 0;
   private dpr = 1;
@@ -49,6 +50,7 @@ export class Stage {
 
   /** Partida nova: limpa os rastros e refaz a projeção. A câmera é fixa: a mão aprende o espaço e nada balança. */
   reset(): void {
+    this.cursor.length = 0;
     this.resize();
   }
   setPlayers(a: Athlete, b: Athlete): void {
@@ -125,6 +127,7 @@ export class Stage {
     this.drawPlayer(0, m, simDt, cam);
     if (!done) paintBall();
     this.drawBurst(dt);
+    if (pointer) this.drawGuides(m, pointer);
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -182,4 +185,28 @@ export class Stage {
     c.stroke();
   }
 
+  private drawGuides(m: Match, ptr: { x: number; y: number }): void {
+    const c = this.pen.c;
+    // ponteiro: ponto com cauda, mostra o gesto
+    const x = ((ptr.x + 1) / 2) * innerWidth, y = ((1 - ptr.y) / 2) * innerHeight, now = performance.now();
+    this.cursor.unshift({ x, y, t: now });
+    while (this.cursor.length > 1 && now - this.cursor[this.cursor.length - 1].t > 120) this.cursor.pop();
+    c.strokeStyle = CREAM;
+    for (let i = 1; i < this.cursor.length; i++) {
+      const f = 1 - i / this.cursor.length;
+      c.globalAlpha = 0.7 * f;
+      c.lineWidth = 9 * f;
+      c.beginPath();
+      c.moveTo(this.cursor[i - 1].x, this.cursor[i - 1].y);
+      c.lineTo(this.cursor[i].x, this.cursor[i].y);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    c.beginPath();
+    c.arc(x, y, 7, 0, Math.PI * 2);
+    c.fillStyle = CORAL;
+    c.fill();
+    c.lineWidth = 2.5;
+    c.stroke();
+  }
 }
