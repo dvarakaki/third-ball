@@ -112,6 +112,13 @@ const FH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [0.8, 0.05, -0.6], face: [0, 0.9, -0.8], free: [-0.28, -0.14, -0.2], yaw: -0.12, hips: 0, crouch: 0.18, lean: 0.84, weight: 0.8 }),
     end: key({ hand: [0, -0.03, -0.05], tip: [0.7, 0.02, -0.7], face: [0, 0.95, -0.6], free: [-0.3, -0.14, -0.18], yaw: -0.1, hips: 0, crouch: 0.18, lean: 0.84, weight: 0.8 }),
   },
+  // Bloqueio: compacto, raquete fechada na frente, a bola faz o trabalho
+  block: {
+    feet: READY_FEET, follow: 0.16, touch: true,
+    back: key({ hand: [0.36, -0.16, -0.24], tip: [0.75, 0.5, -0.35], face: [-0.1, -0.25, -1], yaw: -0.35, hips: -0.18, crouch: 0.17, lean: 0.58, weight: 0.3 }),
+    hit: key({ tip: [0.8, 0.35, -0.4], face: [-0.08, -0.3, -1], yaw: -0.15, hips: -0.05, crouch: 0.17, lean: 0.6, weight: 0.1 }),
+    end: key({ hand: [-0.03, 0, -0.07], tip: [0.75, 0.38, -0.5], face: [-0.12, -0.4, -1], yaw: -0.08, hips: 0, crouch: 0.17, lean: 0.62 }),
+  },
 };
 
 const BH: Partial<Record<Shot, Stroke>> = {
