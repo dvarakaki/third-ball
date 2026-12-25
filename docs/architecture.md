@@ -36,3 +36,12 @@ Only reads simulation state. Three.js is used for vector and camera math; everyt
 | `scene.ts` | Court, table, net, crowd and palette |
 | `pen.ts` | Projection and vector primitives |
 | `stage.ts` | Camera, ball, trails and guides |
+
+## Design decisions
+
+- **Humans and AI share one interface.** A `Controller` returns an `Intent` on every tick. The AI never alters the physics, and a replay or a remote player would be just another `Controller`.
+- **The gesture does not move the racket.** It schedules a complete stroke at the ideal instant, so animations always play in full.
+- **Shot = gesture + solver + error.** The gesture sets target, spin and power. The solver finds the trajectory. Poor timing, overstretching or misread spin push the ball off course.
+- **The simulation is deterministic.** The same seed and intents produce the same match on the same platform.
+- **Events drive feedback.** The match emits `MatchEvent`s; sound, HUD and crowd react to them.
+- **Motion is a game setting.** Interface animations follow the in-game "Animações" switch, not `prefers-reduced-motion`.
