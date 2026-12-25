@@ -20,6 +20,17 @@ export class Score {
   get gamesToWin(): number {
     return Math.floor(this.bestOf / 2) + 1;
   }
+  /** Quem está a um ponto de fechar o game. */
+  get gamePoint(): Side | null {
+    for (const s of [0, 1] as Side[]) {
+      if (this.points[s] >= 10 && this.points[s] > this.points[other(s)]) return s;
+    }
+    return null;
+  }
+  get matchPoint(): boolean {
+    const s = this.gamePoint;
+    return s !== null && this.games[s] === this.gamesToWin - 1;
+  }
   add(w: Side): 'point' | 'game' | 'match' {
     this.points[w]++;
     if (this.points[w] < 11 || this.points[w] - this.points[other(w)] < 2) return 'point';
