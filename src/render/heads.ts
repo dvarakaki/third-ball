@@ -114,4 +114,15 @@ export const HEADS = {
     line: [[-64, -16], [-66, 6], [-61, 30], [-55, 48], [-51, 54], [-47, 34], [-42, 50], [-37, 31], [-32, 49], [-26, 37], [-21, 53], [-14, 46], [-6, 58], [14, 61], [30, 57], [44, 49], [54, 36], [62, 10], [64, -16]], jagged: true,
     nape: -46, spike: 13, quiff: 8, sweep: -34, fade: 0.2,
   },
+  // maçãs altas, queixo fino, sobrancelha clara arqueada, cabelo baixo com pontas na testa
+  malong: {
+    chin: 101, length: 0.121, width: [55, 58, 59, 58, 54, 47, 35], ear: 1.05,
+    eyes: { x: 26, w: 14.5, open: 4.9, low: 3.6, tilt: 1.6, fold: 4, iris: '#35231d' },
+    brow: [[10, 15.5], [31, 18.8], [47, 14]], browSize: 5.4, browColor: '#7c675d', browAlpha: 0.72,
+    nose: [14.5, -36, 2], mouth: [23, -56, 5.4, 8, 0.6], lips: '#c98078', teeth: 3, lines: 0.1, beard: 0.06, beardColor: '#4a4040',
+    color: '#171312', light: '#3a3230', dark: '#070505',
+    hair: [[97, 16], [90, 40], [79, 53], [62, 64], [42, 69], [20, 67], [2, 62], [-16, 53], [-48, 45]],
+    line: [[-58, -18], [-60, 6], [-57, 26], [-51, 40], [-44, 45], [-38, 43], [-33, 51], [-27, 45], [-21, 53], [-13, 49], [-5, 54], [4, 46], [10, 52], [17, 44], [23, 50], [30, 42], [36, 47], [46, 42], [53, 28], [60, 6], [58, -18]], jagged: true,
+    nape: -48, spike: 0, quiff: 7, sweep: 20, fade: 0.15,
+  },
 } satisfies Record<string, Head>;
