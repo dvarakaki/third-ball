@@ -1,6 +1,6 @@
 <div align="center">
 
-# Third Ball
+<h1><img src="docs/images/logo.svg" alt="Third Ball" width="420"></h1>
 
 **A flat-style 2D table tennis game played entirely with the mouse, built on a real physics simulation.**
 

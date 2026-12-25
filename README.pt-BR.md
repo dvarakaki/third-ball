@@ -1,6 +1,6 @@
 <div align="center">
 
-# Third Ball
+<h1><img src="docs/images/logo.svg" alt="Third Ball" width="420"></h1>
 
 **Um jogo de tênis de mesa 2D chapado, jogado só com o mouse, sobre uma simulação física de verdade.**
 
