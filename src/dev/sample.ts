@@ -10,7 +10,7 @@ export function sample(name: string, hand: 'fh' | 'bh', charge = 0.8, lefty = fa
   if (lefty) pos.x *= -1;
   const T = 10, plan = { id: 1, time: T, pos, incomingTop: 0, pressure: 0, hand, zone: hand, pivot: false, kind: 'normal' };
   const swing = { type: FAMILY[shot], shot, hand, charge, start: T - 0.12, contactAt: T, pos, timing: 0, quality: 1, sideSpin: 0, aim: { x: 0, z: -1 }, done: false, serve };
-  const me = { x: px, z: pz, vx: 0, vz: 0, plan: null as unknown, swing: null as unknown, hold: null, charge: 0, hand, prep: shot, racket: null, deep: false };
+  const me = { x: px, z: pz, vx: 0, vz: 0, plan: null as unknown, swing: null as unknown, hold: null, charge: 0, hand, prep: shot, racket: null, home: 2 };
   const m = { time: 0, phase: 'rally', phaseTime: 0, server: serve ? 0 : 1, players: [me, me], ball: { p: { ...pos }, v: { x: 0, y: 0, z: 4 }, w: { x: 0, y: 0, z: 0 } } };
   return {
     match: m as unknown as Match,

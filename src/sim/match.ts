@@ -102,8 +102,8 @@ export interface PlayerState {
   swing: Swing | null;
   plan: Plan | null;
   racket: Racket | null;
-  /** Recuado, defendendo longe da mesa. */
-  deep: boolean;
+  /** Distância da rede (m) em que espera a próxima bola: recua sob ameaça, volta aos poucos. */
+  home: number;
   /** Golpe que o corpo está armando. */
   prep: Shot;
 }
@@ -146,6 +146,8 @@ const FLICK = 1.5;
 /** Quanto do estilo colado na mesa vale para quem joga com o mouse. */
 const HUMAN_NEAR = 0.3;
 const MIN_Z = TABLE.halfL + 0.28;
+/** Base neutra. */
+const HOME = 2;
 
 export interface Stats { winners: [number, number]; aces: [number, number]; topSpeed: [number, number]; longestRally: number; points: number }
 
@@ -173,7 +175,7 @@ export class Match {
     this.score = new Score(opts.bestOf, opts.firstServer ?? (this.rng.next() < 0.5 ? 0 : 1));
     this.ref = new Referee(this.score.server);
     const mk = (s: Side): PlayerState => ({
-      x: -0.2 * sgn(s), z: 2 * sgn(s), vx: 0, vz: 0, hand: 'fh', hold: null, charge: 0, swing: null, plan: null, racket: null, deep: false, prep: 'drive',
+      x: -0.2 * sgn(s), z: 2 * sgn(s), vx: 0, vz: 0, hand: 'fh', hold: null, charge: 0, swing: null, plan: null, racket: null, home: HOME, prep: 'drive',
     });
     this.players = [mk(0), mk(1)];
     this.setupServe();
@@ -192,6 +194,12 @@ export class Match {
     return this.players[s].racket && n > 0 ? n * HUMAN_NEAR : n;
   }
 
+  /** Onde esperar a resposta da bola que acabou de sair. */
+  private settle(s: Side, shot: Shot): void {
+    const p = this.players[s];
+    p.home = shot === 'lob' || shot === 'chop' || (shot === 'loop' && p.home > HOME) ? 2.9 : HOME;
+  }
+
   private setPhase(p: Phase): void {
     this.phase = p;
     this.phaseTime = 0;
@@ -200,7 +208,7 @@ export class Match {
   private setupServe(): void {
     this.ref = new Referee(this.score.server);
     this.setPhase('ready');
-    for (const p of this.players) { p.plan = null; p.swing = null; p.hold = null; p.charge = 0; p.deep = false; p.prep = 'drive'; }
+    for (const p of this.players) { p.plan = null; p.swing = null; p.hold = null; p.charge = 0; p.home = HOME; p.prep = 'drive'; }
     this.ball = makeBall();
     this.holdBall();
     this.events.push({ type: 'serveReady', server: this.server });
@@ -298,12 +306,12 @@ export class Match {
     // bola que sobe muito é esperada lá em cima; quem defende recuado espera mais atrás
     const wantY = apex > 1.24 ? Math.min(1.42, apex - 0.05) : TABLE.top + 0.24;
     const { feet, pivot, banana } = this.style(s), near = this.near(s);
-    const wantZ = (me.deep ? 2.6 : 1.75) - 0.25 * near;
+    const wantZ = me.home - 0.27 - 0.25 * near;
     for (const { i, b: c } of path) {
       const az = c.p.z * k;
       const cost =
         1.3 * Math.abs(c.p.y - wantY) +
-        0.6 * Math.max(0, (me.deep ? 2.2 : 1.2) - az) +
+        0.6 * Math.max(0, me.home - 0.75 - az) +
         0.5 * Math.max(0, az - wantZ) +
         0.25 * Math.abs(c.p.x - me.x) +
         (0.2 + 0.25 * Math.max(0, near)) * i * DT;
@@ -383,7 +391,7 @@ export class Match {
     const serving = this.server === s && (this.phase === 'ready' || this.phase === 'toss');
     if (!it.wait || serving) {
       const h = this.handSign(s);
-      let gx = -0.18 * h, gz = (p.deep ? 2.9 : 2.0) - 0.2 * this.near(s);
+      let gx = -0.18 * h, gz = p.home - 0.2 * this.near(s);
       if (serving) {
         gz = 1.95;
         // o sacador escolhe a posição com o mouse até lançar a bola
@@ -616,7 +624,6 @@ export class Match {
     const f = sw.shot === 'lob' ? flyTo(b.p, spin, target, lobTime(power)) : flight(b.p, spin, target, Math.min(speed, 23), margin, 1.1);
     const tilt = spinError(sw.type, topAmount(b.w, b.v), sw.charge, q) * steady + this.rng.gauss() * (0.006 + 0.11 * (1 - q)) * steady;
     f.v.y += Math.hypot(f.v.x, f.v.z) * Math.tan(tilt);
-    this.players[s].deep = sw.shot === 'lob' || sw.shot === 'chop' || (sw.shot === 'loop' && this.players[s].deep);
     this.launch(s, sw, f.v, spin, q, target);
   }
 
@@ -648,5 +655,6 @@ export class Match {
       timing: sw.timing, quality, serve: sw.serve, hand: sw.hand, pivot: !!sw.pivot, pos: { ...this.ball.p }, target,
     });
     this.replan();
+    if (!sw.serve) this.settle(s, sw.shot);
   }
 }
