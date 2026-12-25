@@ -72,3 +72,18 @@ The incoming ball decides the final shot:
 | High | Smash | Smash, or drop shot if gentle |
 | Short | Flick (forehand) or chiquita (backhand) | Push, or drop shot if gentle |
 | Deep or very fast | Drive or loop, or lob if gentle | Chop |
+
+## Project structure
+
+```
+src/
+  sim/       pure, deterministic simulation: ball, rules, shots, match and AI
+  render/    procedural skeleton, athletes, court and camera
+  input/     pointer gestures turned into player intent
+  audio/     synthesised sound
+  ui/        menus, scoreboard and result screen
+  dev/       stroke viewer used while animating
+  athletes.ts
+  main.ts    game loop
+tests/       unit tests and simulated matches
+```
