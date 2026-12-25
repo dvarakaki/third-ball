@@ -51,5 +51,5 @@ export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam:
   pen.path(hull(box), GRIP);
   pen.path([[-0.006, NECK[0]], [0.006, NECK[0]], [0.008, BUTT[0]], [-0.008, BUTT[0]]].map(([a, d]) => pen.at(at(a, -d, THICK))), INLAY);
 
-  pen.dot(j.hand[1], 0.045, skin);
+  pen.dot(j.hand[1], 0.043, skin);
 }
