@@ -7,6 +7,21 @@ export interface Pt { x: number; y: number; s: number; d: number }
 export const FONT = '"Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
 const NEAR = 0.25;
 
+/** Casca convexa de pontos da tela. */
+export function hull<T extends { x: number; y: number }>(pts: T[]): T[] {
+  pts.sort((a, b) => a.x - b.x || a.y - b.y);
+  const half = (list: T[]) => {
+    const h: T[] = [];
+    for (const p of list) {
+      while (h.length > 1 && (h[h.length - 1].x - h[h.length - 2].x) * (p.y - h[h.length - 2].y) - (h[h.length - 1].y - h[h.length - 2].y) * (p.x - h[h.length - 2].x) <= 0) h.pop();
+      h.push(p);
+    }
+    h.pop();
+    return h;
+  };
+  return [...half(pts), ...half(pts.reverse())];
+}
+
 /** Desenho vetorial: projeta pontos do mundo e preenche formas chapadas. */
 export class Pen {
   private v = new Float64Array(12);
@@ -61,17 +76,7 @@ export class Pen {
       const o = this.at(p), R = r * o.s, n = 26;
       for (let i = 0; i < n; i++) pts.push({ x: o.x + R * Math.cos((i * 2 * Math.PI) / n), y: o.y + R * Math.sin((i * 2 * Math.PI) / n) });
     }
-    pts.sort((a, b) => a.x - b.x || a.y - b.y);
-    const half = (list: typeof pts) => {
-      const h: typeof pts = [];
-      for (const p of list) {
-        while (h.length > 1 && (h[h.length - 1].x - h[h.length - 2].x) * (p.y - h[h.length - 2].y) - (h[h.length - 1].y - h[h.length - 2].y) * (p.x - h[h.length - 2].x) <= 0) h.pop();
-        h.push(p);
-      }
-      h.pop();
-      return h;
-    };
-    this.path([...half(pts), ...half(pts.reverse())], fill);
+    this.path(hull(pts), fill);
   }
   dot(p: P, r: number, fill: string, min = 0): void {
     const o = this.at(p), c = this.c;
