@@ -150,6 +150,8 @@ const HUMAN_NEAR = 0.3;
 const MIN_Z = TABLE.halfL + 0.28;
 /** Base neutra e recuo máximo. Quem joga com o mouse recua menos: a câmera é fixa e fica atrás dele. */
 const HOME = 2, FAR = 3.6, HUMAN_FAR = 3;
+/** Passo para trás (m) logo depois de bater, para ter tempo na próxima bola. */
+const RECOVER = 0.25;
 
 export interface Stats { winners: [number, number]; aces: [number, number]; topSpeed: [number, number]; longestRally: number; points: number }
 
@@ -404,7 +406,7 @@ export class Match {
     const serving = this.server === s && (this.phase === 'ready' || this.phase === 'toss');
     if (!it.wait || serving) {
       const h = this.handSign(s);
-      let gx = -0.18 * h, gz = p.home - 0.2 * this.near(s);
+      let gx = -0.18 * h, gz = Math.min(this.far(s), p.home + (this.phase === 'rally' && p.home >= HOME ? RECOVER : 0)) - 0.2 * this.near(s);
       if (serving) {
         gz = 1.95;
         // o sacador escolhe a posição com o mouse até lançar a bola
