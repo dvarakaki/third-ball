@@ -1,4 +1,4 @@
-import { TABLE } from '../sim/constants';
+import { NET, TABLE } from '../sim/constants';
 import type { Pen } from './pen';
 
 /** Paleta do Third Ball: quadra verde-mar, mesa marinho, painéis petróleo e detalhes coral. */
@@ -20,4 +20,17 @@ export function drawTable(pen: Pen): void {
   pen.poly(quad(-W + e, W - e, Y, -L + e, L - e), TABLE_TOP);
   pen.poly(quad(-W + e, W - e, Y, 0, L - e), TABLE_IN);
   pen.poly(quad(-0.005, 0.005, Y, -L, L), CREAM);
+}
+
+export function drawNet(pen: Pen): void {
+  const x = NET.halfW, y0 = TABLE.top, y1 = NET.top, c = pen.c;
+  pen.poly([P(-x, y0, 0), P(x, y0, 0), P(x, y1, 0), P(-x, y1, 0)], 'rgb(251 241 221 / .16)');
+  c.beginPath();
+  for (let i = -22; i <= 22; i++) { const a = pen.at(P((i / 22) * x, y0, 0)), b = pen.at(P((i / 22) * x, y1, 0)); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); }
+  for (let i = 1; i < 4; i++) { const h = y0 + ((y1 - y0) * i) / 4, a = pen.at(P(-x, h, 0)), b = pen.at(P(x, h, 0)); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); }
+  c.strokeStyle = 'rgb(251 241 221 / .3)';
+  c.lineWidth = 1;
+  c.stroke();
+  pen.line(P(-x, y1, 0), P(x, y1, 0), 0.02, CREAM);
+  for (const s of [-1, 1]) pen.line(P(s * x, y0 - 0.05, 0), P(s * x, y1 + 0.01, 0), 0.028, CORAL);
 }
