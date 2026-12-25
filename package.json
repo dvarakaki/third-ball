@@ -1,0 +1,28 @@
+{
+  "name": "third-ball",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A flat-style 2D table tennis game played with the mouse, built on a real physics simulation",
+  "keywords": [
+    "table-tennis",
+    "ping-pong",
+    "game",
+    "typescript",
+    "canvas",
+    "physics",
+    "simulation",
+    "vite"
+  ],
+  "homepage": "https://github.com/dvarakaki/third-ball#readme",
+  "bugs": "https://github.com/dvarakaki/third-ball/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dvarakaki/third-ball.git"
+  },
+  "license": "MIT",
+  "author": "Arakaki",
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  }
+}
