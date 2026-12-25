@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import type { Pen } from './pen';
+import { hull, type Pen } from './pen';
 import type { Joints } from './rig';
 
 type V = THREE.Vector3;
 type Outline = [number, number][];
-const RED = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478', EDGE = '#b98a52', GRIP = '#b27a43';
+const RED = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478', EDGE = '#b98a52', GRIP = '#a8683a';
 
 /** Raio da lâmina (m). Os contornos abaixo são em raios: x para o lado, y para a ponta. */
 const R = 0.108;
@@ -21,6 +21,9 @@ const OVAL: Outline = Array.from({ length: 19 }, (_, i) => {
 const HEX: Outline = [[0.52, 1.02], [1.04, 0.08], [0.66, CUT]];
 /** Ombros: a madeira afina em curva até a largura do cabo. */
 const SHOULDER: Outline = [[0.44, -0.93], [0.31, -1.03], [0.225, -1.13], [0.2, -1.26]];
+
+/** Cabo: de onde sai da lâmina até a base, mais larga (distância do centro da lâmina e meia largura, em m). */
+const NECK = [0.122, 0.0185], BUTT = [0.243, 0.0245], THICK = 0.011;
 
 /** Raquete com a mão que a segura. */
 export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam: V): void {
@@ -39,11 +42,13 @@ export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam:
   };
   const rubber = hex ? HEX : OVAL, blade = [...rubber, ...SHOULDER];
 
-  pen.blob([[at(0, -0.09, 0), 0.016], [at(0, -0.215, 0), 0.019]], GRIP);
   layer(rubber, 0.96, -0.009, sees ? BLACK : RED);
   layer(blade, 0.98, -0.003, EDGE);
   layer(blade, 0.98, 0.002, WOOD);
   layer(rubber, 0.92, 0.008, sees ? RED : BLACK);
+
+  const box = [NECK, BUTT].flatMap(([d, w]) => [-1, 1].flatMap((s) => [-1, 1].map((t) => pen.at(at(s * w, -d, t * THICK)))));
+  pen.path(hull(box), GRIP);
 
   pen.dot(j.hand[1], 0.045, skin);
 }
