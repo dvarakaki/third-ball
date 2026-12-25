@@ -72,4 +72,17 @@ export class Pen {
     };
     this.path([...half(pts), ...half(pts.reverse())], fill);
   }
+  dot(p: P, r: number, fill: string, min = 0): void {
+    const o = this.at(p), c = this.c;
+    c.beginPath();
+    c.arc(o.x, o.y, Math.max(min, r * o.s), 0, Math.PI * 2);
+    c.fillStyle = fill;
+    c.fill();
+  }
+  /** Elipse deitada no chão ou na mesa. */
+  disc(x: number, y: number, z: number, rx: number, rz: number, fill: string): void {
+    const pts: P[] = [];
+    for (let i = 0; i < 36; i++) pts.push({ x: x + rx * Math.cos((i * Math.PI) / 18), y, z: z + rz * Math.sin((i * Math.PI) / 18) });
+    this.poly(pts, fill);
+  }
 }
