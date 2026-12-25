@@ -22,3 +22,17 @@ Runs at a fixed 240 Hz step.
 | `match.ts` | Match phases, movement, timing window and contact |
 | `ai.ts` | AI controller and difficulty levels |
 | `style.ts` | The numbers that define each athlete's playing style |
+
+## Rendering (`src/render`)
+
+Only reads simulation state. Three.js is used for vector and camera math; everything is drawn on a 2D canvas.
+
+| Module | Responsibility |
+| --- | --- |
+| `poses.ts` | Full-body technique: preparation, contact and follow-through of each stroke |
+| `rig.ts` | Procedural skeleton: footwork, hips, torso, arm and inverse kinematics |
+| `figure.ts`, `hair.ts` | Athletes drawn as flat shapes |
+| `portrait.ts` | Menu portraits and the animated selection figures |
+| `scene.ts` | Court, table, net, crowd and palette |
+| `pen.ts` | Projection and vector primitives |
+| `stage.ts` | Camera, ball, trails and guides |
