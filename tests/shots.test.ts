@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { AiController, LEVELS } from '../src/sim/ai';
+import { type Controller, type Intent, Match, type Ray } from '../src/sim/match';
 import { pickShot } from '../src/sim/shots';
+import { SWING_LEAD } from '../src/sim/strokes';
 
 const up = (speed: number) => ({ speed, up: 1 }), down = (speed: number) => ({ speed, up: -1 });
 
@@ -16,4 +19,30 @@ describe('repertório', () => {
     expect(pickShot(down(4), 'normal', 'bh', 0, 0.2)).toBe('push');
     expect(pickShot({ speed: 0, up: 0 }, 'high', 'fh', 0, 1)).toBe('block');
   });
+
+  /** Puxa para baixo e volta para cima, terminando no instante ideal. */
+  class Pull implements Controller {
+    constructor(private pull: number) {}
+    update(m: Match): Intent {
+      const p = m.players[0], cam = { x: 0, y: 3.7, z: 5.3 }, toss = m.phase === 'toss';
+      const c = toss || !p.plan ? { x: m.ball.p.x, y: 0.99, z: m.phase === 'rally' ? 1.5 : m.ball.p.z } : p.plan.pos;
+      const t = (toss ? m.phaseTime - 0.55 : p.plan ? m.time - p.plan.time : -1) + SWING_LEAD;
+      const low = -0.2, y = t < -0.2 ? low + this.pull : t < -0.06 ? low + (this.pull * (-0.06 - t)) / 0.14 : low + Math.min(0.12, t + 0.06) * 3;
+      const ray: Ray = { ...cam, ax: (c.x - cam.x) / (c.z - cam.z), ay: (c.y + y - cam.y) / (c.z - cam.z) };
+      return { hold: null, aim: { x: 0, z: -1 }, sideSpin: 0, ray, toss: m.phase === 'ready' && m.phaseTime > 0.5 };
+    }
+  }
+  const run = (pull: number) => {
+    const o = LEVELS[0];
+    const m = new Match([new Pull(pull), new AiController(o.ai)], [{ speed: 4.2, forgiveness: 1.7 }, { speed: o.speed, forgiveness: 1 }], { bestOf: 7, seed: 5, firstServer: 0 });
+    const hits: { stroke: string; speed: number }[] = [];
+    for (let i = 0; i < 240 * 50; i++) { m.step(); for (const e of m.events) if (e.type === 'hit' && e.side === 0 && !e.serve && e.shot !== 'smash') hits.push(e); m.events.length = 0; }
+    return { n: hits.length, top: hits.filter((h) => h.stroke === 'topspin').length / hits.length, speed: hits.reduce((a, h) => a + h.speed, 0) / hits.length };
+  };
+  it('puxar para armar não vira backspin e deixa o golpe mais forte', () => {
+    const flat = run(0), armed = run(0.35);
+    expect(armed.n).toBeGreaterThan(8);
+    expect(armed.top).toBeGreaterThan(0.95);
+    expect(armed.speed).toBeGreaterThan(flat.speed * 1.03);
+  }, 120000);
 });
