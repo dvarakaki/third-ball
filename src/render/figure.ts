@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Look } from '../athletes';
+import type { Look, Pattern } from '../athletes';
 import { lerp } from '../sim/ball';
 import { HAIR, type Lock } from './hair';
 import type { Pen } from './pen';
@@ -17,6 +17,18 @@ const RUBBER = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478';
 
 /** Contorno da raquete hexagonal, topo reto (x, y para a ponta), em raios. */
 const HEX = [[-0.52, 1.02], [0.52, 1.02], [1.04, 0.08], [0.6, -0.98], [-0.6, -0.98], [-1.04, 0.08]];
+
+/** Estampa da camisa, recortada pela silhueta do tronco que acabou de ser pintada. */
+function kit(pen: Pen, j: Joints, pattern: Pattern, colors: string[], z: number): void {
+  const c = pen.c, at = (x: number, y: number) => pen.at(off(j.hips, j.torso, x, y, z));
+  const quad = (pts: [number, number][], color: string) => pen.path(pts.map(([x, y]) => at(x, y)), color);
+  c.save();
+  c.clip();
+  colors.forEach((color, i) => {
+    if (pattern === 'yoke') quad([[-0.4, 0.42], [0, 0.4], [0.4, 0.42], [0.4, 0.8], [-0.4, 0.8]], color);
+  });
+  c.restore();
+}
 
 /** Desenha um atleta a partir das articulações: peças ordenadas da mais distante à mais próxima. */
 export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
@@ -52,6 +64,7 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
     const rib = (x: number, z: number): [V, number] => [off(j.hips, T, x * W, 0.36, z), 0.066 * W];
     pen.blob([waist(-0.09), waist(0.09), rib(-0.12, 0.04), rib(0.12, 0.04), rib(-0.12, -0.035), rib(0.12, -0.035), [off(j.neck, T, -0.13, -0.075, 0), 0.06], [off(j.neck, T, 0.13, -0.075, 0), 0.06], [off(j.neck, T, 0, -0.03, 0), 0.055]], look.shirt);
     const facing = cam.clone().sub(chest).normalize().dot(T[2]);
+    if (look.pattern && look.accent) kit(pen, j, look.pattern, look.accent, facing > 0 ? 0.11 : -0.11);
     const m = Math.sign(T[0].x * T[2].z - T[0].z * T[2].x) || 1; // canhoto espelhado: mantém o texto legível
     if (facing < -0.25) {
       const o = off(j.hips, T, 0, 0.36, -0.11), r = T[0].clone().multiplyScalar(-m);
