@@ -25,7 +25,13 @@ Adjust strokes in `shots.ts` and `strokes.ts`, and AI profiles in `ai.ts`.
 
 ## Playing styles
 
-Each athlete has a style in `src/athletes.ts`, with fields defined in `src/sim/style.ts`. Power, spin, curve, control, footwork and distance from the table affect both the player and the AI. Aggression, pivot, flick, touch, defence and serve only affect the AI.
+Each athlete in `src/athletes.ts` has an overall, five skill ratings and a set of preferences, with fields defined in `src/sim/style.ts`.
+
+- **Overall** (0 to 99) is only shown on the menu. The simulation does not read it.
+- **Skill ratings** (0 to 99) are forehand, backhand, spin, control and footwork. The menu bars show them, starting at 75, and they affect both the player and the AI. A rating of 90 is neutral and each point is worth 1%, so a 99 forehand swings 9% faster.
+- **Preferences** set how the athlete plays. Curve and distance from the table affect both the player and the AI. Aggression, pivot, flick, touch, defence and serve only affect the AI.
+
+`tests/skills.test.ts` checks that a higher overall comes with a higher average of the five ratings. With the current ratings, AI against AI on the third level, athletes win between 44% and 56% of the points against the rest of the roster.
 
 Two reports write their results to a file and can be split into parts that run at the same time:
 
