@@ -49,7 +49,7 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     id: 'felix', name: 'Félix Lebrun', country: 'FRA', lefty: false, penhold: true,
     plays: 'Saque e primeira bola', about: 'Saque com muito efeito e backhand veloz perto da mesa.',
     style: style({ bh: 1.06, spin: 1.05, curve: 1.3, feet: 1.03, near: 0.45, attack: 0.06, flick: 0.2, banana: 0.4, side: 0.1, serve: { back: 0.6, top: 0.3, short: 0.8, side: 0.95 } }),
-    look: { shirt: '#2b3a9e', sleeve: '#ef4444', trim: '#ffffff', shorts: '#f2f0ea', skin: '#f3cbb8', shoe: '#ef4444', head: HEADS.felix, build: 0.94, pattern: 'chevron', accent: ['#ef4444'], name: 'F. LEBRUN', country: 'FRA' },
+    look: { shirt: '#1f4fc4', sleeve: '#ef4444', trim: '#ffffff', shorts: '#f2f0ea', skin: '#f3cbb8', shoe: '#ef4444', head: HEADS.felix, build: 0.94, pattern: 'chevron', accent: ['#ef4444'], name: 'F. LEBRUN', country: 'FRA' },
   },
   fan: {
     id: 'fan', name: 'Fan Zhendong', country: 'CHN', lefty: false,
