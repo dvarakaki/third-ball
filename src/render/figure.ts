@@ -15,6 +15,9 @@ const light = (hex: string, k = 0.11) => `rgb(${[1, 3, 5].map((i) => { const v =
 
 const RUBBER = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478';
 
+/** Contorno da raquete hexagonal, topo reto (x, y para a ponta), em raios. */
+const HEX = [[-0.52, 1.02], [0.52, 1.02], [1.04, 0.08], [0.6, -0.98], [-0.6, -0.98], [-1.04, 0.08]];
+
 /** Desenha um atleta a partir das articulações: peças ordenadas da mais distante à mais próxima. */
 export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
   const parts: { d: number; f: () => void }[] = [];
@@ -126,6 +129,7 @@ export function drawFigure(pen: Pen, j: Joints, look: Look, cam: V): void {
     const sees = cam.clone().sub(j.blade).dot(z) > 0;
     const rim = (r: number, dz: number) => {
       const pts = [];
+      if (look.hex) return HEX.map(([hx, hy]) => pen.at(j.blade.clone().addScaledVector(x, hx * r).addScaledVector(y, hy * r).addScaledVector(z, dz)));
       for (let i = 0; i < 30; i++) { const a = (i * Math.PI) / 15; pts.push(pen.at(j.blade.clone().addScaledVector(x, Math.cos(a) * r * 0.95).addScaledVector(y, Math.sin(a) * r).addScaledVector(z, dz))); }
       return pts;
     };
