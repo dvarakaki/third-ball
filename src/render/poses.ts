@@ -91,6 +91,13 @@ const FH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [0.8, -0.35, -0.35], face: [0, 0.3, -1], free: [-0.26, -0.14, -0.3], yaw: -0.1, hips: 0.1, crouch: 0.15, lean: 0.36, weight: 0.1 }),
     end: key({ hand: [0.1, 0.42, -0.3], tip: [-0.1, 1, 0.05], face: [-0.7, 0.1, -0.7], elbow: [0.8, -0.3, -0.3], free: FREE_OUT, yaw: 0.35, hips: 0.35, crouch: 0.02, lean: 0.12, weight: -0.5 }),
   },
+  // Cozinhada: arma alto e curto, raquete aberta, desce e avança por baixo da bola
+  push: {
+    feet: { w: 0.31, l: 0.08, r: -0.16 }, follow: 0.2, touch: true,
+    back: key({ hand: [0.34, -0.02, -0.14], tip: [0.55, 0.8, -0.1], face: [-0.1, 0.55, -1], elbow: [0.5, -0.8, 0.4], free: [-0.18, -0.18, -0.32], yaw: -0.45, hips: -0.25, crouch: 0.12, lean: 0.58, weight: 0.1 }),
+    hit: key({ tip: [0.8, 0.12, -0.6], face: [-0.05, 0.8, -0.85], free: [-0.26, -0.16, -0.24], yaw: -0.12, hips: -0.05, crouch: 0.18, lean: 0.74, weight: 0.5 }),
+    end: key({ hand: [-0.09, -0.12, -0.2], tip: [0.35, -0.12, -1], face: [0, 1, -0.3], free: [-0.32, -0.16, -0.12], yaw: 0.02, hips: 0.02, crouch: 0.21, lean: 0.84, weight: 0.8 }),
+  },
 };
 
 const BH: Partial<Record<Shot, Stroke>> = {
