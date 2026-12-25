@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Play online on GitHub Pages, updated after every change that passes CI
+
+### Changed
+
+- The production build uses relative paths, so it can be served from any folder
+
 ## [1.0.0] - 2026-12-25
 
 First public release.
