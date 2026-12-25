@@ -98,6 +98,10 @@ Read more in [Architecture](docs/architecture.md) and [Tuning and balancing](doc
 - [ ] Online play
 - [ ] Desktop build
 
+## Contributing
+
+Bug reports and pull requests are welcome. Start with the [contributing guide](CONTRIBUTING.md).
+
 ## Disclaimer
 
 Third Ball is an unofficial fan project. It is not affiliated with, sponsored by or endorsed by any athlete, federation or event. Athlete names appear only to identify the stylised characters, and all uniforms are invented.
