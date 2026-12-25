@@ -67,5 +67,7 @@ export class Sound {
     this.tone(610, 0.06, 0.3 * v, x * 0.6);
     this.burst(3200, 1.2, 0.015, 0.25 * v, x * 0.6);
   }
+  net(): void { this.burst(520, 0.8, 0.14, 0.6, 0); }
+  floor(speed: number, x: number): void { this.tone(760, 0.04, Math.min(0.25, speed * 0.05), Math.max(-0.8, Math.min(0.8, x * 0.4)), 'sine', 0.85); }
 
 }
