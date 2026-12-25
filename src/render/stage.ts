@@ -23,6 +23,7 @@ export class Stage {
   private burst = { p: new THREE.Vector3(), t: 1, good: false, big: false };
   private mark = { x: 0, z: 0, t: 0 };
   private rally = { n: 0, pulse: 0 };
+  private kick = 0;
   private dpr = 1;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -64,9 +65,10 @@ export class Stage {
   /** Qualquer golpe: estouro no contato e contador do rali. */
   hit(pos: THREE.Vector3Like, target: { x: number; z: number }, good: boolean, mine: boolean, rally: number, speed: number, smash: boolean): void {
     this.burst = { p: new THREE.Vector3().copy(pos), t: 0, good, big: smash };
+    if (smash) this.kick = 2.2;
     this.rally = { n: rally, pulse: 1 };
     this.trail.length = 0;
-    if (mine) { this.mark = { ...target, t: 1 };}
+    if (mine) { this.mark = { ...target, t: 1 }; this.kick = Math.max(this.kick, clamp((speed - 8) / 8, 0, 1)); }
   }
 
   /** Ponteiro (NDC) -> raio no mundo. */
@@ -86,7 +88,9 @@ export class Stage {
     const pen = this.pen, c = pen.c, cam = this.camera.position;
     this.cheerV += (0.02 - this.cheerV) * (1 - Math.exp(-dt * 0.8));
     this.rally.pulse *= Math.exp(-dt * 9);
-    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.kick *= Math.exp(-dt * 14);
+    const z = 1 + 0.012 * this.kick;
+    c.setTransform(this.dpr * z, 0, 0, this.dpr * z, (innerWidth * this.dpr * (1 - z)) / 2, (innerHeight * this.dpr * (1 - z)) / 2);
     c.lineCap = c.lineJoin = 'round';
 
     const b = m.ball;
