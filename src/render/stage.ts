@@ -21,6 +21,7 @@ export class Stage {
   private cheerV = 0;
   private trail: Spot[] = [];
   private burst = { p: new THREE.Vector3(), t: 1, good: false, big: false };
+  private mark = { x: 0, z: 0, t: 0 };
   private rally = { n: 0, pulse: 0 };
   private dpr = 1;
 
@@ -58,12 +59,14 @@ export class Stage {
   }
   cheer(v: number): void { this.cheerV = Math.max(this.cheerV, v); }
   resetBall(): void { this.trail.length = 0; this.rally.n = 0; }
+  clearMark(): void { this.mark.t = Math.min(this.mark.t, 0.35); }
 
   /** Qualquer golpe: estouro no contato e contador do rali. */
   hit(pos: THREE.Vector3Like, target: { x: number; z: number }, good: boolean, mine: boolean, rally: number, speed: number, smash: boolean): void {
     this.burst = { p: new THREE.Vector3().copy(pos), t: 0, good, big: smash };
     this.rally = { n: rally, pulse: 1 };
     this.trail.length = 0;
+    if (mine) { this.mark = { ...target, t: 1 };}
   }
 
   /** Ponteiro (NDC) -> raio no mundo. */
@@ -108,6 +111,10 @@ export class Stage {
     this.drawPlayer(1, m, simDt, cam);
     if (!done && !overTable && ball.z < TABLE.halfL && ball.y < TABLE.top) { paintBall(); done = true; }
     drawTable(pen);
+    if (this.mark.t > 0) {
+      this.mark.t = Math.max(0, this.mark.t - dt / 1.4);
+      pen.disc(this.mark.x, TABLE.top, this.mark.z, 0.12, 0.12, `rgb(251 241 221 / ${0.45 * Math.min(1, this.mark.t * 2.5)})`);
+    }
     if (!done && ball.z < 0) { paintBall(); done = true; }
     drawNet(pen);
     if (!done && ball.z < near - 0.75) { paintBall(); done = true; }
