@@ -43,4 +43,15 @@ export interface Head {
 }
 
 export const HEADS = {
+  // testa alta, cabelo curto e arrumado, sobrancelha grossa, nariz comprido e sorriso
+  hugo: {
+    chin: 107, length: 0.123, width: [57, 61, 63, 62, 58, 51, 41], ear: 1.25,
+    eyes: { x: 29, w: 15.5, open: 5.6, low: 4, tilt: 1, fold: 4.5, iris: '#4a3a34' },
+    brow: [[12, 15.5], [33, 19.5], [52, 12.5]], browSize: 8.6, browColor: '#2c1f1c', browAlpha: 0.95,
+    nose: [16, -36, 3], mouth: [28, -56, 4.6, 7.4, 3.4], lips: '#c9776f', lines: 0.24, beard: 0.12, beardColor: '#4a3a3a',
+    color: '#2a1c1b', light: '#4b3531', dark: '#150d0d',
+    hair: [[101, 14], [95, 40], [84, 56], [70, 66], [50, 72], [25, 73], [2, 66], [-16, 57], [-55, 48]],
+    line: [[-64, -16], [-65, 6], [-61, 30], [-56, 48], [-48, 62], [-32, 70], [-12, 73], [8, 73], [28, 70], [44, 62], [53, 48], [59, 30], [64, 6], [63, -16]],
+    nape: -50, spike: 0, quiff: 4, sweep: 24,
+  },
 } satisfies Record<string, Head>;
