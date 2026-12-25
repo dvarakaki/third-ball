@@ -148,6 +148,7 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
         c.fillStyle = blend(tone, h.beardColor ?? h.color, h.beard * (d ? 0.8 : 0.55)); c.fill();
       }
     }
+    if (h.blush) for (const s of [-1, 1]) if (facing(s * W * 0.55, N) > 0) { const p = on(s * W * 0.56, N + 4); const r = W * 0.42 * px, g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, '#e0493c'); g.addColorStop(1, '#e0493c00'); wash(h.blush); c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fillStyle = g; c.fill(); wash(1); }
   }
   // sombra do rosto: uma faixa na borda do lado oposto à luz
   c.beginPath();
