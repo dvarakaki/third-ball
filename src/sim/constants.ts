@@ -21,3 +21,6 @@ export const G = 9.81;
 export const AIR = 1.2;
 /** Altura do centro da bola quando toca a mesa. */
 export const CONTACT_Y = TABLE.top + BALL.r;
+
+/** Limites da área de jogo (barreiras). */
+export const COURT = { halfW: 3.5, halfL: 6.5, barrierH: 0.75 } as const;
