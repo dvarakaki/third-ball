@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type BallEvent, makeBall, stepBall, v3 } from '../src/sim/ball';
 import { CONTACT_Y, DT } from '../src/sim/constants';
 import { solveServe, solveShot } from '../src/sim/solver';
+import { sgn, spinVector } from '../src/sim/strokes';
 
 const run = (from: { x: number; y: number; z: number }, v: { x: number; y: number; z: number }, w: { x: number; y: number; z: number }, n = 480) => {
   const b = { p: { ...from }, v: { ...v }, w: { ...w } };
@@ -33,6 +34,16 @@ describe('física da bola', () => {
     // golpe rumo a -z: topspin = w.x negativo
     expect(land(-300)).toBeGreaterThan(land(0) + 0.1);
     expect(land(300)).toBeLessThan(land(0) - 0.1);
+  });
+
+  it('efeito lateral curva para o lado pedido, dos dois lados da mesa', () => {
+    for (const s of [0, 1] as const)
+      for (const side of [-1, 1]) {
+        const k = sgn(s);
+        const b = { p: v3(0, 1.5, 1.5 * k), v: v3(0, 1, -7 * k), w: spinVector(s, 0, side * 300) };
+        for (let i = 0; i < 80; i++) stepBall(b, DT);
+        expect(Math.sign(b.p.x * k)).toBe(side);
+      }
   });
 
   it('topspin acelera no quique e backspin freia', () => {
