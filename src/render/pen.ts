@@ -4,6 +4,7 @@ type P = THREE.Vector3Like;
 /** Ponto na tela com a escala local (pixels por metro) e a distância à câmera. */
 export interface Pt { x: number; y: number; s: number; d: number }
 
+export const FONT = '"Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
 const NEAR = 0.25;
 
 /** Desenho vetorial: projeta pontos do mundo e preenche formas chapadas. */
@@ -94,5 +95,29 @@ export class Pen {
     c.strokeStyle = color;
     c.lineWidth = Math.max(0.6, (width * (p.s + q.s)) / 2);
     c.stroke();
+  }
+  /** Texto apoiado num plano do mundo: `r` e `u` são a direita e o cima (m). Letra a letra, segue a perspectiva. */
+  text(str: string, o: P, r: P, u: P, size: number, fill: string, weight = 700): void {
+    const c = this.c, px = 100;
+    c.font = `${weight} ${px}px ${FONT}`;
+    c.textAlign = 'left';
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = fill;
+    const k = size / px;
+    let x = -c.measureText(str).width / 2;
+    for (const ch of str) {
+      const w = c.measureText(ch).width, m = (x + w / 2) * k;
+      const mid = { x: o.x + r.x * m, y: o.y + r.y * m, z: o.z + r.z * m };
+      const a = this.at(mid);
+      const b = this.at({ x: mid.x + r.x * 0.05, y: mid.y + r.y * 0.05, z: mid.z + r.z * 0.05 });
+      const t = this.at({ x: mid.x + u.x * 0.05, y: mid.y + u.y * 0.05, z: mid.z + u.z * 0.05 });
+      if (a.d > NEAR) {
+        c.save();
+        c.transform(((b.x - a.x) / 0.05) * k, ((b.y - a.y) / 0.05) * k, (-(t.x - a.x) / 0.05) * k, (-(t.y - a.y) / 0.05) * k, a.x, a.y);
+        c.fillText(ch, -w / 2, px * 0.36);
+        c.restore();
+      }
+      x += w;
+    }
   }
 }
