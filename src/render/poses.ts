@@ -67,6 +67,13 @@ const FH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [0.85, -0.05, -0.35], face: [-0.1, -0.28, -1], elbow: [0.5, -0.8, 0.5], free: [-0.2, -0.16, -0.36], yaw: -0.08, hips: 0.2, crouch: 0.17, lean: 0.5, side: 0.05, weight: 0 }),
     end: key({ hand: [-0.03, 0.34, -0.28], tip: [-0.3, 0.95, 0.05], face: [-0.75, -0.55, -0.35], elbow: [0.8, -0.4, -0.4], free: FREE_OUT, yaw: 0.6, hips: 0.55, crouch: 0.05, lean: 0.34, side: -0.1, weight: -0.9 }),
   },
+  // Smash: raquete alta atrás, corpo desaba para a esquerda
+  smash: {
+    feet: { w: 0.42, l: -0.16, r: 0.26 }, follow: 0.26,
+    back: key({ hand: [0.42, 0.14, 0.36], tip: [0.35, 0.75, 0.5], face: [-0.2, 0, -1], elbow: [0.5, -0.4, 0.8], free: [0.08, 0.12, -0.42], yaw: -1.25, hips: -0.8, crouch: 0.08, lean: 0.32, side: 0.14, weight: 1 }),
+    hit: key({ tip: [0.6, 0.65, -0.35], face: [-0.1, -0.45, -1], elbow: [0.7, -0.6, 0.3], free: [-0.26, -0.04, -0.3], yaw: -0.02, hips: 0.3, crouch: 0.04, lean: 0.36, side: -0.02, weight: -0.1 }),
+    end: key({ hand: [-0.3, -0.34, -0.24], tip: [-0.75, -0.5, 0.1], face: [-0.5, -0.65, 0.5], elbow: [0.4, -0.2, -0.9], free: [-0.36, -0.1, 0.14], yaw: 0.98, hips: 0.75, crouch: 0.14, lean: 0.62, side: -0.14, weight: -1 }),
+  },
 };
 
 const BH: Partial<Record<Shot, Stroke>> = {
