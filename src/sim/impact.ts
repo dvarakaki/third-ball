@@ -1,5 +1,5 @@
 import { type Ball, type V3, clamp, lerp } from './ball';
-import { BALL } from './constants';
+import { BALL, TABLE } from './constants';
 import { type Flight, type Target, flyTo } from './solver';
 
 /** Movimento da raquete no contato, no referencial do golpe (m/s). */
@@ -57,3 +57,8 @@ export function flight(from: V3, spin: V3, target: Target, speed: number, margin
   }
   return f;
 }
+
+/** Folga sobre a rede: bola lenta sobe um pouco mais, bola rápida passa raspando. */
+export const netMargin = (speed: number): number => lerp(0.09, 0.025, clamp((speed - 5) / 9, 0, 1));
+/** Contato alto permite acelerar sem errar. */
+export const isHigh = (y: number): boolean => y > TABLE.top + 0.42;
