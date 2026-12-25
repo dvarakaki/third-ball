@@ -4,7 +4,7 @@ import type { Joints } from './rig';
 
 type V = THREE.Vector3;
 type Outline = [number, number][];
-const RED = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478', EDGE = '#b98a52', GRIP = '#a8683a';
+const RED = '#f0443a', BLACK = '#17151d', WOOD = '#e2b478', EDGE = '#b98a52', GRIP = '#a8683a', INLAY = '#f0d3a0';
 
 /** Raio da lâmina (m). Os contornos abaixo são em raios: x para o lado, y para a ponta. */
 const R = 0.108;
@@ -49,6 +49,7 @@ export function drawRacket(pen: Pen, j: Joints, hex: boolean, skin: string, cam:
 
   const box = [NECK, BUTT].flatMap(([d, w]) => [-1, 1].flatMap((s) => [-1, 1].map((t) => pen.at(at(s * w, -d, t * THICK)))));
   pen.path(hull(box), GRIP);
+  pen.path([[-0.006, NECK[0]], [0.006, NECK[0]], [0.008, BUTT[0]], [-0.008, BUTT[0]]].map(([a, d]) => pen.at(at(a, -d, THICK))), INLAY);
 
   pen.dot(j.hand[1], 0.045, skin);
 }
