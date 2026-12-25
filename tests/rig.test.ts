@@ -66,9 +66,10 @@ describe('técnica dos golpes', () => {
   });
   it('em partidas de verdade a raquete chega na bola e os membros não dão tranco', () => {
     const gaps: number[] = [], speeds: { v: number; tag: string }[] = [];
-    for (const [l, lefty, penhold] of [[0, false, false], [1, true, false], [3, false, false], [2, false, true]] as const) {
+    // várias partidas: os picos são smashes e saques, e uma só varia muito com quantos deles saem
+    for (const seed of [9, 19, 29]) for (const [l, lefty, penhold] of [[0, false, false], [1, true, false], [3, false, false], [2, false, true]] as const) {
       const o = LEVELS[l], c = { speed: o.speed, forgiveness: 1, pivot: o.ai.pivot };
-      const m = new Match([new AiController(o.ai), new AiController(o.ai)], [c, { ...c, lefty }], { bestOf: 7, seed: 9 + l });
+      const m = new Match([new AiController(o.ai), new AiController(o.ai)], [c, { ...c, lefty }], { bestOf: 7, seed: seed + l });
       const rigs = [new Rig(0, false), new Rig(1, lefty, penhold)], prev: (THREE.Vector3 | null)[] = [null, null];
       for (let i = 0; i < 120 * 60; i++) {
         const seen: { side: 0 | 1; pos: { x: number; y: number; z: number } }[] = [];
