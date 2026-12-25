@@ -19,7 +19,7 @@ export interface Look {
 }
 export interface Athlete { id: AthleteId; name: string; country: string; lefty: boolean; penhold?: boolean; look: Look; /** Estilo de jogo: nome, frase do menu e números. */ plays: string; about: string; style: Style }
 
-const IDS = ['hugo', 'wang', 'truls'] as const;
+const IDS = ['hugo', 'wang', 'truls', 'alexis'] as const;
 export type AthleteId = (typeof IDS)[number];
 
 export const ATHLETES: Record<AthleteId, Athlete> = {
@@ -40,5 +40,11 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     plays: 'Criativo', about: 'Mistura efeito, curva, deixada e balão: nunca vem a mesma bola.',
     style: style({ spin: 1.08, curve: 1.6, near: -0.35, attack: -0.05, push: 0.1, touch: 0.12, side: 0.35, lob: 0.55, serve: { back: 0.45, top: 0.35, short: 0.6, side: 0.95 } }),
     look: { shirt: '#1667c9', sleeve: '#ffcf33', trim: '#ffcf33', shorts: '#122a5c', skin: '#f3c6a8', hair: '#f2ead6', brow: '#b08d5c', shoe: '#ffffff', hairStyle: 'messy', pattern: 'yoke', accent: ['#0f4f9f'], hex: true, name: 'MÖREGÅRDH', country: 'SWE' },
+  },
+  alexis: {
+    id: 'alexis', name: 'Alexis Lebrun', country: 'FRA', lefty: false,
+    plays: 'Forehand pesado', about: 'Topspin carregado, muito pivô e muita perna.',
+    style: style({ fh: 1.1, bh: 0.97, spin: 1.06, feet: 1.06, control: 0.97, near: -0.2, attack: 0.1, pivot: 0.25, chop: 0.1 }),
+    look: { shirt: '#f6f4ee', sleeve: '#2a4fc4', trim: '#22398f', shorts: '#22398f', skin: '#efbd99', hair: '#8b5b36', shoe: '#ef4444', hairStyle: 'curly', pattern: 'sides', accent: ['#ef4444'], name: 'A. LEBRUN', country: 'FRA' },
   },
 };
