@@ -56,7 +56,7 @@ const STEP: Feet = { w: 0.27, l: 0.12, r: -0.3 };
 // mão livre: acompanha o giro na armação e abre na terminação, como contrapeso
 const FREE_IN: A3 = [0.1, -0.14, -0.42], FREE_OUT: A3 = [-0.34, -0.2, 0.02];
 
-const FH: Partial<Record<Shot, Stroke>> = {
+const FH: Record<Shot, Stroke> = {
   // Topspin: quadril abre, peso na direita, braço quase esticado atrás; termina em "continência"
   drive: {
     feet: FH_FEET, follow: 0.24,
@@ -85,6 +85,8 @@ const FH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [0.8, 0, -0.55], face: [-0.12, -0.12, -1], free: [-0.28, -0.14, -0.2], yaw: -0.08, hips: 0, crouch: 0.17, lean: 0.84, weight: 0.8 }),
     end: key({ hand: [-0.2, 0.2, -0.04], tip: [-0.15, 0.75, -0.65], face: [-0.75, -0.45, -0.5], elbow: [0.7, -0.7, 0], free: [-0.34, -0.14, -0.1], yaw: 0.2, hips: 0.12, crouch: 0.15, lean: 0.76, weight: 0.8 }),
   },
+  // Não existe chiquita de forehand: cai no flick
+  get chiquita(): Stroke { return this.flick; },
   // Balão: longe da mesa, de baixo do joelho até acima da cabeça
   lob: {
     feet: FH_FEET, follow: 0.3,
@@ -123,7 +125,7 @@ const FH: Partial<Record<Shot, Stroke>> = {
 };
 
 const BH_IN: A3 = [-0.24, -0.2, -0.3], BH_OUT: A3 = [-0.42, -0.2, -0.06];
-const BH: Partial<Record<Shot, Stroke>> = {
+const BH: Record<Shot, Stroke> = {
   // Topspin de backhand: raquete no umbigo com a ponta para trás, cotovelo à frente, o antebraço abre
   drive: {
     feet: BH_FEET, follow: 0.22,
@@ -143,6 +145,7 @@ const BH: Partial<Record<Shot, Stroke>> = {
     hit: key({ tip: [-0.8, 0.45, -0.3], face: [0.08, -0.4, -1], elbow: [0.9, -0.2, -0.1], free: [-0.34, -0.12, -0.2], yaw: 0.15, hips: 0, crouch: 0.05, lean: 0.4, weight: 0 }),
     end: key({ hand: [0.42, -0.08, -0.34], tip: [0.8, -0.1, -0.5], face: [0.6, -0.6, -0.5], elbow: [0.6, -0.8, 0.2], free: BH_OUT, yaw: -0.5, hips: -0.25, crouch: 0.12, lean: 0.56, weight: 0.8 }),
   },
+  get flick(): Stroke { return this.chiquita; },
   // Chiquita: cotovelo alto, raquete pendurada para dentro, contorna a bola por fora
   chiquita: {
     feet: STEP, follow: 0.2, touch: true,
@@ -183,4 +186,4 @@ const BH: Partial<Record<Shot, Stroke>> = {
   },
 };
 
-export const strokeOf = (shot: Shot, hand: 'fh' | 'bh'): Stroke | undefined => (hand === 'fh' ? FH : BH)[shot];
+export const strokeOf = (shot: Shot, hand: 'fh' | 'bh'): Stroke => (hand === 'fh' ? FH : BH)[shot];
