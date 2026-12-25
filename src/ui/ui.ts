@@ -300,4 +300,10 @@ export class Ui {
     $(this.hud, '.msg').classList.remove('on');
     $(this.hud, '.fb').className = 'fb';
   }
+  tip(t: string): void {
+    const el = $(this.hud, '.tip');
+    if (el.textContent !== t) el.textContent = t;
+    el.classList.toggle('on', !!t);
+  }
+
 }
