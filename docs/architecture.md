@@ -31,6 +31,7 @@ Only reads simulation state. Three.js is used for vector and camera math; everyt
 | --- | --- |
 | `poses.ts` | Full-body technique: preparation, contact and follow-through of each stroke |
 | `rig.ts` | Procedural skeleton: footwork, hips, torso, arm and inverse kinematics |
+| `walk.ts` | Path and gait of the players when they change ends |
 | `figure.ts`, `hair.ts` | Athletes drawn as flat shapes |
 | `racket.ts` | Racket and the hand that holds it |
 | `portrait.ts` | Menu portraits and the animated selection figures |
