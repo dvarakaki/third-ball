@@ -35,7 +35,9 @@ Only reads simulation state. Three.js is used for vector and camera math; everyt
 | `figure.ts`, `hair.ts` | Athletes drawn as flat shapes |
 | `racket.ts` | Racket and the hand that holds it |
 | `portrait.ts` | Menu portraits and the animated selection figures |
-| `scene.ts` | Court, table, net, crowd and palette |
+| `scene.ts` | Draws the court, stage, lights, crowd, table and net |
+| `venues.ts` | The arenas and tables to choose from: colours, city skylines and menu theme |
+| `preview.ts` | Menu previews of an arena and table, drawn with the game's own scene |
 | `pen.ts` | Projection and vector primitives |
 | `stage.ts` | Camera, ball, trails and guides |
 
