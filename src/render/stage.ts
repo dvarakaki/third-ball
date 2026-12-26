@@ -8,6 +8,7 @@ import { drawFigure } from './figure';
 import { FONT, Pen } from './pen';
 import { Rig } from './rig';
 import { CORAL, CREAM, INK, drawArena, drawNet, drawRally, drawTable, drawTableShadow } from './scene';
+import { ARENAS, type Arena, TABLES, type TableLook } from './venues';
 import { Walk } from './walk';
 
 export const FH = '#ffc53d', BH = '#8fe4ff';
@@ -20,6 +21,9 @@ type Spot = { p: THREE.Vector3; t: number };
 export class Stage {
   readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
   showRing = true;
+  /** Onde se joga: só muda o desenho, nunca a física. */
+  arena: Arena = ARENAS.classica;
+  table: TableLook = TABLES.marinho;
   /** Câmera do desenho: igual à do jogo, menos na troca de lado, quando dá a volta na mesa. */
   private view = new THREE.PerspectiveCamera();
   private walks: [Walk, Walk] | null = null;
@@ -150,14 +154,14 @@ export class Stage {
     while (this.trail.length && m.time - this.trail[this.trail.length - 1].t > 0.13) this.trail.pop();
 
     this.from(court);
-    drawArena(pen, this.t, this.cheerV);
+    drawArena(pen, this.arena, this.t, this.cheerV);
     this.from(angle);
     if (m.phase === 'rally' || m.phase === 'over') drawRally(pen, this.rally.n, this.rally.pulse);
-    drawTableShadow(pen);
+    drawTableShadow(pen, this.arena);
     for (const r of this.rigs) {
       r.rig.update(m, simDt, this.walks?.[r.rig.side]);
       const j = r.rig.joints;
-      pen.disc(j.hips.x, 0, (j.ankle[0].z + j.ankle[1].z) / 2, 0.5, 0.27, 'rgb(11 43 49 / .3)');
+      pen.disc(j.hips.x, 0, (j.ankle[0].z + j.ankle[1].z) / 2, 0.5, 0.27, this.arena.shade);
     }
     const overTable = Math.abs(ball.x) < TABLE.halfW && Math.abs(ball.z) < TABLE.halfL && ball.y > TABLE.top;
     const paintBall = () => this.drawBall(m, ball, overTable);
@@ -167,14 +171,14 @@ export class Stage {
     this.drawPlayer(1, m, simDt, cam);
     if (!done && !overTable && ball.z < TABLE.halfL && ball.y < TABLE.top) { paintBall(); done = true; }
     this.from(court);
-    drawTable(pen);
+    drawTable(pen, this.table);
     this.from(angle);
     if (this.mark.t > 0) {
       this.mark.t = Math.max(0, this.mark.t - dt / 1.4);
       pen.disc(this.mark.x, TABLE.top, this.mark.z, 0.12, 0.12, `rgb(251 241 221 / ${0.45 * Math.min(1, this.mark.t * 2.5)})`);
     }
     if (!done && ball.z < 0) { paintBall(); done = true; }
-    drawNet(pen);
+    drawNet(pen, this.table);
     if (!done && ball.z < near - 0.75) { paintBall(); done = true; }
     this.drawPlayer(0, m, simDt, cam);
     if (!done) paintBall();

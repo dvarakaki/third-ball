@@ -1,9 +1,9 @@
 import { COURT, NET, TABLE } from '../sim/constants';
 import type { Pen } from './pen';
+import type { Arena, TableLook } from './venues';
 
-/** Paleta do Third Ball: quadra verde-mar, mesa marinho, painéis petróleo e detalhes coral. */
+/** Paleta do Third Ball. As cores de cada arena e de cada mesa estão em `venues.ts`. */
 export const INK = '#0b2b31', CREAM = '#fbf1dd', CORAL = '#ff6b4a';
-const FLOOR = '#1b8a7a', LANE = '#1f9886', TABLE_TOP = '#1c2f63', TABLE_IN = '#213873';
 const P = (x: number, y: number, z: number) => ({ x, y, z });
 const quad = (x0: number, x1: number, y: number, z0: number, z1: number) => [P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)];
 
@@ -22,11 +22,10 @@ const seats: { x: number; y: number; z: number; j: number }[][] = [];
     seats.push(list);
   }
 }
-const TONES = ['#0c2f35', '#0d333a', '#0e383f', '#0f3d44', '#104249', '#11474e'];
 
-export function drawArena(pen: Pen, t: number, cheer: number): void {
+export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
   const c = pen.c;
-  c.fillStyle = INK;
+  c.fillStyle = a.ink;
   c.fillRect(0, 0, pen.w, pen.h);
   for (let r = ROWS - 1; r >= 0; r--) {
     c.beginPath();
@@ -41,21 +40,21 @@ export function drawArena(pen: Pen, t: number, cheer: number): void {
       c.arc(o.x, o.y + 0.38 * k, 0.23 * k, Math.PI, 0);
       c.lineTo(o.x + 0.23 * k, o.y + 0.75 * k);
     }
-    c.fillStyle = TONES[ROWS - 1 - r];
+    c.fillStyle = a.crowd[ROWS - 1 - r];
     c.fill();
   }
   const { halfW: W, halfL: L, barrierH: H } = COURT;
-  pen.poly(quad(-W, W, 0, -L, L), FLOOR);
-  pen.poly(quad(-1.9, 1.9, 0, -L, L), LANE);
+  pen.poly(quad(-W, W, 0, -L, L), a.floor);
+  pen.poly(quad(-1.9, 1.9, 0, -L, L), a.lane);
   // painéis
-  const wall = (a: [number, number], b: [number, number], fill: string) => {
-    pen.poly([P(a[0], 0, a[1]), P(b[0], 0, b[1]), P(b[0], H, b[1]), P(a[0], H, a[1])], fill);
-    pen.poly([P(a[0], 0, a[1]), P(b[0], 0, b[1]), P(b[0], 0.09, b[1]), P(a[0], 0.09, a[1])], CORAL);
+  const wall = (p: [number, number], q: [number, number], fill: string) => {
+    pen.poly([P(p[0], 0, p[1]), P(q[0], 0, q[1]), P(q[0], H, q[1]), P(p[0], H, p[1])], fill);
+    pen.poly([P(p[0], 0, p[1]), P(q[0], 0, q[1]), P(q[0], 0.09, q[1]), P(p[0], 0.09, p[1])], a.glow);
   };
-  wall([-W, -L], [-W, L], '#11434a');
-  wall([W, -L], [W, L], '#11434a');
-  wall([-W, L], [W, L], '#11434a');
-  wall([-W, -L], [W, -L], '#0e3a41');
+  wall([-W, -L], [-W, L], a.wall);
+  wall([W, -L], [W, L], a.wall);
+  wall([-W, L], [W, L], a.wall);
+  wall([-W, -L], [W, -L], a.back);
   const u = P(0, 1, 0), y = H / 2 + 0.05;
   for (const z of [-4, -0.8, 2.4]) {
     pen.logo(P(-W, y, z), P(0, 0, -1), u, 0.36, CREAM, CORAL);
@@ -74,27 +73,27 @@ export function drawRally(pen: Pen, n: number, pulse: number): void {
   pen.c.globalAlpha = 1;
 }
 
-export function drawTableShadow(pen: Pen): void {
-  pen.poly(quad(-TABLE.halfW - 0.1, TABLE.halfW + 0.02, 0, -TABLE.halfL + 0.1, TABLE.halfL + 0.12), 'rgb(11 43 49 / .3)');
+export function drawTableShadow(pen: Pen, a: Arena): void {
+  pen.poly(quad(-TABLE.halfW - 0.1, TABLE.halfW + 0.02, 0, -TABLE.halfL + 0.1, TABLE.halfL + 0.12), a.shade);
 }
 
-export function drawTable(pen: Pen): void {
+export function drawTable(pen: Pen, look: TableLook): void {
   const { halfW: W, halfL: L, top: Y } = TABLE;
   // pés em V
   for (const z of [-L + 0.45, L - 0.45]) for (const s of [-1, 1]) {
-    pen.poly([P(s * 0.16, Y - 0.05, z), P(s * 0.34, Y - 0.05, z), P(s * 0.62, 0, z), P(s * 0.5, 0, z)], CORAL);
+    pen.poly([P(s * 0.16, Y - 0.05, z), P(s * 0.34, Y - 0.05, z), P(s * 0.62, 0, z), P(s * 0.5, 0, z)], look.legs);
   }
   // os quatro lados: na troca de lado a câmera dá a volta, e o tampo cobre os que ficam atrás
-  for (const z of [-L, L]) pen.poly([P(-W, Y - 0.07, z), P(W, Y - 0.07, z), P(W, Y, z), P(-W, Y, z)], '#13214a');
-  for (const s of [-1, 1]) pen.poly([P(s * W, Y - 0.07, -L), P(s * W, Y - 0.07, L), P(s * W, Y, L), P(s * W, Y, -L)], '#13214a');
+  for (const z of [-L, L]) pen.poly([P(-W, Y - 0.07, z), P(W, Y - 0.07, z), P(W, Y, z), P(-W, Y, z)], look.side);
+  for (const s of [-1, 1]) pen.poly([P(s * W, Y - 0.07, -L), P(s * W, Y - 0.07, L), P(s * W, Y, L), P(s * W, Y, -L)], look.side);
   pen.poly(quad(-W, W, Y, -L, L), CREAM);
   const e = 0.024;
-  pen.poly(quad(-W + e, W - e, Y, -L + e, L - e), TABLE_TOP);
-  pen.poly(quad(-W + e, W - e, Y, 0, L - e), TABLE_IN);
+  pen.poly(quad(-W + e, W - e, Y, -L + e, L - e), look.top);
+  pen.poly(quad(-W + e, W - e, Y, 0, L - e), look.near);
   pen.poly(quad(-0.005, 0.005, Y, -L, L), CREAM);
 }
 
-export function drawNet(pen: Pen): void {
+export function drawNet(pen: Pen, look: TableLook): void {
   const x = NET.halfW, y0 = TABLE.top, y1 = NET.top, c = pen.c;
   pen.poly([P(-x, y0, 0), P(x, y0, 0), P(x, y1, 0), P(-x, y1, 0)], 'rgb(251 241 221 / .16)');
   c.beginPath();
@@ -103,6 +102,6 @@ export function drawNet(pen: Pen): void {
   c.strokeStyle = 'rgb(251 241 221 / .3)';
   c.lineWidth = 1;
   c.stroke();
-  pen.line(P(-x, y1, 0), P(x, y1, 0), 0.02, CREAM);
-  for (const s of [-1, 1]) pen.line(P(s * x, y0 - 0.05, 0), P(s * x, y1 + 0.01, 0), 0.028, CORAL);
+  pen.line(P(-x, y1, 0), P(x, y1, 0), 0.02, look.tape);
+  for (const s of [-1, 1]) pen.line(P(s * x, y0 - 0.05, 0), P(s * x, y1 + 0.01, 0), 0.028, look.post);
 }
