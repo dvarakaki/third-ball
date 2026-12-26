@@ -60,7 +60,8 @@ export interface Head {
 }
 
 export const HEADS = {
-  // testa alta, cabelo curto e arrumado, sobrancelha grossa, nariz comprido e sorriso
+  // cabelo quase preto e rente, testa de cantos quadrados, sobrancelha grossa que cai para fora, olhos estreitos e fundos,
+  // orelha grande e aberta, mandíbula cheia e sorriso largo. Conferido sobrepondo o desenho a fotos na mesma posição
   hugo: {
     moles: [[50, -9]],
     chin: 107, length: 0.123, width: [58, 62.5, 63.5, 61, 56, 48, 38.5], ear: 1.5, earTop: 7,
