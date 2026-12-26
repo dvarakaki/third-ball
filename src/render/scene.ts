@@ -1,5 +1,5 @@
 import { COURT, NET, TABLE } from '../sim/constants';
-import type { Pen } from './pen';
+import { type Pen, hull } from './pen';
 import { type Arena, type TableLook, mix } from './venues';
 
 /** Paleta do Third Ball. As cores de cada arena e de cada mesa estão em `venues.ts`. */
@@ -49,6 +49,27 @@ function drawStage(pen: Pen, a: Arena): void {
   pen.poly(quad(-0.88, 0.88, 0, z, -CL), a.wall);
 }
 
+/** Fachos que descem sobre os cantos da quadra e balançam quando a torcida vibra. */
+function drawLights(pen: Pen, a: Arena, t: number, cheer: number): void {
+  const c = pen.c, color = mix(a.glow, '#ffffff', 0.55);
+  for (const sx of [-1, 1]) for (const [z, reach] of [[-5.1, 1.9], [-1.7, 2.75], [1.7, 2.75], [5.1, 1.9]]) {
+    const top = P(sx * 5.2, 7.5, z * 1.5), sway = cheer * 0.7 * Math.sin(t * 2.6 + z), x = sx * reach + sway, o = pen.at(top);
+    if (o.d < 1) continue;
+    const rim: { x: number; y: number }[] = [];
+    for (let i = 0; i < 28; i++) {
+      const w = (i * Math.PI) / 14, q = pen.at(P(x + 0.62 * Math.cos(w), 0, z + 0.62 * Math.sin(w)));
+      if (q.d < 0.6) { rim.length = 0; break; }
+      rim.push(q);
+    }
+    if (!rim.length) continue;
+    c.globalAlpha = 0.055 + 0.06 * cheer;
+    pen.path(hull([...rim, { x: o.x - 0.12 * o.s, y: o.y }, { x: o.x + 0.12 * o.s, y: o.y }]), color);
+    c.globalAlpha = 0.1 + 0.08 * cheer;
+    pen.path(rim, color);
+  }
+  c.globalAlpha = 1;
+}
+
 export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
   const c = pen.c, show = !!a.city;
   c.fillStyle = a.ink;
@@ -81,6 +102,7 @@ export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
     pen.poly(quad(-1.9, 1.9, 0, -CL, CL), a.lane);
   }
   drawWalls(pen, a);
+  if (show) drawLights(pen, a, t, cheer);
 }
 
 /** Painéis em volta da quadra, só os que mostram a face de dentro. */
