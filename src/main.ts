@@ -112,6 +112,7 @@ class Game {
       case 'let':
         this.ui.message('Let', 'O saque será repetido', 1.4);
         break;
+      case 'changeEnds':
       case 'serveReady':
         this.stage.resetBall();
         this.refreshScore();
