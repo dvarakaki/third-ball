@@ -171,6 +171,13 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
     if (facing(s * ex, 0) <= 0) continue;
     const p = (u: number, y: number, z = 0) => on(s * (ex + u * ew), y, z);
     const lash = [p(-1, -1.6), p(-0.55, open * 0.72), p(0.05, open), p(0.62, open * 0.66 + tilt * 0.4), p(1.04, tilt)];
+    if (h.deep) {
+      // olho fundo: sombra da sobrancelha até a pálpebra, mais larga do lado do nariz
+      const [[ix, iy], [ax, ay], [tx, ty]] = h.brow;
+      wash(h.deep);
+      shape([on(s * (ix - 4), iy - 1), on(s * ax, ay), on(s * tx, ty), p(1.15, tilt - 1), p(0.2, -low * 0.4), p(-1.1, -3), on(s * 8, -7)], shade(tone, 0.45));
+      wash(1);
+    }
     const under = [p(1.04, tilt), p(0.55, -low * 0.72 + tilt * 0.4), p(-0.05, -low), p(-0.6, -low * 0.8), p(-1, -1.6)];
     if (lid) stroke(under, 2.4, '#2a1a17');
     else {
