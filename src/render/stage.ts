@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import type { Athlete } from '../athletes';
 import { clamp } from '../sim/ball';
 import { BALL, TABLE } from '../sim/constants';
-import { type Match, type Ray, SERVE_CONTACT } from '../sim/match';
+import { CHANGE_TIME, type Match, type Ray, SERVE_CONTACT } from '../sim/match';
 import type { Side } from '../sim/rules';
 import { drawFigure } from './figure';
 import { FONT, Pen } from './pen';
 import { Rig } from './rig';
 import { CORAL, CREAM, INK, drawArena, drawNet, drawRally, drawTable, drawTableShadow } from './scene';
+import { Walk } from './walk';
 
 export const FH = '#ffc53d', BH = '#8fe4ff';
 const APPROACH = 0.6; // s em que o anel fecha
@@ -19,8 +20,11 @@ type Spot = { p: THREE.Vector3; t: number };
 export class Stage {
   readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
   showRing = true;
-  /** Câmera do desenho: igual à do jogo, mas pode dar a volta na mesa. */
+  /** Câmera do desenho: igual à do jogo, menos na troca de lado, quando dá a volta na mesa. */
   private view = new THREE.PerspectiveCamera();
+  private walks: [Walk, Walk] | null = null;
+  /** Quantas meias voltas a quadra já deu. O jogador 0 é sempre o de baixo; quem gira é o resto. */
+  private turns = 0;
   private pen: Pen;
   private rigs: { rig: Rig; who: Athlete; swoosh: { a: THREE.Vector3; b: THREE.Vector3; t: number }[] }[] = [];
   private t = 0;
@@ -70,6 +74,8 @@ export class Stage {
   /** Partida nova: limpa os rastros e refaz a projeção. A câmera é fixa: a mão aprende o espaço e nada balança. */
   reset(): void {
     this.cursor.length = 0;
+    this.walks = null;
+    this.turns = 0;
     this.resize();
   }
   setPlayers(a: Athlete, b: Athlete): void {
@@ -104,9 +110,32 @@ export class Stage {
   /** Mundo -> pixels, para textos ancorados na cena. */
   project(p: THREE.Vector3Like): { x: number; y: number } { return this.pen.at(p); }
 
+  /** Começa e termina a troca de lado. Devolve o ângulo da câmera em volta da mesa. */
+  private changeEnds(m: Match): number {
+    if (m.phase !== 'change') {
+      if (this.walks) {
+        this.walks = null;
+        this.turns++;
+        for (const r of this.rigs) r.rig.turnAround();
+      }
+      return 0;
+    }
+    if (!this.walks) {
+      // cada um vai por um lado da mesa; o jogador 0 escolhe o mais perto
+      const own = (i: Side) => { const k = i ? -1 : 1, a = this.rigs[i].rig.spot, b = m.players[i]; return [{ x: a.x * k, z: a.z * k }, { x: b.x * k, z: b.z * k }] as const; };
+      const way = this.rigs[0].rig.spot.x < 0 ? -1 : 1;
+      this.walks = [new Walk(...own(0), way), new Walk(...own(1), way)];
+      this.mark.t = 0;
+      this.trail.length = 0;
+    }
+    const u = clamp((m.phaseTime - 0.3) / (CHANGE_TIME - 0.6), 0, 1);
+    return this.walks[0].way * Math.PI * u * u * (3 - 2 * u);
+  }
+
   update(m: Match, dt: number, simDt: number, ahead: number, pointer: { x: number; y: number } | null): void {
     this.t += dt;
     const pen = this.pen, c = pen.c, cam = this.view.position;
+    const angle = this.changeEnds(m), court = angle + this.turns * Math.PI;
     this.cheerV += (0.02 - this.cheerV) * (1 - Math.exp(-dt * 0.8));
     this.rally.pulse *= Math.exp(-dt * 9);
     this.kick *= Math.exp(-dt * 14);
@@ -120,23 +149,26 @@ export class Stage {
     if (live && simDt > 0) this.trail.unshift({ p: ball.clone(), t: m.time });
     while (this.trail.length && m.time - this.trail[this.trail.length - 1].t > 0.13) this.trail.pop();
 
-    this.from(0);
+    this.from(court);
     drawArena(pen, this.t, this.cheerV);
+    this.from(angle);
     if (m.phase === 'rally' || m.phase === 'over') drawRally(pen, this.rally.n, this.rally.pulse);
     drawTableShadow(pen);
     for (const r of this.rigs) {
-      r.rig.update(m, simDt);
+      r.rig.update(m, simDt, this.walks?.[r.rig.side]);
       const j = r.rig.joints;
       pen.disc(j.hips.x, 0, (j.ankle[0].z + j.ankle[1].z) / 2, 0.5, 0.27, 'rgb(11 43 49 / .3)');
     }
     const overTable = Math.abs(ball.x) < TABLE.halfW && Math.abs(ball.z) < TABLE.halfL && ball.y > TABLE.top;
     const paintBall = () => this.drawBall(m, ball, overTable);
     const far = m.players[1].z, near = m.players[0].z;
-    let done = false;
+    let done = m.phase === 'change'; // entre um game e outro a bola não aparece
     if (ball.z < far - 0.3) { paintBall(); done = true; }
     this.drawPlayer(1, m, simDt, cam);
     if (!done && !overTable && ball.z < TABLE.halfL && ball.y < TABLE.top) { paintBall(); done = true; }
+    this.from(court);
     drawTable(pen);
+    this.from(angle);
     if (this.mark.t > 0) {
       this.mark.t = Math.max(0, this.mark.t - dt / 1.4);
       pen.disc(this.mark.x, TABLE.top, this.mark.z, 0.12, 0.12, `rgb(251 241 221 / ${0.45 * Math.min(1, this.mark.t * 2.5)})`);
