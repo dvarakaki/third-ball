@@ -2,6 +2,9 @@
 export type ArenaId = 'classica';
 export type TableId = 'marinho';
 
+/** Forma chapada do telão, em metros a partir do centro do palco: `far` fica atrás, mais escura. */
+export interface Shape { pts: [number, number][]; far?: boolean; hole?: boolean }
+
 export interface Arena {
   id: ArenaId; name: string; about: string;
   /** Fundo, piso, centro do piso, painéis e painéis do fundo. */
@@ -11,6 +14,8 @@ export interface Arena {
   /** Torcida, da fileira de trás para a da frente. */
   crowd: string[];
   shade: string;
+  /** Só nas arenas de etapa, que têm palco: o desenho da cidade no telão. */
+  city?: Shape[];
 }
 
 export interface TableLook {
@@ -21,6 +26,12 @@ export interface TableLook {
   tape: string; post: string;
   /** Pés em V. */
   legs: string;
+}
+
+/** Mistura duas cores #rrggbb. */
+export function mix(a: string, b: string, t: number): string {
+  const n = (s: string, i: number) => parseInt(s.slice(i, i + 2), 16);
+  return '#' + [1, 3, 5].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t).toString(16).padStart(2, '0')).join('');
 }
 
 export const ARENAS: Record<ArenaId, Arena> = {

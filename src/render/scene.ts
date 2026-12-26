@@ -1,6 +1,6 @@
 import { COURT, NET, TABLE } from '../sim/constants';
 import type { Pen } from './pen';
-import type { Arena, TableLook } from './venues';
+import { type Arena, type TableLook, mix } from './venues';
 
 /** Paleta do Third Ball. As cores de cada arena e de cada mesa estão em `venues.ts`. */
 export const INK = '#0b2b31', CREAM = '#fbf1dd', CORAL = '#ff6b4a';
@@ -13,7 +13,7 @@ const side = (a: XZ, b: XZ, y0: number, y1: number) => [P(a[0], y0, a[1]), P(b[0
 const UP = P(0, 1, 0);
 
 const ROWS = 6;
-const seats: { x: number; y: number; z: number; j: number }[][] = [];
+const seats: { x: number; y: number; z: number; j: number; end: number }[][] = [];
 {
   let q = 11;
   const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647;
@@ -21,8 +21,8 @@ const seats: { x: number; y: number; z: number; j: number }[][] = [];
     const list: (typeof seats)[0] = [];
     const y = 0.95 + r * 0.5, d = 5 + r * 0.8, e = 8.2 + r * 0.85;
     for (const s of [-1, 1]) {
-      for (let x = -d; x <= d; x += 0.6) if (rnd() < 0.93) list.push({ x: x + rnd() * 0.1, y, z: s * e, j: rnd() * 6.3 });
-      for (let z = -7.6; z <= 7.6; z += 0.6) if (rnd() < 0.93) list.push({ x: s * d, y, z: z + rnd() * 0.1, j: rnd() * 6.3 });
+      for (let x = -d; x <= d; x += 0.6) if (rnd() < 0.93) list.push({ x: x + rnd() * 0.1, y, z: s * e, j: rnd() * 6.3, end: s });
+      for (let z = -7.6; z <= 7.6; z += 0.6) if (rnd() < 0.93) list.push({ x: s * d, y, z: z + rnd() * 0.1, j: rnd() * 6.3, end: 0 });
     }
     seats.push(list);
   }
@@ -32,13 +32,30 @@ const { halfW: CW, halfL: CL, barrierH: CH } = COURT;
 /** Cantos da quadra, em volta. */
 const RECT: XZ[] = [[-CW, -CL], [-CW, CL], [CW, CL], [CW, -CL]];
 
+/** Palco numa das pontas: telão com a cidade, portal de oito lados e passarela. */
+const STAGE = { z: -9.2, half: 6.8, y: 0.1, h: 3.3 };
+function drawStage(pen: Pen, a: Arena): void {
+  const { z, half, y, h } = STAGE;
+  if (pen.eye.z < z) return;
+  const at = (x: number, v: number) => P(x, y + v, z), sky = mix(a.ink, a.glow, 0.34);
+  pen.poly([at(-half, 0), at(half, 0), at(half, h), at(-half, h)], sky);
+  const near = mix(a.glow, '#ffffff', 0.12), far = mix(a.ink, a.glow, 0.58);
+  for (const s of a.city ?? []) pen.poly(s.pts.map(([px, py]) => at(px, py)), s.hole ? sky : s.far ? far : near);
+  const ring = (r: number) => Array.from({ length: 8 }, (_, i) => { const t = ((i + 0.5) * Math.PI) / 4; return at(r * Math.cos(t), 1.45 + r * Math.sin(t)); });
+  for (const [r, color] of [[1.75, a.ink], [1.6, near], [1.52, a.ink], [1.36, near], [1.28, a.ink], [1.12, near], [1.04, a.ink]] as const) pen.poly(ring(r), color);
+  pen.poly(quad(-0.95, 0.95, 0, z, -CL), a.glow);
+  pen.poly(quad(-0.88, 0.88, 0, z, -CL), a.wall);
+}
+
 export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
-  const c = pen.c;
+  const c = pen.c, show = !!a.city;
   c.fillStyle = a.ink;
   c.fillRect(0, 0, pen.w, pen.h);
+  if (show) drawStage(pen, a);
   for (let r = ROWS - 1; r >= 0; r--) {
     c.beginPath();
     for (const p of seats[r]) {
+      if (show && p.end < 0) continue; // ali fica o palco
       const o = pen.at({ x: p.x, y: p.y + cheer * 0.22 * Math.max(0, Math.sin(t * 9 + p.j)), z: p.z });
       if (o.d < 1 || o.x < -60 || o.x > pen.w + 60 || o.y < -60) continue;
       const k = o.s;
