@@ -3,7 +3,8 @@ import { clamp, lerp } from '../sim/ball';
 import type { Match, Swing } from '../sim/match';
 import type { Side } from '../sim/rules';
 import { sgn } from '../sim/strokes';
-import { type Feet, type Key, LOSE, READY, READY_FEET, SERVE, SERVE_READY, type Stroke, WIN, strokeOf } from './poses';
+import { type Feet, type Key, LOSE, READY, READY_FEET, SERVE, SERVE_READY, type Stroke, WALK, WIN, strokeOf } from './poses';
+import type { Walk } from './walk';
 
 /** Distância do centro da lâmina até a mão. */
 const HAND_OFFSET = 0.17;
@@ -134,14 +135,17 @@ export class Rig {
     this.heading = 0;
   }
 
-  update(m: Match, dt: number): void {
-    const s = this.side, k = sgn(s), p = m.players[s], cur = this.cur;
-    this.spot.x = p.x;
-    this.spot.z = p.z;
+  /** `walk`: durante a troca de lado, quem diz onde o corpo está é a caminhada. */
+  update(m: Match, dt: number, walk?: Walk): void {
+    const s = this.side, k = sgn(s), p = m.players[s], cur = this.cur, way = walk?.at(m.phaseTime);
+    const o = way ? { x: way.x * k, z: way.z * k, vx: 0, vz: 0 } : p;
+    this.heading = way?.heading ?? 0;
+    this.spot.x = o.x;
+    this.spot.z = o.z;
     const body = (q: Key, flip = false) => pose(q, flip, this.penhold);
     const ease = (r: number) => 1 - Math.exp(-r * dt);
     this.mood *= Math.exp(-dt * 0.55);
-    const relaxed = m.phase === 'over' || m.phase === 'done';
+    const relaxed = m.phase === 'over' || m.phase === 'change' || m.phase === 'done';
     const serving = m.server === s && (m.phase === 'ready' || m.phase === 'toss');
 
     // ---- golpe novo
@@ -180,6 +184,16 @@ export class Rig {
       if (serving) {
         goal = m.phase === 'toss' && m.phaseTime > 0.12 ? body(SERVE.back) : body(SERVE_READY);
         feet = SERVE.feet;
+      } else if (walk) {
+        // braço e perna do mesmo lado se alternam; ombros e quadril torcem ao contrário um do outro
+        const [a, b] = [this.feet[0].local.z, this.feet[1].local.z];
+        goal = copy(body(WALK));
+        goal.hand.z -= b * 0.5;
+        goal.free.z -= a * 0.5;
+        goal.n[YAW] = (b - a) * 0.16;
+        goal.n[HIPS] = (a - b) * 0.2;
+        feet = { w: 0.17, l: 0, r: 0 };
+        rate = 12;
       } else if (relaxed) {
         goal = body(this.mood > 0.2 ? WIN : LOSE);
         feet = { w: 0.17, l: 0, r: 0.02 };
@@ -204,8 +218,19 @@ export class Rig {
 
     // ---- pés: passadas procedurais; a base muda com o golpe
     this.feet.forEach((f, i) => {
+      if (walk) {
+        walk.foot(m.phaseTime, (i ? 1 : -1) * this.m as 1 | -1, tmpC);
+        tmpC.x *= k;
+        tmpC.z *= k;
+        f.cur.lerp(tmpC, m.phaseTime < 0.35 ? ease(18) : 1); // sai da posição em que o ponto acabou
+        f.from.copy(f.cur);
+        f.to.copy(f.cur);
+        f.t = 1;
+        this.toLocal(f.cur, o.x, o.z, f.local);
+        return;
+      }
       const lx = (i ? 1 : -1) * this.stance.w, lz = i ? this.stance.r : this.stance.l;
-      tmpC.set(p.x + lx * k * this.m + p.vx * 0.12, 0, p.z + lz * k + p.vz * 0.12);
+      tmpC.set(o.x + lx * k * this.m + o.vx * 0.12, 0, o.z + lz * k + o.vz * 0.12);
       if (f.t >= 1) {
         const o = this.feet[1 - i], off = f.cur.distanceTo(tmpC);
         if (off > 0.5 || (off > 0.1 && o.t >= 0.7)) { f.from.copy(f.cur); f.to.copy(tmpC); f.t = 0; }
@@ -215,20 +240,21 @@ export class Rig {
         f.cur.lerpVectors(f.from, f.to, smooth(f.t));
         f.cur.y = Math.sin(f.t * Math.PI) * 0.06;
       }
-      this.toLocal(f.cur, p.x, p.z, f.local);
+      this.toLocal(f.cur, o.x, o.z, f.local);
     });
 
     // ---- quadril e tronco
     const [tw, hw, crouch, lean, side, weight] = cur.n;
-    const moving = clamp(Math.hypot(p.vx, p.vz) / 3, 0, 1);
+    const moving = clamp(Math.hypot(o.vx, o.vz) / 3, 0, 1);
     this.bounce = lerp(this.bounce, relaxed || act || p.plan ? 0 : 1, ease(8));
     const [fl, fr] = [this.feet[0].local, this.feet[1].local];
+    const under = walk ? 0.3 : 1; // andando, o quadril avança por igual e não copia cada pé
     const hips = V(
-      (fl.x + fr.x) / 2 + weight * 0.3 * Math.min(0.42, Math.abs(fr.x - fl.x) / 2),
-      0.95 - crouch - 0.1 * lean - 0.03 * moving + this.bounce * Math.sin(m.time * 11 + s * 2) * 0.014,
-      (fl.z + fr.z) / 2 + weight * 0.25 * (fr.z - fl.z) + 0.03 + 0.17 * lean,
+      (under * (fl.x + fr.x)) / 2 + weight * 0.3 * Math.min(0.42, Math.abs(fr.x - fl.x) / 2),
+      0.95 - crouch - 0.1 * lean - 0.03 * moving + this.bounce * Math.sin(m.time * 11 + s * 2) * 0.014 - (walk ? 0.05 * Math.abs(fl.z - fr.z) : 0),
+      (under * (fl.z + fr.z)) / 2 + weight * 0.25 * (fr.z - fl.z) + 0.03 + 0.17 * lean,
     );
-    const lead = hw * 0.45, bend = V(-Math.sin(lead) * Math.sin(lean) + side + p.vx * k * this.m * 0.02, 0, -Math.cos(lead) * Math.sin(lean));
+    const lead = hw * 0.45, bend = V(-Math.sin(lead) * Math.sin(lean) + side + o.vx * k * this.m * 0.02, 0, -Math.cos(lead) * Math.sin(lean));
     const R = V(Math.cos(tw), 0, -Math.sin(tw)), B = V(Math.sin(tw), 0, Math.cos(tw)); // direita e trás do peito
     const chest = (b: THREE.Vector3) => V().addScaledVector(R, b.x).addScaledVector(UP, b.y).addScaledVector(B, b.z);
     const neck = V(), base = V(), up = V(), right = V();
@@ -250,7 +276,7 @@ export class Rig {
       hand.copy(base).add(chest(cur.hand));
       if (!act || u < 0 && v < 0) return;
       const hitTip = act.hit.tip.clone().applyAxisAngle(UP, act.hit.n[YAW]);
-      const C = this.toLocal(act.sw.pos, p.x, p.z, V()).addScaledVector(hitTip, -HAND_OFFSET);
+      const C = this.toLocal(act.sw.pos, o.x, o.z, V()).addScaledVector(hitTip, -HAND_OFFSET);
       C.y -= hopT;
       const A = V().copy(base).add(chest(act.from.hand));
       const E = act.st.touch ? C.clone().add(V().copy(act.end.hand).applyAxisAngle(UP, act.end.n[YAW])) : V().copy(base).add(chest(act.end.hand));
@@ -304,7 +330,7 @@ export class Rig {
     const goalL = base.clone().add(chest(cur.free));
     let rateL = 22;
     if (serving) {
-      this.toLocal({ x: p.x + 0.12 * k * this.m, y: 1.02, z: p.z - 0.42 * k }, p.x, p.z, goalL);
+      this.toLocal({ x: o.x + 0.12 * k * this.m, y: 1.02, z: o.z - 0.42 * k }, o.x, o.z, goalL);
       goalL.y -= m.phase === 'toss' ? 0.06 + clamp(m.phaseTime - 0.25, 0, 0.25) : 0.062;
       if (m.phase === 'toss') goalL.x -= clamp(m.phaseTime - 0.2, 0, 0.3);
       rateL = 16;
@@ -315,7 +341,7 @@ export class Rig {
 
     // ---- cabeça: os olhos não saem da bola
     const head = V().copy(neck).addScaledVector(up, 0.06).add(V(0, 0.105, -0.03));
-    const look = relaxed ? V(0, 1.1, -2) : this.toLocal(m.ball.p, p.x, p.z, V());
+    const look = relaxed ? V(0, 1.1, -2) : this.toLocal(m.ball.p, o.x, o.z, V());
     look.sub(head);
     this.yaw = lerp(this.yaw, clamp(Math.atan2(-look.x, -look.z), Math.max(-0.9, tw - 1.2), Math.min(0.9, tw + 1.2)), ease(14));
     this.pitch = lerp(this.pitch, clamp(Math.atan2(look.y, Math.hypot(look.x, look.z)), -0.6, 0.4), ease(14));
@@ -337,7 +363,7 @@ export class Rig {
     }
 
     const dir = (q: THREE.Vector3) => this.toWorld(q);
-    const at = (q: THREE.Vector3) => { dir(q); return q.set(p.x + q.x, q.y + hopT, p.z + q.z); };
+    const at = (q: THREE.Vector3) => { dir(q); return q.set(o.x + q.x, q.y + hopT, o.z + q.z); };
     const front = V().crossVectors(up, right);
     this.joints = {
       hips: at(hips), neck: at(neck), head: at(head),
