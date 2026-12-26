@@ -1,6 +1,7 @@
 import { ATHLETES, type Athlete } from '../athletes';
 import { LOGO } from '../logo';
 import { portrait } from '../render/portrait';
+import { ARENAS, type ArenaId, TABLES, type TableId } from '../render/venues';
 import { LEVELS } from '../sim/ai';
 import type { Match, MatchEvent } from '../sim/match';
 import type { Side } from '../sim/rules';
@@ -10,18 +11,20 @@ import { Duel } from './duel';
 import { ICON } from './icons';
 import { SPRING, confetti, count, enter, setMotion, still } from './motion';
 
-export interface Settings { me: Athlete['id']; foe: Athlete['id']; level: string; bestOf: number; ring: boolean; motion: boolean; volume: number }
+export interface Settings { me: Athlete['id']; foe: Athlete['id']; arena: ArenaId; table: TableId; level: string; bestOf: number; ring: boolean; motion: boolean; volume: number }
 
 const KEY = 'third-ball.settings';
 /** Chave de antes da troca de nome: ainda lida, para ninguém perder as configurações. */
 const OLD_KEY = 'onze.settings.v3';
-const DEFAULTS: Settings = { me: 'hugo', foe: 'wang', level: 'facil', bestOf: 3, ring: true, motion: true, volume: 0.7 };
+const DEFAULTS: Settings = { me: 'hugo', foe: 'wang', arena: 'classica', table: 'marinho', level: 'facil', bestOf: 3, ring: true, motion: true, volume: 0.7 };
 
 export function loadSettings(): Settings {
   try {
     const s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY) ?? '{}') } as Settings;
     if (!(s.me in ATHLETES)) s.me = 'hugo';
     if (!(s.foe in ATHLETES) || s.foe === s.me) s.foe = s.me === 'wang' ? 'hugo' : 'wang';
+    if (!(s.arena in ARENAS)) s.arena = DEFAULTS.arena;
+    if (!(s.table in TABLES)) s.table = DEFAULTS.table;
     return LEVELS.some((l) => l.id === s.level) ? s : { ...DEFAULTS };
   } catch { return { ...DEFAULTS }; }
 }
