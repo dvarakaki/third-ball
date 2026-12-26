@@ -48,6 +48,8 @@ export const READY = key({});
 export const READY_FEET: Feet = { w: 0.37, l: -0.05, r: 0.08 };
 export const WIN = key({ hand: [0.26, 0.2, -0.26], tip: [-0.1, 1, -0.1], free: [-0.27, 0.22, -0.22], elbow: [0.6, -0.7, 0], crouch: 0.02, lean: 0.02 });
 export const LOSE = key({ hand: [0.24, -0.5, -0.05], tip: [0, -1, -0.2], free: [-0.24, -0.5, 0], elbow: [0.4, 0, 1], crouch: 0, lean: 0.2 });
+/** Andando entre um game e outro: ereto, braços soltos, raquete para baixo. */
+export const WALK = key({ hand: [0.25, -0.47, -0.06], tip: [0.05, -0.8, -0.6], free: [-0.25, -0.49, -0.04], elbow: [0.4, 0, 1], crouch: 0.05, lean: 0.07 });
 /** Saque: de lado para a mesa, raquete perto da bola. */
 export const SERVE_READY = key({ hand: [0.2, -0.16, -0.3], tip: [-0.4, 0.2, -0.8], face: [-0.5, 0.6, -0.6], yaw: -0.6, hips: -0.6, crouch: 0.12, lean: 0.6 });
 
