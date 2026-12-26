@@ -3,7 +3,7 @@
  * piso grafite, painéis de LED, palco com portal e uma cor só por evento, que também banha a torcida.
  */
 export type ArenaId = 'classica' | 'singapura' | 'jeda' | 'montpellier' | 'hongkong' | 'goa';
-export type TableId = 'marinho' | 'preta' | 'azul' | 'rubi';
+export type TableId = 'marinho' | 'preta' | 'azul' | 'rubi' | 'paris';
 
 /** Forma chapada do telão, em metros a partir do centro do palco: `far` fica atrás, mais escura. */
 export interface Shape { pts: [number, number][]; far?: boolean; hole?: boolean }
@@ -115,4 +115,5 @@ export const TABLES: Record<TableId, TableLook> = {
   rubi: {
     id: 'rubi', name: 'Rubi', about: 'O vermelho do Mundial de Doha, em 2025', top: '#9c2348', near: '#ab2a52', side: '#5d1129', tape: '#fbf1dd', post: '#2a0c16', led: '#ff7d9c',
   },
+  paris: { id: 'paris', name: 'Paris', about: 'Preta de contorno rosa, como a dos Jogos de 2024', top: '#1d1d26', near: '#25252f', side: '#f0589b', tape: '#ff8dbd', post: '#f0589b', led: '#ff6fae' },
 };
