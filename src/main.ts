@@ -140,6 +140,7 @@ class Game {
     let t = '';
     const n = this.humanHits;
     if (m.server === 0 && m.phase === 'ready' && m.phaseTime > 0.4 && n < 8) t = 'Clique para lançar a bola e dê um golpe com o mouse';
+    else if (m.phase === 'change') t = 'Troca de lado';
     else if (m.phase !== 'rally') t = '';
     else if (n < 5) t = 'Quando o anel fechar, dê um golpe rápido para cima sobre ele';
     else if (n < 10) t = 'Incline o golpe para os lados para mirar';
