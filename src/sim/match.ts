@@ -127,9 +127,14 @@ export type MatchEvent =
   | { type: 'toss'; side: Side }
   | { type: 'let' }
   | { type: 'point'; winner: Side; reason: PointReason; result: 'point' | 'game' | 'match'; rally: number }
-  | { type: 'serveReady'; server: Side };
+  | { type: 'serveReady'; server: Side }
+  | { type: 'changeEnds' };
 
-export type Phase = 'ready' | 'toss' | 'rally' | 'over' | 'done';
+/** `change`: entre um game e outro, os jogadores trocam de lado. */
+export type Phase = 'ready' | 'toss' | 'rally' | 'over' | 'change' | 'done';
+
+/** Duração da troca de lado (s). */
+export const CHANGE_TIME = 4.8;
 
 const TOSS_V = 2.7;
 const TOSS_Y = 1.02;
@@ -171,6 +176,8 @@ export class Match {
   private planId = 0;
   private quiet = 0;
   private bev: BallEvent[] = [];
+  /** O game acabou: depois da comemoração vem a troca de lado. */
+  private swap = false;
 
   constructor(
     readonly controllers: [Controller, Controller],
@@ -230,6 +237,25 @@ export class Match {
     this.events.push({ type: 'serveReady', server: this.server });
   }
 
+  /**
+   * Troca de lado. As coordenadas são sempre as do jogador (0 joga em +z), então aqui o tempo só passa,
+   * com cada um já no lugar do próximo saque: quem mostra a caminhada e gira a quadra é o desenho.
+   */
+  private changeEnds(): void {
+    this.swap = false;
+    this.ref = new Referee(this.score.server);
+    this.setPhase('change');
+    for (const s of [0, 1] as Side[]) {
+      const p = this.players[s], serving = s === this.server;
+      Object.assign(p, { plan: null, swing: null, hold: null, charge: 0, home: HOME, prep: 'drive', vx: 0, vz: 0 });
+      p.x = (serving ? SERVE_SPOT.x : WAIT_X) * this.handSign(s);
+      p.z = (serving ? SERVE_SPOT.z : HOME - 0.2 * this.near(s)) * sgn(s);
+    }
+    this.ball = makeBall();
+    this.holdBall();
+    this.events.push({ type: 'changeEnds' });
+  }
+
   private holdBall(): void {
     const s = this.server, k = sgn(s), p = this.players[s];
     this.ball.p = v3(p.x + 0.12 * this.handSign(s), TOSS_Y, p.z - 0.42 * k);
@@ -241,12 +267,19 @@ export class Match {
   step(): void {
     this.time += DT;
     this.phaseTime += DT;
-    for (const s of [0, 1] as Side[]) this.stepPlayer(s, this.controllers[s].update(this, s, DT));
+    for (const s of [0, 1] as Side[]) {
+      const it = this.controllers[s].update(this, s, DT);
+      if (this.phase !== 'change') this.stepPlayer(s, it);
+    }
 
+    if (this.phase === 'change') {
+      if (this.phaseTime >= CHANGE_TIME) this.setupServe();
+      return;
+    }
     if (this.phase === 'ready') this.holdBall();
     else if (this.phase !== 'done') this.stepBallPhase();
 
-    if (this.phase === 'over' && this.phaseTime > 2.1) this.setupServe();
+    if (this.phase === 'over' && this.phaseTime > 2.1) { if (this.swap) this.changeEnds(); else this.setupServe(); }
   }
 
   private stepBallPhase(): void {
@@ -283,6 +316,7 @@ export class Match {
     if (reason === 'winner' || reason === 'doubleBounce') st.winners[winner]++;
     const result = this.score.add(winner);
     this.events.push({ type: 'point', winner, reason, result, rally: this.ref.hits });
+    this.swap = result === 'game';
     this.setPhase(result === 'match' ? 'done' : 'over');
     this.clearPlans();
   }
