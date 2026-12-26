@@ -176,7 +176,7 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
     else {
       c.save();
       c.beginPath(); curve(c, lash, false); curve(c, under, false, true); c.closePath();
-      c.fillStyle = '#f3ebe4'; c.fill();
+      c.fillStyle = h.eyes.white ?? '#f3ebe4'; c.fill();
       c.clip();
       const q = p(0, 0.3), r = Math.max(5.7, open * 1.3) * px, wide = Math.max(0.45, Math.abs(p(0.3, 0).x - p(-0.3, 0).x) / (ew * 0.6 * px));
       const disc = (rr: number, color: string, dx = 0, dy = 0) => { c.beginPath(); c.ellipse(q.x + dx * px, q.y + dy * px, rr * Math.min(1, wide), rr, 0, 0, 7); c.fillStyle = color; c.fill(); };

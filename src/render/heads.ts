@@ -14,7 +14,7 @@ export interface Head {
   /** Abertura da orelha e quanto ela começa acima do comum. */
   ear: number; earTop?: number;
   /** Centro, meia largura, abertura de cima e de baixo, subida do canto de fora, dobra da pálpebra e cor. */
-  eyes: { x: number; w: number; open: number; low: number; tilt: number; fold: number; iris: string };
+  eyes: { x: number; w: number; open: number; low: number; tilt: number; fold: number; iris: string; /** Branco do olho, mais escuro em olhos sombreados. */ white?: string };
   /** Começo, arco e ponta da sobrancelha. */
   brow: [XY, XY, XY]; browSize: number; browColor: string; browAlpha: number;
   /** Meia largura, altura da base e quanto a ponta avança além do comum. */
