@@ -36,12 +36,12 @@ const octo = (k: number) => OCTO.map(([x, z]) => P(x - Math.sign(x) * k, 0, z - 
 
 /** Palco numa das pontas: telão com a cidade, portal de oito lados e passarela. */
 const STAGE = { z: -9.2, half: 6.8, y: 0.1, h: 3.3 };
-function drawStage(pen: Pen, a: Arena): void {
+function drawStage(pen: Pen, a: Arena, flash: number): void {
   const { z, half, y, h } = STAGE;
   if (pen.eye.z < z) return;
-  const at = (x: number, v: number) => P(x, y + v, z), sky = mix(a.ink, a.glow, 0.34);
+  const at = (x: number, v: number) => P(x, y + v, z), sky = mix(a.ink, a.glow, 0.34 + 0.12 * flash);
   pen.poly([at(-half, 0), at(half, 0), at(half, h), at(-half, h)], sky);
-  const near = mix(a.glow, '#ffffff', 0.12), far = mix(a.ink, a.glow, 0.58);
+  const near = mix(a.glow, '#ffffff', 0.12 + 0.2 * flash), far = mix(a.ink, a.glow, 0.58);
   for (const s of a.city ?? []) pen.poly(s.pts.map(([px, py]) => at(px, py)), s.hole ? sky : s.far ? far : near);
   const ring = (r: number) => Array.from({ length: 8 }, (_, i) => { const t = ((i + 0.5) * Math.PI) / 4; return at(r * Math.cos(t), 1.45 + r * Math.sin(t)); });
   for (const [r, color] of [[1.75, a.ink], [1.6, near], [1.52, a.ink], [1.36, near], [1.28, a.ink], [1.12, near], [1.04, a.ink]] as const) pen.poly(ring(r), color);
@@ -71,10 +71,10 @@ function drawLights(pen: Pen, a: Arena, t: number, cheer: number): void {
 }
 
 export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
-  const c = pen.c, show = !!a.city;
+  const c = pen.c, show = !!a.city, flash = show ? cheer * (0.5 + 0.5 * Math.sin(t * 7)) : 0;
   c.fillStyle = a.ink;
   c.fillRect(0, 0, pen.w, pen.h);
-  if (show) drawStage(pen, a);
+  if (show) drawStage(pen, a, flash);
   for (let r = ROWS - 1; r >= 0; r--) {
     c.beginPath();
     for (const p of seats[r]) {
@@ -101,12 +101,12 @@ export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
     pen.poly(quad(-CW, CW, 0, -CL, CL), a.floor);
     pen.poly(quad(-1.9, 1.9, 0, -CL, CL), a.lane);
   }
-  drawWalls(pen, a);
+  drawWalls(pen, a, flash);
   if (show) drawLights(pen, a, t, cheer);
 }
 
 /** Painéis em volta da quadra, só os que mostram a face de dentro. */
-function drawWalls(pen: Pen, a: Arena): void {
+function drawWalls(pen: Pen, a: Arena, flash: number): void {
   const pts = a.city ? OCTO : RECT, y = CH / 2 + 0.05;
   pts.forEach((p, i) => {
     const q = pts[(i + 1) % pts.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
@@ -122,9 +122,9 @@ function drawWalls(pen: Pen, a: Arena): void {
     }
     if (long) {
       // aceso, apagado, aceso: o nome da cidade e a logo se revezam
-      const w = len / 3;
+      const w = len / 3, lit = mix(a.glow, '#ffffff', 0.25 * flash);
       for (const k of [0, 2]) {
-        pen.poly(side(on(k * w), on((k + 1) * w), 0, CH), a.glow);
+        pen.poly(side(on(k * w), on((k + 1) * w), 0, CH), lit);
         pen.text(a.name.toUpperCase(), spot((k + 0.5) * w), r, UP, 0.36, a.ink);
       }
       pen.logo(spot(1.5 * w), r, UP, 0.34, CREAM, a.glow);
