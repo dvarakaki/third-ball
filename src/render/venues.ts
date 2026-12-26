@@ -2,7 +2,7 @@
  * Arenas e mesas que o jogador escolhe. As arenas de etapa seguem o que o WTT usa: quadra de oito lados,
  * piso grafite, painéis de LED, palco com portal e uma cor só por evento, que também banha a torcida.
  */
-export type ArenaId = 'classica' | 'singapura' | 'jeda';
+export type ArenaId = 'classica' | 'singapura' | 'jeda' | 'montpellier';
 export type TableId = 'marinho';
 
 /** Forma chapada do telão, em metros a partir do centro do palco: `far` fica atrás, mais escura. */
@@ -43,6 +43,8 @@ const poly = (...pts: [number, number][]): Shape => ({ pts });
 const arc = (x: number, y: number, r: number, from = 0, to = 2, hole = false): Shape =>
   ({ pts: Array.from({ length: 25 }, (_, i) => { const a = (from + ((to - from) * i) / 24) * Math.PI; return [x + r * Math.cos(a), y + r * Math.sin(a)]; }), hole });
 const row = (x: number, w: number, hs: number[], far = false) => hs.map((h, i) => box(x + i * w, w * 0.86, h, far));
+/** Vão em arco. */
+const gate = (x: number, w: number, h: number): Shape => ({ pts: [[x - w / 2, 0], [x + w / 2, 0], ...arc(x, h, w / 2, 0, 1).pts], hole: true });
 
 const SINGAPURA = [
   ...row(-6.6, 0.5, [0.7, 1.1, 0.8, 0.6, 1.2, 0.9, 0.7, 1.3, 1, 0.6], true), ...row(1.8, 0.5, [0.9, 1.5, 1.9, 1.3, 0.7, 0.6, 0.8, 0.5, 0.9, 0.6], true),
@@ -57,6 +59,14 @@ const JEDA = [
   poly([-4.4, 0], [-4.1, 0], [-4.12, 2.1], [-3.7, 1.7], [-4.0, 2.5], [-4.28, 2.62], [-4.36, 2.1]),
   // cúpula entre dois minaretes
   box(3.5, 2, 0.75), arc(4.5, 0.75, 0.72, 0, 1), ...[3.1, 5.6].flatMap((x) => [box(x, 0.24, 1.75), box(x - 0.07, 0.38, 0.1), poly([x - 0.04, 1.75], [x + 0.28, 1.75], [x + 0.12, 2.15])]),
+];
+const MONTPELLIER = [
+  ...row(1.8, 0.7, [0.5, 0.7, 0.6, 0.8, 0.5, 0.7, 0.6], true),
+  // aqueduto de duas ordens
+  box(-6.6, 4.8, 1.55), ...[0, 1, 2, 3, 4].map((i) => gate(-6.1 + i * 0.95, 0.66, 0.55)),
+  ...Array.from({ length: 11 }, (_, i): Shape => ({ pts: [[-6.45 + i * 0.44, 1.1], [-6.19 + i * 0.44, 1.1], [-6.19 + i * 0.44, 1.36], [-6.32 + i * 0.44, 1.46], [-6.45 + i * 0.44, 1.36]], hole: true })),
+  // arco do triunfo
+  box(3.4, 2.3, 1.7), { pts: [[3.25, 1.7], [5.85, 1.7], [5.85, 1.92], [3.25, 1.92]] } as Shape, gate(4.55, 0.95, 0.85),
 ];
 
 /** Arena de etapa: tudo sai da cor do evento, com o piso sempre grafite para a bola e os atletas saltarem. */
@@ -76,6 +86,7 @@ export const ARENAS: Record<ArenaId, Arena> = {
   },
   singapura: stop('singapura', 'Singapura', 'Vermelho de Grand Smash', '#f2263f', '#16080c', SINGAPURA),
   jeda: stop('jeda', 'Jidá', 'Verde de Grand Smash', '#1fc46a', '#06150e', JEDA),
+  montpellier: stop('montpellier', 'Montpellier', 'Violeta das etapas Champions', '#b53cf5', '#10081a', MONTPELLIER),
 };
 
 export const TABLES: Record<TableId, TableLook> = {
