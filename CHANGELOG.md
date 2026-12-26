@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Play online on GitHub Pages, updated after every change that passes CI
 - Overall rating from 0 to 99 for each athlete on the selection screen, with new skill ratings based on their level in December 2026
+- Choose the arena and the table: five new arenas modelled on WTT events, with an eight-sided court, LED panels, stage and city skyline, and four new tables. The menu takes the colours of your choice
 - Players change ends after each game: they walk around the table and the camera goes with them
 
 ### Changed
