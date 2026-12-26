@@ -24,6 +24,8 @@ export interface Head {
   lips: string; teeth?: number;
   /** Canto da direita em relação ao da esquerda, para sorriso torto. */
   smirk?: number;
+  /** Dobra sob os olhos: opacidade. */
+  bags?: number;
   /** Olhos fundos: opacidade da sombra entre a sobrancelha e a pálpebra. */
   deep?: number;
   /** Marcas do sorriso, corado e barba: opacidade. */

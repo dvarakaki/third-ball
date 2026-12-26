@@ -194,6 +194,7 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
       stroke(lash, 1.9, '#2a1a16');
     }
     if (fold && near) { wash(0.6); stroke([p(-0.7, open * 0.6 + fold * 0.7), p(-0.45, open + fold * 0.85), p(0.1, open + fold), p(0.7, open * 0.7 + fold), p(1.12, tilt + fold * 0.55)], 1.1, shade(tone, 0.5)); wash(1); }
+    if (h.bags && near) { wash(h.bags); stroke([p(-0.85, -low - 2.2), p(-0.3, -low - 5), p(0.35, -low - 5.2), p(0.95, -low - 2.4)], 1.2, shade(tone, 0.5)); wash(1); }
     // sobrancelha: começo, arco e ponta
     const [[ix, iy], [ax, ay], [tx, ty]] = h.brow, t = h.browSize, b = (x: number, y: number) => on(s * x, y);
     wash(h.browAlpha);
