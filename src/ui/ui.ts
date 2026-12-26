@@ -97,6 +97,7 @@ export class Ui {
   private endEl: HTMLElement;
   private msgTimer = 0;
   private leaveTimer = 0;
+  private clock = 0;
   private duel: Duel;
   private shown: Partial<Record<'me' | 'foe', Athlete['id']>> = {};
 
@@ -201,9 +202,15 @@ export class Ui {
   }
 
   /** Um quadro do menu. */
-  tick(dt: number): void { if (!this.menu.hidden) this.duel.tick(dt); }
+  tick(dt: number): void {
+    if (this.menu.hidden) return;
+    this.duel.tick(dt);
+    if (still() || !$<HTMLDialogElement>(this.root, '[data-dialog=place]').open) return;
+    this.clock += dt;
+    this.view();
+  }
 
-  private view(): void { paintVenue($(this.root, '.view canvas'), 'arena', ARENAS[this.settings.arena], TABLES[this.settings.table]); }
+  private view(): void { paintVenue($(this.root, '.view canvas'), 'arena', ARENAS[this.settings.arena], TABLES[this.settings.table], this.clock); }
 
   /** Arena e mesa escolhidas: miniaturas e textos. */
   private venue(): void {
