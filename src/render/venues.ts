@@ -3,7 +3,7 @@
  * piso grafite, painéis de LED, palco com portal e uma cor só por evento, que também banha a torcida.
  */
 export type ArenaId = 'classica' | 'singapura' | 'jeda' | 'montpellier' | 'hongkong' | 'goa';
-export type TableId = 'marinho';
+export type TableId = 'marinho' | 'preta';
 
 /** Forma chapada do telão, em metros a partir do centro do palco: `far` fica atrás, mais escura. */
 export interface Shape { pts: [number, number][]; far?: boolean; hole?: boolean }
@@ -108,4 +108,5 @@ export const ARENAS: Record<ArenaId, Arena> = {
 
 export const TABLES: Record<TableId, TableLook> = {
   marinho: { id: 'marinho', name: 'Marinho', about: 'A do Third Ball', top: '#1c2f63', near: '#213873', side: '#13214a', tape: '#fbf1dd', post: '#ff6b4a', legs: '#ff6b4a' },
+  preta: { id: 'preta', name: 'Preta', about: 'A do circuito: base e rede acendem na cor da arena', top: '#1f2027', near: '#272830', side: '#0d0d11' },
 };
