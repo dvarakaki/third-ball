@@ -151,16 +151,40 @@ export function drawRally(pen: Pen, n: number, pulse: number): void {
   pen.c.globalAlpha = 1;
 }
 
-export function drawTableShadow(pen: Pen, a: Arena): void {
+export function drawTableShadow(pen: Pen, a: Arena, look: TableLook): void {
   pen.poly(quad(-TABLE.halfW - 0.1, TABLE.halfW + 0.02, 0, -TABLE.halfL + 0.1, TABLE.halfL + 0.12), a.shade);
+  if (look.legs) return;
+  // a base acesa clareia o chão em volta
+  pen.c.globalAlpha = 0.2;
+  pen.disc(0, 0, 0, 0.95, 1.5, look.led ?? a.glow);
+  pen.disc(0, 0, 0, 0.72, 1.26, look.led ?? a.glow);
+  pen.c.globalAlpha = 1;
 }
 
-export function drawTable(pen: Pen, look: TableLook): void {
+/** Base inteiriça, estreita no meio, com o contorno aceso. */
+const WAIST: XZ[] = [[0.5, 0], [0.23, 0.32], [0.44, TABLE.top - 0.07]];
+function drawBase(pen: Pen, look: TableLook, led: string): void {
+  const E = 1.08, body = mix(look.top, '#000000', 0.5), eye = pen.eye;
+  const face = (z: number, k: number, up: number) => [...WAIST.map(([x, y]) => P(x - k, y + (y ? 0 : up), z)), ...[...WAIST].reverse().map(([x, y]) => P(k - x, y + (y ? 0 : up), z))];
+  for (const s of [-1, 1]) {
+    if (eye.x * s < 0.5) continue;
+    for (const [i, color] of [[1, body], [0, mix(body, '#ffffff', 0.07)]] as const) {
+      const [x0, y0] = WAIST[i], [x1, y1] = WAIST[i + 1];
+      pen.poly([P(s * x0, y0, -E), P(s * x0, y0, E), P(s * x1, y1, E), P(s * x1, y1, -E)], color);
+    }
+    pen.poly([P(s * 0.25, 0.29, -E), P(s * 0.25, 0.29, E), P(s * 0.25, 0.35, E), P(s * 0.25, 0.35, -E)], led);
+  }
+  const z = eye.z > 0 ? E : -E;
+  pen.poly(face(z, 0, 0), led);
+  pen.poly(face(z, 0.045, 0.05), body);
+}
+
+export function drawTable(pen: Pen, a: Arena, look: TableLook): void {
   const { halfW: W, halfL: L, top: Y } = TABLE;
-  // pés em V
-  for (const z of [-L + 0.45, L - 0.45]) for (const s of [-1, 1]) {
+  if (look.legs) for (const z of [-L + 0.45, L - 0.45]) for (const s of [-1, 1]) {
     pen.poly([P(s * 0.16, Y - 0.05, z), P(s * 0.34, Y - 0.05, z), P(s * 0.62, 0, z), P(s * 0.5, 0, z)], look.legs);
   }
+  else drawBase(pen, look, look.led ?? a.glow);
   // os quatro lados: na troca de lado a câmera dá a volta, e o tampo cobre os que ficam atrás
   for (const z of [-L, L]) pen.poly(side([-W, z], [W, z], Y - 0.07, Y), look.side);
   for (const s of [-1, 1]) pen.poly(side([s * W, -L], [s * W, L], Y - 0.07, Y), look.side);

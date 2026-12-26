@@ -24,8 +24,10 @@ export interface TableLook {
   top: string; near: string; side: string;
   /** Fita e postes da rede. */
   tape: string; post: string;
-  /** Pés em V. */
-  legs: string;
+  /** Luz da base; sem ela, a cor da arena. */
+  led?: string;
+  /** Pés em V. Sem eles, a mesa tem base inteiriça iluminada. */
+  legs?: string;
 }
 
 /** Mistura duas cores #rrggbb. */

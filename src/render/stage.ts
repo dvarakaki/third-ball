@@ -157,7 +157,7 @@ export class Stage {
     drawArena(pen, this.arena, this.t, this.cheerV);
     this.from(angle);
     if (m.phase === 'rally' || m.phase === 'over') drawRally(pen, this.rally.n, this.rally.pulse);
-    drawTableShadow(pen, this.arena);
+    drawTableShadow(pen, this.arena, this.table);
     for (const r of this.rigs) {
       r.rig.update(m, simDt, this.walks?.[r.rig.side]);
       const j = r.rig.joints;
@@ -171,7 +171,7 @@ export class Stage {
     this.drawPlayer(1, m, simDt, cam);
     if (!done && !overTable && ball.z < TABLE.halfL && ball.y < TABLE.top) { paintBall(); done = true; }
     this.from(court);
-    drawTable(pen, this.table);
+    drawTable(pen, this.arena, this.table);
     this.from(angle);
     if (this.mark.t > 0) {
       this.mark.t = Math.max(0, this.mark.t - dt / 1.4);
