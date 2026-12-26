@@ -70,9 +70,9 @@ const kit = ({ look }: Athlete) => [look.shirt, look.sleeve, ...(look.accent ?? 
 const seg = (name: string, legend: string, opts: [string | number, string | number][]) => `
   <fieldset class="seg ${name}"><legend>${legend}</legend><div data-l="${legend}"><i class="pill"></i>${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"><span>${l}</span></label>`).join('')}</div></fieldset>`;
 
-/** Lista de arenas ou de mesas. */
+/** Lista de arenas ou de mesas: cada opção é uma miniatura desenhada pelo próprio jogo. */
 const venues = (key: 'arena' | 'table', legend: string, list: { id: string; name: string }[]) => `
-  <fieldset class="venues ${key}s"><legend>${legend}</legend><div>${list.map((v) => `<label><input type="radio" name="${key}" value="${v.id}"><span><b>${v.name}</b></span></label>`).join('')}</div></fieldset>`;
+  <fieldset class="venues ${key}s"><legend>${legend}</legend><div>${list.map((v) => `<label><input type="radio" name="${key}" value="${v.id}"><span><canvas data-${key}="${v.id}" aria-hidden="true"></canvas><b>${v.name}</b></span></label>`).join('')}</div></fieldset>`;
 
 const MOVES: [keyof typeof ICON, string, string][] = [
   ['up', 'Para cima', 'Topspin. Na bola curta, flick ou chiquita.'],
@@ -205,13 +205,15 @@ export class Ui {
 
   private view(): void { paintVenue($(this.root, '.view canvas'), 'arena', ARENAS[this.settings.arena], TABLES[this.settings.table]); }
 
-  /** Arena e mesa escolhidas: prévia e textos. */
+  /** Arena e mesa escolhidas: miniaturas e textos. */
   private venue(): void {
     const a = ARENAS[this.settings.arena], t = TABLES[this.settings.table];
     $(this.root, '.place b').textContent = `${a.name}, ${t.name.toLowerCase()}`;
     $(this.root, '.view p').innerHTML = `<span><b>${a.name}</b> ${a.about}</span><span><b>Mesa ${t.name.toLowerCase()}</b> ${t.about}</span>`;
     paintVenue($(this.root, '.place canvas'), 'arena', a, t);
     this.view();
+    for (const cv of this.root.querySelectorAll<HTMLCanvasElement>('canvas[data-arena]')) paintVenue(cv, 'arena', ARENAS[cv.dataset.arena as ArenaId], t);
+    for (const cv of this.root.querySelectorAll<HTMLCanvasElement>('canvas[data-table]')) paintVenue(cv, 'table', a, TABLES[cv.dataset.table as TableId]);
   }
 
   /** Os dois lados da mesa: atleta, nome, estilo e números. */

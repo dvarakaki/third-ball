@@ -186,7 +186,9 @@ button.icon:hover { background: var(--ink-2); }
 .tables > div { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .venues label { position: relative; cursor: pointer; } .venues input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .venues span { display: block; border-radius: var(--r); overflow: hidden; background: var(--ink-2); transition: background var(--fast), box-shadow .22s var(--out); }
+.venues canvas { display: block; width: 100%; height: clamp(56px, 9vh, 80px); transition: scale .2s var(--out); }
 .venues span b { position: relative; display: block; padding: 6px 4px 7px; text-align: center; font-weight: 600; font-size: 16px; line-height: 1.2; background: inherit; }
+.venues label:hover canvas { scale: 1.06; }
 .venues input:checked + span { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 7px var(--ball); }
 
 /* ---- placar */
