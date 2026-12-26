@@ -1,6 +1,7 @@
 import { ATHLETES, type Athlete } from '../athletes';
 import { LOGO } from '../logo';
 import { portrait } from '../render/portrait';
+import { paintVenue } from '../render/preview';
 import { ARENAS, type ArenaId, TABLES, type TableId } from '../render/venues';
 import { LEVELS } from '../sim/ai';
 import type { Match, MatchEvent } from '../sim/match';
@@ -69,6 +70,10 @@ const kit = ({ look }: Athlete) => [look.shirt, look.sleeve, ...(look.accent ?? 
 const seg = (name: string, legend: string, opts: [string | number, string | number][]) => `
   <fieldset class="seg ${name}"><legend>${legend}</legend><div data-l="${legend}"><i class="pill"></i>${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"><span>${l}</span></label>`).join('')}</div></fieldset>`;
 
+/** Lista de arenas ou de mesas. */
+const venues = (key: 'arena' | 'table', legend: string, list: { id: string; name: string }[]) => `
+  <fieldset class="venues ${key}s"><legend>${legend}</legend><div>${list.map((v) => `<label><input type="radio" name="${key}" value="${v.id}"><span><b>${v.name}</b></span></label>`).join('')}</div></fieldset>`;
+
 const MOVES: [keyof typeof ICON, string, string][] = [
   ['up', 'Para cima', 'Topspin. Na bola curta, flick ou chiquita.'],
   ['down', 'Para baixo', 'Backspin. De leve na bola curta, deixada.'],
@@ -104,6 +109,7 @@ export class Ui {
         <footer class="bar">
           ${seg('level', 'Dificuldade', LEVELS.map((l) => [l.id, l.label]))}
           ${seg('bestOf', 'Melhor de', [1, 3, 5, 7].map((n) => [n, n]))}
+          <button class="place" data-open="place"><canvas aria-hidden="true"></canvas><span><small>Arena e mesa</small><b></b></span></button>
           <button class="primary" data-act="start">Jogar<i class="dot"></i></button>
         </footer>
       </section>
@@ -126,6 +132,8 @@ export class Ui {
       <section class="modal end" role="dialog" aria-modal="true" aria-label="Resultado" hidden><div class="panel"></div></section>
       ${dialog('help', 'Como jogar', `<p>O jogador vai até a bola sozinho. Quando o anel fechar, dê o golpe com o mouse: a direção do gesto escolhe o golpe, a velocidade dá a força e a inclinação mira.</p>
         <ul class="moves">${MOVES.map(([i, t, d], n) => `<li style="--i:${n}">${ICON[i]}<div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>`)}
+      ${dialog('place', 'Arena e mesa', `<div class="view"><canvas aria-hidden="true"></canvas><p aria-live="polite"></p></div>
+        ${venues('arena', 'Arena', Object.values(ARENAS))}${venues('table', 'Mesa', Object.values(TABLES))}`)}
       ${dialog('prefs', 'Ajustes', `<label class="opt"><span><b>Anel de tempo</b><small>Mostra o instante certo de bater</small></span><input type="checkbox" role="switch" name="ring"></label>
         <label class="opt"><span><b>Animações</b><small>Movimento nos menus e no placar</small></span><input type="checkbox" role="switch" name="motion"></label>
         <label class="opt"><span><b>Volume</b><small class="vol"></small></span><input type="range" name="volume" min="0" max="1" step="0.05"></label>`)}`;
@@ -148,6 +156,7 @@ export class Ui {
         Object.assign(settings, { [k]: nv });
         setMotion(settings.motion);
         this.players();
+        if (k === 'arena' || k === 'table') this.venue();
         this.pills();
         this.volume();
         save(settings);
@@ -157,6 +166,9 @@ export class Ui {
     }
     this.players();
     this.volume();
+    this.venue();
+    const place = $<HTMLCanvasElement>(root, '.view canvas');
+    new ResizeObserver(() => this.venue()).observe(place); // abre com a janela e muda com ela
     const sized = new ResizeObserver(() => this.pills());
     root.querySelectorAll('.seg > div').forEach((el) => sized.observe(el));
     root.addEventListener('click', (e) => {
@@ -190,6 +202,17 @@ export class Ui {
 
   /** Um quadro do menu. */
   tick(dt: number): void { if (!this.menu.hidden) this.duel.tick(dt); }
+
+  private view(): void { paintVenue($(this.root, '.view canvas'), 'arena', ARENAS[this.settings.arena], TABLES[this.settings.table]); }
+
+  /** Arena e mesa escolhidas: prévia e textos. */
+  private venue(): void {
+    const a = ARENAS[this.settings.arena], t = TABLES[this.settings.table];
+    $(this.root, '.place b').textContent = `${a.name}, ${t.name.toLowerCase()}`;
+    $(this.root, '.view p').innerHTML = `<span><b>${a.name}</b> ${a.about}</span><span><b>Mesa ${t.name.toLowerCase()}</b> ${t.about}</span>`;
+    paintVenue($(this.root, '.place canvas'), 'arena', a, t);
+    this.view();
+  }
 
   /** Os dois lados da mesa: atleta, nome, estilo e números. */
   private players(): void {

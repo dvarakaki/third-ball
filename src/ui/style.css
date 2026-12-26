@@ -174,6 +174,21 @@ button.icon:hover { background: var(--ink-2); }
 .opt input[type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); }
 .opt input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--paper); }
 
+/* ---- arena e mesa */
+.place { min-height: 60px; padding: 0 16px 0 0; gap: 14px; background: var(--ink); overflow: hidden; text-align: left; }
+.place canvas { width: 100px; height: 60px; flex: none; }
+.place small { display: block; font-size: 15px; font-weight: 400; color: var(--soft); } .place b { display: block; margin-top: 5px; white-space: nowrap; }
+.sheet[data-dialog=place] { width: min(920px, calc(100% - 32px)); }
+.view canvas { display: block; width: 100%; height: clamp(140px, 31vh, 320px); border-radius: var(--r); }
+.view p { display: flex; flex-wrap: wrap; gap: 2px 32px; margin-top: 10px; color: var(--soft); } .view b { color: var(--paper); font-size: 18px; margin-right: 6px; }
+.venues { margin-top: 16px; } .venues legend { color: var(--soft); font-size: 15px; margin-bottom: 6px; }
+.venues > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.tables > div { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.venues label { position: relative; cursor: pointer; } .venues input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.venues span { display: block; border-radius: var(--r); overflow: hidden; background: var(--ink-2); transition: background var(--fast), box-shadow .22s var(--out); }
+.venues span b { position: relative; display: block; padding: 6px 4px 7px; text-align: center; font-weight: 600; font-size: 16px; line-height: 1.2; background: inherit; }
+.venues input:checked + span { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 7px var(--ball); }
+
 /* ---- placar */
 .bug, .pausebtn { animation: drop .46s var(--out) .26s backwards; }
 @keyframes drop { from { translate: 0 -110px; } }
@@ -266,6 +281,8 @@ button.icon:hover { background: var(--ink-2); }
   .seg { flex: 1 1 auto; } .seg legend { position: absolute; clip-path: inset(50%); } .bestOf > div::before { content: attr(data-l); align-self: center; padding: 0 6px 0 14px; color: var(--soft); white-space: nowrap; }
   .seg span { padding: 0 9px; min-width: 40px; }
   .bar .primary { width: 100%; min-height: 56px; }
+  .place { width: 100%; justify-content: start; }
+  .venues > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bug { top: 10px; left: 10px; transform: none; width: calc(100% - 76px); height: 48px; }
   .pausebtn { top: 10px; right: 10px; } .pt { width: 44px; font-size: 30px; }
   .bug .nm { display: none; } .who .cc { color: var(--paper); font-size: 16px; } .who { gap: 5px; padding: 0 5px 0 13px; } .who[data-p="1"] { padding: 0 13px 0 5px; }
