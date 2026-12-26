@@ -102,6 +102,10 @@ export class Rig {
   private stance: Feet = { ...READY_FEET };
   private handL = V(-0.3, 1, -0.3);
   private feet: [Foot, Foot];
+  /** Onde o corpo está, no mundo. */
+  readonly spot = { x: 0, z: 0 };
+  /** Giro do corpo em relação a quem está de frente para a mesa. Só muda na troca de lado. */
+  private heading = 0;
   /** -1 para canhotos: tudo é animado destro e espelhado. */
   private readonly m: 1 | -1;
 
@@ -116,12 +120,24 @@ export class Rig {
   }
 
   private toLocal(w: { x: number; y: number; z: number }, px: number, pz: number, out: THREE.Vector3): THREE.Vector3 {
-    const k = sgn(this.side);
-    return out.set((w.x - px) * k * this.m, w.y, (w.z - pz) * k);
+    const k = sgn(this.side), x = (w.x - px) * k, z = (w.z - pz) * k, c = Math.cos(this.heading), s = Math.sin(this.heading);
+    return out.set((x * c - z * s) * this.m, w.y, x * s + z * c);
+  }
+  /** Direção do corpo -> direção do mundo. */
+  private toWorld(q: THREE.Vector3): THREE.Vector3 {
+    const k = sgn(this.side), x = q.x * this.m, c = Math.cos(this.heading), s = Math.sin(this.heading);
+    return q.set((x * c + q.z * s) * k, q.y, (q.z * c - x * s) * k);
+  }
+  /** Fim da troca de lado: a quadra girou meia volta, e o que estava preso ao chão gira com ela. */
+  turnAround(): void {
+    for (const f of this.feet) for (const v of [f.cur, f.from, f.to]) v.set(-v.x, v.y, -v.z);
+    this.heading = 0;
   }
 
   update(m: Match, dt: number): void {
     const s = this.side, k = sgn(s), p = m.players[s], cur = this.cur;
+    this.spot.x = p.x;
+    this.spot.z = p.z;
     const body = (q: Key, flip = false) => pose(q, flip, this.penhold);
     const ease = (r: number) => 1 - Math.exp(-r * dt);
     this.mood *= Math.exp(-dt * 0.55);
@@ -320,8 +336,8 @@ export class Rig {
       toe[i].set(f.x - Math.sin(a) * 0.155, f.y + 0.035, f.z - Math.cos(a) * 0.155);
     }
 
-    const at = (q: THREE.Vector3) => q.set(p.x + q.x * k * this.m, q.y + hopT, p.z + q.z * k);
-    const dir = (q: THREE.Vector3) => q.set(q.x * k * this.m, q.y, q.z * k);
+    const dir = (q: THREE.Vector3) => this.toWorld(q);
+    const at = (q: THREE.Vector3) => { dir(q); return q.set(p.x + q.x, q.y + hopT, p.z + q.z); };
     const front = V().crossVectors(up, right);
     this.joints = {
       hips: at(hips), neck: at(neck), head: at(head),
