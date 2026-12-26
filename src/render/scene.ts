@@ -84,7 +84,8 @@ export function drawTable(pen: Pen): void {
   for (const z of [-L + 0.45, L - 0.45]) for (const s of [-1, 1]) {
     pen.poly([P(s * 0.16, Y - 0.05, z), P(s * 0.34, Y - 0.05, z), P(s * 0.62, 0, z), P(s * 0.5, 0, z)], CORAL);
   }
-  pen.poly([P(-W, Y - 0.07, L), P(W, Y - 0.07, L), P(W, Y, L), P(-W, Y, L)], '#13214a');
+  // os quatro lados: na troca de lado a câmera dá a volta, e o tampo cobre os que ficam atrás
+  for (const z of [-L, L]) pen.poly([P(-W, Y - 0.07, z), P(W, Y - 0.07, z), P(W, Y, z), P(-W, Y, z)], '#13214a');
   for (const s of [-1, 1]) pen.poly([P(s * W, Y - 0.07, -L), P(s * W, Y - 0.07, L), P(s * W, Y, L), P(s * W, Y, -L)], '#13214a');
   pen.poly(quad(-W, W, Y, -L, L), CREAM);
   const e = 0.024;
