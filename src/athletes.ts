@@ -28,7 +28,7 @@ export const ATHLETES: Record<AthleteId, Athlete> = {
     id: 'hugo', name: 'Hugo Calderano', country: 'BRA', lefty: false,
     plays: 'Potência e contra-ataque', about: 'Recua um passo, aguenta a pancada e abre o ângulo dos dois lados.',
     overall: 97, ...game({ fh: 96, bh: 96, spin: 94, control: 91, feet: 98 }, { near: -0.6, attack: 0.08, angle: 0.06, lob: 0.15, chop: 0.05 }),
-    look: { shirt: '#ffd93b', sleeve: '#0c5c45', trim: '#0c5c45', shorts: '#1b2450', skin: '#e3ab88', shoe: '#ff6b4a', head: HEADS.hugo, name: 'CALDERANO', country: 'BRA' },
+    look: { shirt: '#ffd93b', sleeve: '#0c5c45', trim: '#0c5c45', shorts: '#1b2450', skin: '#e6b394', shoe: '#ff6b4a', head: HEADS.hugo, name: 'CALDERANO', country: 'BRA' },
   },
   wang: {
     id: 'wang', name: 'Wang Chuqin', country: 'CHN', lefty: true,
