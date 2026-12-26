@@ -39,9 +39,10 @@ const noise = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; retur
 /** O que não muda de um quadro para outro, montado uma vez por atleta. */
 function model(h: Head) {
   const W = h.width[2], L = h.chin;
-  const face = smooth(LEVELS.map(([t, front, back], i) => [t * L, i ? h.width[i - 1] : h.width[0] * 0.85, front * W, back * W]));
-  // o queixo fecha em arco
-  for (const a of [15, 30, 45, 60, 75, 86]) face.push([-L * (0.8 + 0.2 * Math.sin(a * DEG)), h.width[6] * 1.04 * Math.cos(a * DEG), W * (1.17 - 0.15 * Math.sin(a * DEG)), W * (0.1 + 0.5 * Math.sin(a * DEG))]);
+  const face = smooth(LEVELS.map(([t, f, b], i) => [t, h.depth?.[i][0] ?? f, h.depth?.[i][1] ?? b]).map(([t, front, back], i) => [t * L, i ? h.width[i - 1] : h.width[0] * 0.85, front * W, back * W]));
+  // o queixo fecha em arco, a partir da profundidade do último nível
+  const [cf, cb] = h.depth?.[7] ?? [1.17, 0.1];
+  for (const a of [15, 30, 45, 60, 75, 86]) face.push([-L * (0.8 + 0.2 * Math.sin(a * DEG)), h.width[6] * 1.04 * Math.cos(a * DEG), W * (cf - 0.15 * Math.sin(a * DEG)), W * (cb + (0.6 - cb) * Math.sin(a * DEG))]);
   const mane = smooth([[h.hair[0][0] + 1, 4], ...h.hair], 6);
   const wide = Math.max(...h.hair.map(([, w]) => w)), fw = 1.18 * W + 5;
   const skin = (y: number): Ring => { const w = table(face, y, 1), f = table(face, y, 2), b = table(face, y, 3); return { w, d: (f - b) / 2, c: (f + b) / 2 }; };
