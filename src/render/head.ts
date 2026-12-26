@@ -198,8 +198,9 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
     if (h.bags && near) { wash(h.bags); stroke([p(-0.85, -low - 2.2), p(-0.3, -low - 5), p(0.35, -low - 5.2), p(0.95, -low - 2.4)], 1.2, shade(tone, 0.5)); wash(1); }
     // sobrancelha: começo, arco e ponta
     const [[ix, iy], [ax, ay], [tx, ty]] = h.brow, t = h.browSize, b = (x: number, y: number) => on(s * x, y);
+    const tail = (side: number) => (h.browTail ? [b(lerp(ax, tx, 0.62), lerp(ay, ty, 0.5) + side * t * 0.4 * h.browTail)] : []);
     wash(h.browAlpha);
-    shape([b(ix, iy - t * 0.2), b(ix + 1.5, iy + t * 0.3), b((ix + ax) / 2, (iy + ay) / 2 + t * 0.52), b(ax, ay + t * 0.4), b(tx, ty), b(ax, ay - t * 0.4), b((ix + ax) / 2, (iy + ay) / 2 - t * 0.44), b(ix + 2, iy - t * 0.4)], h.browColor);
+    shape([b(ix, iy - t * 0.2), b(ix + 1.5, iy + t * 0.3), b((ix + ax) / 2, (iy + ay) / 2 + t * 0.52), b(ax, ay + t * 0.4), ...tail(1), b(tx, ty), ...tail(-1), b(ax, ay - t * 0.4), b((ix + ax) / 2, (iy + ay) / 2 - t * 0.44), b(ix + 2, iy - t * 0.4)], h.browColor);
     wash(1);
   }
   c.restore();

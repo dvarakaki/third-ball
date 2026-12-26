@@ -17,6 +17,8 @@ export interface Head {
   eyes: { x: number; w: number; open: number; low: number; tilt: number; fold: number; iris: string; /** Branco do olho, mais escuro em olhos sombreados. */ white?: string };
   /** Começo, arco e ponta da sobrancelha. */
   brow: [XY, XY, XY]; browSize: number; browColor: string; browAlpha: number;
+  /** Quanto da grossura a sobrancelha guarda perto da ponta, em vez de afinar desde o arco. */
+  browTail?: number;
   /** Meia largura, altura da base e quanto a ponta avança além do comum. */
   nose: [number, number, number?];
   /** Meia largura, altura, lábio de cima, lábio de baixo e subida dos cantos. */
