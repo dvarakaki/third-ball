@@ -21,6 +21,8 @@ export interface Head {
   browTail?: number;
   /** Meia largura, altura da base e quanto a ponta avança além do comum. */
   nose: [number, number, number?];
+  /** Ponta redonda: quanto ela desce abaixo das asas. */
+  bulb?: number;
   /** Meia largura, altura, lábio de cima, lábio de baixo e subida dos cantos. */
   mouth: [number, number, number, number, number];
   lips: string; teeth?: number;

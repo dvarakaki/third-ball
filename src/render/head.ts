@@ -207,15 +207,17 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
 
   // ---- nariz e boca saem do contorno de perfil
   if (vz > -0.2) {
-    const nw = h.nose[0], tip = 14 + (h.nose[2] ?? 0);
+    const nw = h.nose[0], tip = 14 + (h.nose[2] ?? 0), ball = h.bulb ?? 0;
+    /** Meio da base do nariz: um ponto, ou um arco quando a ponta é redonda. */
+    const round = (y: number, z: number) => (ball ? [on(-nw * 0.3, y - ball * 0.72, z), on(0, y - ball, z), on(nw * 0.3, y - ball * 0.72, z)] : [on(0, y, z)]);
     for (const s of vx > 0 ? [-1, 1] : [1, -1]) {
-      const pts = [on(0, 3), on(0, N * 0.45, tip * 0.45), on(0, N + 7, tip), on(0, N, tip * 0.75), on(s * nw * 0.7, N - 0.5, 3), on(s * nw, N + 4, 0), on(s * nw * 0.8, N + 9, 0), on(s * nw * 0.34, N * 0.4, 0)];
+      const pts = [on(0, 3), on(0, N * 0.45, tip * 0.45), on(0, N + 7, tip), on(0, N - ball * 0.5, tip * 0.75), on(s * nw * 0.7, N - 0.5, 3), on(s * nw, N + 4, 0), on(s * nw * 0.8, N + 9, 0), on(s * nw * 0.34, N * 0.4, 0)];
       if (s * vx < -0.55) continue;
       pen.path(pts, tone);
       if (s > 0 === vx <= 0.35) { wash(0.34); pen.path(pts, shade(tone, 0.2)); wash(1); }
     }
     if (Math.abs(vx) < 0.92) {
-      shape([on(-nw * 0.95, N + 2.5, 1), on(-nw * 0.5, N + 2.2, 5), on(0, N + 1.6, tip * 0.8), on(nw * 0.5, N + 2.2, 5), on(nw * 0.95, N + 2.5, 1), on(nw * 0.5, N - 1.8, 3), on(0, N - 3.2, 5), on(-nw * 0.5, N - 1.8, 3)], shade(tone, 0.32));
+      shape([on(-nw * 0.95, N + 2.5, 1), on(-nw * 0.5, N + 2.2, 5), ...round(N + 1.6, tip * 0.8), on(nw * 0.5, N + 2.2, 5), on(nw * 0.95, N + 2.5, 1), on(nw * 0.5, N - 1.8, 3), ...round(N - 3.2, 5).reverse(), on(-nw * 0.5, N - 1.8, 3)], shade(tone, 0.32));
       if (near) for (const s of [-1, 1]) if (s * vx > -0.5) {
         shape([on(s * nw * 0.22, N + 0.2, 7), on(s * nw * 0.45, N + 2, 5), on(s * nw * 0.7, N + 0.6, 3), on(s * nw * 0.45, N - 0.8, 4)], shade(tone, 0.75));
         wash(0.7); stroke([on(s * nw * 0.86, N + 11, 1), on(s * nw * 1.04, N + 5, 0), on(s * nw * 0.8, N - 0.5, 1)], 1.2, shade(tone, 0.45)); wash(1);
