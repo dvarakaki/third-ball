@@ -64,7 +64,7 @@ function model(h: Head) {
   // pontas soltas que quebram o contorno liso do cabelo
   const tufts: XYZ[][] = [];
   const top = h.hair[0][0];
-  if (h.spike) for (let i = 0; i < 40; i++) {
+  if (h.spike) for (let i = 0; i < (h.tufts ?? 40); i++) {
     const y = lerp(38, top, noise(i + 0.3) ** 0.7), a = (i * 137.5 + noise(i) * 40) * DEG, r = hair(y), n = h.spike * (0.5 + noise(i * 1.9));
     const at = (da: number, k: number, up: number): XYZ => [(r.w + k) * Math.sin(a + da), y + up, r.c + (r.d + k) * Math.cos(a + da)];
     const lift = clamp((y - 20) / (top - 20), 0, 1), lean = (noise(i * 5.3) - 0.5) * 0.25 + h.sweep * 0.004;

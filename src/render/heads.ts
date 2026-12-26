@@ -46,6 +46,8 @@ export interface Head {
   nape: number;
   /** Tamanho das pontas soltas, quanto o topo avança, e inclinação dos fios em graus. */
   spike: number; quiff: number; sweep: number;
+  /** Quantas pontas soltas, quando não são as 40 de sempre: muitas e curtas dão cabelo arrepiado. */
+  tufts?: number;
   /** Ângulo da risca, quando os fios saem dela. */
   part?: number;
   /** Lados raspados: quanto da pele aparece. */
