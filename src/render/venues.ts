@@ -3,7 +3,7 @@
  * piso grafite, painéis de LED, palco com portal e uma cor só por evento, que também banha a torcida.
  */
 export type ArenaId = 'classica' | 'singapura' | 'jeda' | 'montpellier' | 'hongkong' | 'goa';
-export type TableId = 'marinho' | 'preta' | 'azul';
+export type TableId = 'marinho' | 'preta' | 'azul' | 'rubi';
 
 /** Forma chapada do telão, em metros a partir do centro do palco: `far` fica atrás, mais escura. */
 export interface Shape { pts: [number, number][]; far?: boolean; hole?: boolean }
@@ -111,5 +111,8 @@ export const TABLES: Record<TableId, TableLook> = {
   preta: { id: 'preta', name: 'Preta', about: 'A do circuito: base e rede acendem na cor da arena', top: '#1f2027', near: '#272830', side: '#0d0d11' },
   azul: {
     id: 'azul', name: 'Azul', about: 'O azul tradicional de campeonato', top: '#1259a6', near: '#1766b8', side: '#0c3c74', tape: '#fbf1dd', post: '#14181f', legs: '#20262f',
+  },
+  rubi: {
+    id: 'rubi', name: 'Rubi', about: 'O vermelho do Mundial de Doha, em 2025', top: '#9c2348', near: '#ab2a52', side: '#5d1129', tape: '#fbf1dd', post: '#2a0c16', led: '#ff7d9c',
   },
 };
