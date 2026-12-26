@@ -31,6 +31,8 @@ export class Pen {
   private f = 1;
   w = 1;
   h = 1;
+  /** Onde está a câmera: decide que faces aparecem. */
+  eye: P = { x: 0, y: 0, z: 0 };
   constructor(readonly c: CanvasRenderingContext2D) {}
 
   look(cam: THREE.PerspectiveCamera, w: number, h: number): void {
@@ -39,6 +41,7 @@ export class Pen {
     this.f = h / 2 / Math.tan((cam.fov * Math.PI) / 360);
     this.w = w;
     this.h = h;
+    this.eye = { x: cam.position.x, y: cam.position.y, z: cam.position.z };
   }
   private view(p: P): [number, number, number] {
     const v = this.v;
