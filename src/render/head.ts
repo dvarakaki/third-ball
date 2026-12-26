@@ -123,7 +123,7 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
     if (cam.clone().sub(o).dot(F[1]) > brink * k + EYES) { outline(m.crown).reverse().forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath(); }
   };
   const ear = (s: number) => {
-    const r = skin(-10), y0 = -L * 0.02, H = L * 0.45, out = 14 * h.ear;
+    const r = skin(-10), y0 = -L * 0.02 + (h.earTop ?? 0), H = L * 0.45 + (h.earTop ?? 0), out = 14 * h.ear;
     const e = (u: number, v: number) => at(s * (r.w - 3 + out * u), y0 - H * v, -6 - 24 * u);
     shape([e(-0.1, 0.1), e(0.45, -0.02), e(1.05, 0.12), e(1.1, 0.42), e(0.72, 0.78), e(0.3, 1), e(-0.1, 0.82)], shade(tone, 0.1));
     if (near && vz > -0.3) shape([e(0.25, 0.2), e(0.72, 0.18), e(0.76, 0.42), e(0.42, 0.66), e(0.2, 0.55)], shade(tone, 0.3));

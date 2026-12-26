@@ -11,7 +11,8 @@ export interface Head {
   width: [number, number, number, number, number, number, number];
   /** Frente e fundo do rosto em cada altura, em larguras do rosto, para quem foge do molde comum. */
   depth?: XY[];
-  ear: number;
+  /** Abertura da orelha e quanto ela começa acima do comum. */
+  ear: number; earTop?: number;
   /** Centro, meia largura, abertura de cima e de baixo, subida do canto de fora, dobra da pálpebra e cor. */
   eyes: { x: number; w: number; open: number; low: number; tilt: number; fold: number; iris: string };
   /** Começo, arco e ponta da sobrancelha. */
