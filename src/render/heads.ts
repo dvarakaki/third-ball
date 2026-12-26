@@ -68,7 +68,7 @@ export const HEADS = {
     eyes: { x: 29.3, w: 13.8, open: 3.9, low: 2.6, tilt: -0.6, fold: 2.4, iris: '#2b1810', white: '#dccabd' }, deep: 0.26, bags: 0.2,
     brow: [[10.5, 14.2], [29, 16], [54.5, 4.5]], browSize: 10.4, browTail: 0.8, browColor: '#251a17', browAlpha: 0.95,
     nose: [18, -37.5, 3], bulb: 2.2, mouth: [29, -54, 3, 7.6, 2.4], lips: '#cf8278', teeth: 5.8, folds: 0.26, beard: 0.1, beardColor: '#4d4a50',
-    color: '#2a1c1b', light: '#4b3531', dark: '#150d0d',
+    color: '#1b1513', light: '#4a3b35', dark: '#0c0807',
     hair: [[101, 14], [95, 40], [84, 56], [70, 66], [50, 72], [25, 73], [2, 66], [-16, 57], [-55, 48]],
     line: [[-64, -16], [-65, 6], [-61, 30], [-56, 48], [-48, 62], [-32, 70], [-12, 73], [8, 73], [28, 70], [44, 62], [53, 48], [59, 30], [64, 6], [63, -16]],
     nape: -50, spike: 0, quiff: 4, sweep: 24,
