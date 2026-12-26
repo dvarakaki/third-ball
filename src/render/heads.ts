@@ -62,7 +62,7 @@ export interface Head {
 export const HEADS = {
   // testa alta, cabelo curto e arrumado, sobrancelha grossa, nariz comprido e sorriso
   hugo: {
-    chin: 107, length: 0.123, width: [58, 62.5, 63.5, 61, 56, 48, 38.5], ear: 1.25,
+    chin: 107, length: 0.123, width: [58, 62.5, 63.5, 61, 56, 48, 38.5], ear: 1.5, earTop: 7,
     depth: [[0.9, -0.6], [1.1, -0.8], [1.16, -0.9], [1.1, -0.9], [1.14, -0.62], [1.14, -0.52], [1.1, -0.34], [1.06, -0.12]],
     eyes: { x: 29, w: 15.5, open: 5.6, low: 4, tilt: 1, fold: 4.5, iris: '#4a3a34' },
     brow: [[12, 15.5], [33, 19.5], [52, 12.5]], browSize: 8.6, browColor: '#2c1f1c', browAlpha: 0.95,
