@@ -48,7 +48,7 @@ function model(h: Head) {
   const skin = (y: number): Ring => { const w = table(face, y, 1), f = table(face, y, 2), b = table(face, y, 3); return { w, d: (f - b) / 2, c: (f + b) / 2 }; };
   /** Superfície do cabelo; abaixo da testa o volume de trás não passa para a frente do rosto. */
   const hair = (y: number, behind = false, deg = 0): Ring => {
-    const w = table(mane, y, 1), k = y > 40 ? w / wide : 1, f = behind && y < 40 ? 0.4 * W : (fw + h.quiff * clamp((y - 40) / 30, 0, 1)) * k ** 0.7, b = -(1.72 * W + 4) * k ** 0.7 * (1 - 0.34 * clamp((14 - y) / 62, 0, 1) ** 1.3);
+    const w = table(mane, y, 1), k = y > 40 ? w / wide : 1, f = behind && y < 40 ? 0.4 * W : (fw + h.quiff * clamp((y - 40) / 30, 0, 1)) * k ** 0.7, b = -((h.occiput ?? 1.72) * W + 4) * k ** 0.7 * (1 - 0.34 * clamp((14 - y) / 62, 0, 1) ** 1.3);
     const r = { w, d: (f - b) / 2, c: (f + b) / 2 }, t = behind ? 0 : clamp((16 - y) / 16, 0, 1) * clamp((112 - Math.abs(deg)) / 24, 0, 1), q = skin(y);
     // a costeleta encosta na pele em vez de sobrar para fora do rosto
     return { w: lerp(r.w, q.w + 0.6, t), d: lerp(r.d, q.d + 0.6, t), c: lerp(r.c, q.c, t) };

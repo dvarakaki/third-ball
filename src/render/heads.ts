@@ -48,6 +48,8 @@ export interface Head {
   spike: number; quiff: number; sweep: number;
   /** Quantas pontas soltas, quando não são as 40 de sempre: muitas e curtas dão cabelo arrepiado. */
   tufts?: number;
+  /** Quanto a nuca avança para trás, em larguras do rosto (1,72 é o comum). */
+  occiput?: number;
   /** Ângulo da risca, quando os fios saem dela. */
   part?: number;
   /** Lados raspados: quanto da pele aparece. */
