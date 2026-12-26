@@ -1,5 +1,8 @@
-/** Arenas e mesas que o jogador escolhe. */
-export type ArenaId = 'classica';
+/**
+ * Arenas e mesas que o jogador escolhe. As arenas de etapa seguem o que o WTT usa: quadra de oito lados,
+ * piso grafite, painéis de LED, palco com portal e uma cor só por evento, que também banha a torcida.
+ */
+export type ArenaId = 'classica' | 'singapura';
 export type TableId = 'marinho';
 
 /** Forma chapada do telão, em metros a partir do centro do palco: `far` fica atrás, mais escura. */
@@ -34,12 +37,37 @@ export function mix(a: string, b: string, t: number): string {
   return '#' + [1, 3, 5].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t).toString(16).padStart(2, '0')).join('');
 }
 
+/* ---- formas do telão */
+const box = (x: number, w: number, h: number, far = false): Shape => ({ pts: [[x, 0], [x + w, 0], [x + w, h], [x, h]], far });
+const poly = (...pts: [number, number][]): Shape => ({ pts });
+const arc = (x: number, y: number, r: number, from = 0, to = 2, hole = false): Shape =>
+  ({ pts: Array.from({ length: 25 }, (_, i) => { const a = (from + ((to - from) * i) / 24) * Math.PI; return [x + r * Math.cos(a), y + r * Math.sin(a)]; }), hole });
+const row = (x: number, w: number, hs: number[], far = false) => hs.map((h, i) => box(x + i * w, w * 0.86, h, far));
+
+const SINGAPURA = [
+  ...row(-6.6, 0.5, [0.7, 1.1, 0.8, 0.6, 1.2, 0.9, 0.7, 1.3, 1, 0.6], true), ...row(1.8, 0.5, [0.9, 1.5, 1.9, 1.3, 0.7, 0.6, 0.8, 0.5, 0.9, 0.6], true),
+  // três torres sob um terraço em forma de barco
+  ...[-5.2, -4.3, -3.4].map((x) => poly([x, 0], [x + 0.52, 0], [x + 0.4, 1.7], [x + 0.08, 1.7])), poly([-5.5, 1.74], [-2.5, 1.74], [-2.2, 1.98], [-5.35, 1.9]),
+  // roda-gigante
+  arc(4.7, 1.25, 1.02), arc(4.7, 1.25, 0.9, 0, 2, true), poly([4.7, 1.3], [4.35, 0], [4.45, 0], [4.7, 1.1], [4.95, 0], [5.05, 0]),
+];
+
+/** Arena de etapa: tudo sai da cor do evento, com o piso sempre grafite para a bola e os atletas saltarem. */
+function stop(id: ArenaId, name: string, about: string, glow: string, ink: string, city: Shape[]): Arena {
+  return {
+    id, name, about, glow, ink, city, shade: 'rgb(0 0 0 / .34)',
+    floor: mix('#3b3c45', glow, 0.07), lane: mix('#484953', glow, 0.08), wall: mix('#15151b', glow, 0.07), back: mix('#111116', glow, 0.05),
+    crowd: [0.1, 0.14, 0.19, 0.25, 0.32, 0.4].map((k) => mix(ink, glow, k)),
+  };
+}
+
 export const ARENAS: Record<ArenaId, Arena> = {
   classica: {
     id: 'classica', name: 'Clássica', about: 'A quadra verde-mar do Third Ball',
     ink: '#0b2b31', floor: '#1b8a7a', lane: '#1f9886', wall: '#11434a', back: '#0e3a41', glow: '#ff6b4a', shade: 'rgb(11 43 49 / .3)',
     crowd: ['#0c2f35', '#0d333a', '#0e383f', '#0f3d44', '#104249', '#11474e'],
   },
+  singapura: stop('singapura', 'Singapura', 'Vermelho de Grand Smash', '#f2263f', '#16080c', SINGAPURA),
 };
 
 export const TABLES: Record<TableId, TableLook> = {
