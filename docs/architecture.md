@@ -45,11 +45,12 @@ Only reads simulation state. Three.js is used for vector and camera math; everyt
 - **The gesture does not move the racket.** It schedules a complete stroke at the ideal instant, so animations always play in full.
 - **Shot = gesture + solver + error.** The gesture sets target, spin and power. The solver finds the trajectory. Poor timing, overstretching or misread spin push the ball off course.
 - **The simulation is deterministic.** The same seed and intents produce the same match on the same platform.
+- **Changing ends turns the court, not the game.** Player 0 always plays at +z in the simulation. The stage walks both players around the table while the camera follows, then draws the court half a turn around.
 - **Events drive feedback.** The match emits `MatchEvent`s; sound, HUD and crowd react to them.
 - **Motion is a game setting.** Interface animations follow the in-game "Animações" switch, not `prefers-reduced-motion`.
 
 ## Known simplifications
 
-- Players do not change ends between games.
+- Players change ends between games, but not at five points in the deciding game.
 - There are no volleys, obstruction calls, time-outs or expedite rule.
 - The vertical angle of the return is assisted; speed and spin come from the impact.
