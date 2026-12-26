@@ -3,8 +3,12 @@ import { clamp } from '../sim/ball';
 import { CHANGE_TIME } from '../sim/match';
 
 type XZ = { x: number; z: number };
+/** Passada completa (dois passos, m), parte dela com o pé no chão e altura do pé no ar. */
+const STRIDE = 1.35, STANCE = 0.62, LIFT = 0.07;
 /** Tempo para pegar ritmo e para parar, e para virar o corpo na saída e na chegada (s). */
 const RAMP = 0.7, PIVOT = 0.6;
+/** Afastamento lateral de cada pé: parado e andando. */
+const STAND = 0.17, NARROW = 0.08;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /**
@@ -43,5 +47,32 @@ export class Walk {
     const out = smooth(clamp(t / PIVOT, 0, 1)), end = smooth(clamp((t - CHANGE_TIME + PIVOT) / PIVOT, 0, 1));
     const h = this.course(d) * out;
     return { x: p.x, z: p.z, heading: h + (turn - h) * end };
+  }
+
+  /** Passadas dadas até `t`. Começa e termina com os dois pés no chão: na chegada ainda dá passos no lugar, virando. */
+  private steps(t: number): number {
+    const n = this.length / STRIDE, last = Math.ceil(n - STANCE / 2) + 0.56;
+    return this.gone(t) / STRIDE - 0.45 * (1 - smooth(clamp(t / RAMP, 0, 1))) + (last - n) * smooth(clamp((t - CHANGE_TIME + 1) / 0.95, 0, 1));
+  }
+
+  /** Pé no chão preso ao piso, ou no ar a caminho do próximo apoio. `side` -1 é o pé esquerdo, 1 o direito. */
+  foot(t: number, side: 1 | -1, out: THREE.Vector3): void {
+    const c = this.steps(t) - (side > 0 ? 0.5 : 0), n = Math.floor(c), f = c - n;
+    this.plant(n, side, out);
+    if (f <= STANCE) return;
+    const u = (f - STANCE) / (1 - STANCE), next = new THREE.Vector3();
+    this.plant(n + 1, side, next);
+    const step = out.distanceTo(next);
+    out.lerp(next, smooth(u));
+    out.y = LIFT * Math.sin(Math.PI * u) * Math.min(1, step / 0.4);
+  }
+  private plant(n: number, side: 1 | -1, out: THREE.Vector3): void {
+    const d = clamp((n + (side > 0 ? 0.5 : 0) + STANCE / 2) * STRIDE, 0, this.length), L = this.length;
+    // nas pontas o pé fica onde o corpo parado, de frente para a mesa, o quer
+    const edge = 1 - clamp(Math.min(d, L - d) / 0.5, 0, 1), wide = NARROW + (STAND - NARROW) * edge;
+    const h = d <= 0 ? 0 : d >= L ? this.way * Math.PI : this.course(d);
+    out.copy(this.point(d));
+    out.x += Math.cos(h) * wide * side;
+    out.z -= Math.sin(h) * wide * side;
   }
 }
