@@ -21,7 +21,7 @@ svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; s
 
 /* ---- controles */
 button { font: 600 17px/1 var(--font); min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--r); cursor: pointer; color: var(--paper); background: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: background var(--fast), transform var(--fast); touch-action: manipulation; }
-button:hover { background: #1b4f57; }
+button:hover { background: color-mix(in srgb, var(--ink-2), #fff 8%); }
 button:active { transform: scale(.97); }
 button.primary { background: var(--ball); color: var(--ink); font-weight: 700; font-size: 20px; }
 button.primary:hover { background: var(--ball-2); }
@@ -53,7 +53,7 @@ button.icon:hover { background: var(--ink-2); }
 .logo circle { fill: var(--ball); stroke: none; font-size: 50px; }
 .top nav { display: flex; gap: 4px; }
 .top button { background: none; padding: 0 14px; }
-.top button:hover { background: rgb(11 43 49 / .45); }
+.top button:hover { background: color-mix(in srgb, var(--ink) 45%, transparent); }
 
 .table { z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 860px; align-self: center; height: 100%; }
 .half { container-type: inline-size; position: relative; display: grid; grid-template: minmax(200px, 1fr) auto auto / minmax(0, 1fr); background: var(--table); border: 4px solid var(--paper); }
@@ -88,7 +88,7 @@ button.icon:hover { background: var(--ink-2); }
 .faces canvas { display: block; height: 100%; width: auto; margin: auto; transform-origin: 50% 100%; transition: scale .2s var(--out); }
 .faces label:hover canvas { scale: 1.14; }
 .faces input:checked + span canvas { animation: pop .42s var(--spring); }
-.faces label:hover span { background: #3d5fb0; }
+.faces label:hover span { background: color-mix(in srgb, var(--table-2), #fff 14%); }
 .faces input:checked + span { background: var(--paper); box-shadow: 0 0 0 3px var(--paper), 0 7px var(--ball); }
 @container (max-width: 400px) { .ovr span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container (min-width: 620px) { .faces { grid-template-columns: repeat(10, minmax(0, 1fr)); } .plays { min-height: 1.4em; } }
