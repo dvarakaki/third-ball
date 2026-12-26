@@ -152,6 +152,8 @@ const MIN_Z = TABLE.halfL + 0.28;
 const HOME = 2, FAR = 3.6, HUMAN_FAR = 3;
 /** Passo para trás (m) logo depois de bater, para ter tempo na próxima bola. */
 const RECOVER = 0.25;
+/** Onde o sacador e o recebedor esperam o saque: x para o lado da mão que joga e distância da rede. */
+const SERVE_SPOT = { x: -0.42, z: 1.95 }, WAIT_X = -0.18;
 
 export interface Stats { winners: [number, number]; aces: [number, number]; topSpeed: [number, number]; longestRally: number; points: number }
 
@@ -406,11 +408,11 @@ export class Match {
     const serving = this.server === s && (this.phase === 'ready' || this.phase === 'toss');
     if (!it.wait || serving) {
       const h = this.handSign(s);
-      let gx = -0.18 * h, gz = Math.min(this.far(s), p.home + (this.phase === 'rally' && p.home >= HOME ? RECOVER : 0)) - 0.2 * this.near(s);
+      let gx = WAIT_X * h, gz = Math.min(this.far(s), p.home + (this.phase === 'rally' && p.home >= HOME ? RECOVER : 0)) - 0.2 * this.near(s);
       if (serving) {
-        gz = 1.95;
+        gz = SERVE_SPOT.z;
         // o sacador escolhe a posição com o mouse até lançar a bola
-        gx = !p.racket ? -0.42 * h : this.phase === 'toss' ? p.x : clamp(p.racket.x - 0.3 * h, -0.8, 0.8);
+        gx = !p.racket ? SERVE_SPOT.x * h : this.phase === 'toss' ? p.x : clamp(p.racket.x - 0.3 * h, -0.8, 0.8);
       }
       else if (p.plan) {
         gx = p.plan.pos.x - h * (p.plan.hand === 'fh' ? FH_OFFSET : BH_OFFSET);
