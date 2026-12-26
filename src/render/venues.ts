@@ -19,6 +19,8 @@ export interface Arena {
   shade: string;
   /** Só nas arenas de etapa, que têm oito lados e palco: o desenho da cidade no telão. */
   city?: Shape[];
+  /** Cores da interface; sem elas ficam as da folha de estilo. */
+  ui?: Record<string, string>;
 }
 
 export interface TableLook {
@@ -85,11 +87,12 @@ const GOA = [
 ];
 
 /** Arena de etapa: tudo sai da cor do evento, com o piso sempre grafite para a bola e os atletas saltarem. */
-function stop(id: ArenaId, name: string, about: string, glow: string, ink: string, city: Shape[]): Arena {
+function stop(id: ArenaId, name: string, about: string, glow: string, ink: string, city: Shape[], ui: { floor: string; soft: string }): Arena {
   return {
     id, name, about, glow, ink, city, shade: 'rgb(0 0 0 / .34)',
     floor: mix('#3b3c45', glow, 0.07), lane: mix('#484953', glow, 0.08), wall: mix('#15151b', glow, 0.07), back: mix('#111116', glow, 0.05),
     crowd: [0.1, 0.14, 0.19, 0.25, 0.32, 0.4].map((k) => mix(ink, glow, k)),
+    ui: { '--ink': ink, '--ink-2': mix(ink, glow, 0.2), '--line': mix(ink, glow, 0.42), '--floor': ui.floor, '--soft': ui.soft },
   };
 }
 
@@ -99,11 +102,11 @@ export const ARENAS: Record<ArenaId, Arena> = {
     ink: '#0b2b31', floor: '#1b8a7a', lane: '#1f9886', wall: '#11434a', back: '#0e3a41', glow: '#ff6b4a', shade: 'rgb(11 43 49 / .3)',
     crowd: ['#0c2f35', '#0d333a', '#0e383f', '#0f3d44', '#104249', '#11474e'],
   },
-  singapura: stop('singapura', 'Singapura', 'Vermelho de Grand Smash', '#f2263f', '#16080c', SINGAPURA),
-  jeda: stop('jeda', 'Jidá', 'Verde de Grand Smash', '#1fc46a', '#06150e', JEDA),
-  montpellier: stop('montpellier', 'Montpellier', 'Violeta das etapas Champions', '#b53cf5', '#10081a', MONTPELLIER),
-  hongkong: stop('hongkong', 'Hong Kong', 'Dourado das finais do ano', '#ffa21f', '#140d05', HONGKONG),
-  goa: stop('goa', 'Goa', 'Azul das etapas Star Contender', '#2b7bff', '#070d1a', GOA),
+  singapura: stop('singapura', 'Singapura', 'Vermelho de Grand Smash', '#f2263f', '#16080c', SINGAPURA, { floor: '#561420', soft: '#ecc9cd' }),
+  jeda: stop('jeda', 'Jidá', 'Verde de Grand Smash', '#1fc46a', '#06150e', JEDA, { floor: '#0f4a2f', soft: '#bfe0cd' }),
+  montpellier: stop('montpellier', 'Montpellier', 'Violeta das etapas Champions', '#b53cf5', '#10081a', MONTPELLIER, { floor: '#3f1a63', soft: '#dfcbee' }),
+  hongkong: stop('hongkong', 'Hong Kong', 'Dourado das finais do ano', '#ffa21f', '#140d05', HONGKONG, { floor: '#53380f', soft: '#ead7b6' }),
+  goa: stop('goa', 'Goa', 'Azul das etapas Star Contender', '#2b7bff', '#070d1a', GOA, { floor: '#14356b', soft: '#c3d3ee' }),
 };
 
 export const TABLES: Record<TableId, TableLook> = {
