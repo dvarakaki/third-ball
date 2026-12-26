@@ -2,7 +2,7 @@
  * Arenas e mesas que o jogador escolhe. As arenas de etapa seguem o que o WTT usa: quadra de oito lados,
  * piso grafite, painéis de LED, palco com portal e uma cor só por evento, que também banha a torcida.
  */
-export type ArenaId = 'classica' | 'singapura' | 'jeda' | 'montpellier';
+export type ArenaId = 'classica' | 'singapura' | 'jeda' | 'montpellier' | 'hongkong';
 export type TableId = 'marinho';
 
 /** Forma chapada do telão, em metros a partir do centro do palco: `far` fica atrás, mais escura. */
@@ -68,6 +68,12 @@ const MONTPELLIER = [
   // arco do triunfo
   box(3.4, 2.3, 1.7), { pts: [[3.25, 1.7], [5.85, 1.7], [5.85, 1.92], [3.25, 1.92]] } as Shape, gate(4.55, 0.95, 0.85),
 ];
+const HONGKONG = [
+  { pts: [[-6.8, 0], [-6.8, 1.2], [-5.2, 1.9], [-3.8, 1.5], [-2.2, 2.1], [0, 1.4], [2.2, 2], [4, 1.5], [5.6, 2.2], [6.8, 1.4], [6.8, 0]], far: true } as Shape,
+  ...row(-6.6, 0.46, [0.9, 1.4, 1.1, 1.7, 0.8, 1.3, 2.3, 1.2, 1.6, 0.9]), ...row(1.9, 0.46, [1, 1.5, 0.8, 2.0, 1.2, 0, 0, 1.6, 1, 1.4]),
+  // torre de prismas
+  poly([4.24, 0], [4.94, 0], [4.94, 1.5], [4.6, 2.5], [4.24, 1.9]), poly([4.52, 2.4], [4.56, 2.4], [4.55, 2.9]), poly([4.64, 2.4], [4.68, 2.4], [4.65, 2.85]),
+];
 
 /** Arena de etapa: tudo sai da cor do evento, com o piso sempre grafite para a bola e os atletas saltarem. */
 function stop(id: ArenaId, name: string, about: string, glow: string, ink: string, city: Shape[]): Arena {
@@ -87,6 +93,7 @@ export const ARENAS: Record<ArenaId, Arena> = {
   singapura: stop('singapura', 'Singapura', 'Vermelho de Grand Smash', '#f2263f', '#16080c', SINGAPURA),
   jeda: stop('jeda', 'Jidá', 'Verde de Grand Smash', '#1fc46a', '#06150e', JEDA),
   montpellier: stop('montpellier', 'Montpellier', 'Violeta das etapas Champions', '#b53cf5', '#10081a', MONTPELLIER),
+  hongkong: stop('hongkong', 'Hong Kong', 'Dourado das finais do ano', '#ffa21f', '#140d05', HONGKONG),
 };
 
 export const TABLES: Record<TableId, TableLook> = {
