@@ -178,7 +178,7 @@ export class Stage {
       pen.disc(this.mark.x, TABLE.top, this.mark.z, 0.12, 0.12, `rgb(251 241 221 / ${0.45 * Math.min(1, this.mark.t * 2.5)})`);
     }
     if (!done && ball.z < 0) { paintBall(); done = true; }
-    drawNet(pen, this.table);
+    drawNet(pen, this.arena, this.table);
     if (!done && ball.z < near - 0.75) { paintBall(); done = true; }
     this.drawPlayer(0, m, simDt, cam);
     if (!done) paintBall();

@@ -195,7 +195,7 @@ export function drawTable(pen: Pen, a: Arena, look: TableLook): void {
   pen.poly(quad(-0.005, 0.005, Y, -L, L), CREAM);
 }
 
-export function drawNet(pen: Pen, look: TableLook): void {
+export function drawNet(pen: Pen, a: Arena, look: TableLook): void {
   const x = NET.halfW, y0 = TABLE.top, y1 = NET.top, c = pen.c;
   pen.poly([P(-x, y0, 0), P(x, y0, 0), P(x, y1, 0), P(-x, y1, 0)], 'rgb(251 241 221 / .16)');
   c.beginPath();
@@ -204,6 +204,6 @@ export function drawNet(pen: Pen, look: TableLook): void {
   c.strokeStyle = 'rgb(251 241 221 / .3)';
   c.lineWidth = 1;
   c.stroke();
-  pen.line(P(-x, y1, 0), P(x, y1, 0), 0.02, look.tape);
-  for (const s of [-1, 1]) pen.line(P(s * x, y0 - 0.05, 0), P(s * x, y1 + 0.01, 0), 0.028, look.post);
+  pen.line(P(-x, y1, 0), P(x, y1, 0), 0.02, look.tape ?? mix(a.glow, '#ffffff', 0.2));
+  for (const s of [-1, 1]) pen.line(P(s * x, y0 - 0.05, 0), P(s * x, y1 + 0.01, 0), 0.028, look.post ?? a.glow);
 }

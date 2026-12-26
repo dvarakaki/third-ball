@@ -22,10 +22,8 @@ export interface TableLook {
   id: TableId; name: string; about: string;
   /** Tampo do lado de lá, do lado de cá e lateral. */
   top: string; near: string; side: string;
-  /** Fita e postes da rede. */
-  tape: string; post: string;
-  /** Luz da base; sem ela, a cor da arena. */
-  led?: string;
+  /** Sem cor própria, a fita da rede e a base acendem com a cor da arena. */
+  tape?: string; post?: string; led?: string;
   /** Pés em V. Sem eles, a mesa tem base inteiriça iluminada. */
   legs?: string;
 }
