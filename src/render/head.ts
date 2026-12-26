@@ -57,9 +57,9 @@ function model(h: Head) {
   const front = h.line.map(([x, y]): XY => [Math.asin(clamp(x / hair(y).w, -0.985, 0.985)) / DEG, y]);
   const line = [...back(-1), ...front, ...back(1).reverse()];
   const rings = (at: (y: number) => Ring, ys: number[]) => ys.flatMap((y): XYZ[] => { const r = at(y); return Array.from({ length: 24 }, (_, i) => { const a = i * 15 * DEG; return [r.w * Math.sin(a), y, r.c + r.d * Math.cos(a)]; }); });
-  const faceBall = rings(skin, face.map(([y]) => y)), hairBall = rings((y) => hair(y, true), mane.map(([y]) => y).filter((y) => y >= h.nape));
+  const hairBall = rings((y) => hair(y, true), mane.map(([y]) => y).filter((y) => y >= h.nape));
   // acima do ponto mais alto da testa é cabelo em volta toda
-  const brink = Math.max(...h.line.map(([, y]) => y)), crown = rings((y) => hair(y), [brink, ...mane.map(([y]) => y).filter((y) => y > brink)]);
+  const brink = Math.max(...h.line.map(([, y]) => y)), faceBall = rings(skin, face.map(([y]) => y).filter((y) => y < brink + 3)), crown = rings((y) => hair(y), [brink, ...mane.map(([y]) => y).filter((y) => y > brink)]);
   // pontas soltas que quebram o contorno liso do cabelo
   const tufts: XYZ[][] = [];
   const top = h.hair[0][0];
