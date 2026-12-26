@@ -44,8 +44,8 @@ const SHOT: Partial<Record<Shot, string>> = {
   loop: 'Topspin pesado', smash: 'Smash', flick: 'Flick', chiquita: 'Chiquita', lob: 'Lob', chop: 'Cortada', drop: 'Deixada',
 };
 
-/** Variáveis da folha de estilo que a arena pode trocar. */
-const UI_COLORS = new Set(Object.values(ARENAS).flatMap((v) => Object.keys(v.ui ?? {})));
+/** Variáveis da folha de estilo que a arena e a mesa podem trocar. */
+const UI_COLORS = new Set([...Object.values(ARENAS), ...Object.values(TABLES)].flatMap((v) => Object.keys(v.ui ?? {})));
 
 const ATTRS: [string, keyof Skills][] = [['Forehand', 'fh'], ['Backhand', 'bh'], ['Efeito', 'spin'], ['Precisão', 'control'], ['Pernas', 'feet']];
 /** Nota em barra: no elenco ninguém fica abaixo de 75, então a barra começa ali e as diferenças aparecem. Cheia só no 99. */
@@ -215,11 +215,11 @@ export class Ui {
 
   private view(): void { paintVenue($(this.root, '.view canvas'), 'arena', ARENAS[this.settings.arena], TABLES[this.settings.table], this.clock); }
 
-  /** Arena e mesa escolhidas: miniaturas, textos e as cores do menu. */
+  /** Arena e mesa escolhidas: miniaturas, textos e as cores do menu, que é a própria mesa vista de cima. */
   private venue(): void {
     const a = ARENAS[this.settings.arena], t = TABLES[this.settings.table], css = document.documentElement.style;
     for (const k of UI_COLORS) css.removeProperty(k);
-    for (const [k, v] of Object.entries(a.ui ?? {})) css.setProperty(k, v);
+    for (const [k, v] of Object.entries({ ...a.ui, ...t.ui })) css.setProperty(k, v);
     $(this.root, '.place b').textContent = `${a.name}, ${t.name.toLowerCase()}`;
     $(this.root, '.view p').innerHTML = `<span><b>${a.name}</b> ${a.about}</span><span><b>Mesa ${t.name.toLowerCase()}</b> ${t.about}</span>`;
     paintVenue($(this.root, '.place canvas'), 'arena', a, t);

@@ -31,6 +31,7 @@ export interface TableLook {
   tape?: string; post?: string; led?: string;
   /** Pés em V. Sem eles, a mesa tem base inteiriça iluminada. */
   legs?: string;
+  ui?: Record<string, string>;
 }
 
 /** Mistura duas cores #rrggbb. */
@@ -109,14 +110,17 @@ export const ARENAS: Record<ArenaId, Arena> = {
   goa: stop('goa', 'Goa', 'Azul das etapas Star Contender', '#2b7bff', '#070d1a', GOA, { floor: '#14356b', soft: '#c3d3ee' }),
 };
 
+const DARK = { '--table': '#25262e', '--table-2': '#454854', '--table-line': '#646776', '--soft-blue': '#cfd0db' };
 export const TABLES: Record<TableId, TableLook> = {
   marinho: { id: 'marinho', name: 'Marinho', about: 'A do Third Ball', top: '#1c2f63', near: '#213873', side: '#13214a', tape: '#fbf1dd', post: '#ff6b4a', legs: '#ff6b4a' },
-  preta: { id: 'preta', name: 'Preta', about: 'A do circuito: base e rede acendem na cor da arena', top: '#1f2027', near: '#272830', side: '#0d0d11' },
+  preta: { id: 'preta', name: 'Preta', about: 'A do circuito: base e rede acendem na cor da arena', top: '#1f2027', near: '#272830', side: '#0d0d11', ui: DARK },
   azul: {
     id: 'azul', name: 'Azul', about: 'O azul tradicional de campeonato', top: '#1259a6', near: '#1766b8', side: '#0c3c74', tape: '#fbf1dd', post: '#14181f', legs: '#20262f',
+    ui: { '--table': '#14539a', '--table-2': '#2b70bd', '--table-line': '#6a9fd8', '--soft-blue': '#d3e2f5' },
   },
   rubi: {
     id: 'rubi', name: 'Rubi', about: 'O vermelho do Mundial de Doha, em 2025', top: '#9c2348', near: '#ab2a52', side: '#5d1129', tape: '#fbf1dd', post: '#2a0c16', led: '#ff7d9c',
+    ui: { '--table': '#8c2042', '--table-2': '#b03c60', '--table-line': '#cf7590', '--soft-blue': '#f5d5dd' },
   },
-  paris: { id: 'paris', name: 'Paris', about: 'Preta de contorno rosa, como a dos Jogos de 2024', top: '#1d1d26', near: '#25252f', side: '#f0589b', tape: '#ff8dbd', post: '#f0589b', led: '#ff6fae' },
+  paris: { id: 'paris', name: 'Paris', about: 'Preta de contorno rosa, como a dos Jogos de 2024', top: '#1d1d26', near: '#25252f', side: '#f0589b', tape: '#ff8dbd', post: '#f0589b', led: '#ff6fae', ui: DARK },
 };
