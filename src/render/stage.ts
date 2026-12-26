@@ -11,12 +11,16 @@ import { CORAL, CREAM, INK, drawArena, drawNet, drawRally, drawTable, drawTableS
 
 export const FH = '#ffc53d', BH = '#8fe4ff';
 const APPROACH = 0.6; // s em que o anel fecha
+/** Câmera: distância da rede e altura. De lado ela passa mais perto, para caber entre os painéis, e por isso sobe e abre o ângulo (graus). */
+const CAM = { z: 5.3, y: 3.7, side: 3.3, lift: 1.6, open: 7 };
 type Spot = { p: THREE.Vector3; t: number };
 
 /** Palco 2D: vetor chapado sobre uma câmera em perspectiva. Só lê a simulação. */
 export class Stage {
   readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
   showRing = true;
+  /** Câmera do desenho: igual à do jogo, mas pode dar a volta na mesa. */
+  private view = new THREE.PerspectiveCamera();
   private pen: Pen;
   private rigs: { rig: Rig; who: Athlete; swoosh: { a: THREE.Vector3; b: THREE.Vector3; t: number }[] }[] = [];
   private t = 0;
@@ -32,9 +36,22 @@ export class Stage {
   constructor(readonly canvas: HTMLCanvasElement) {
     this.pen = new Pen(canvas.getContext('2d', { alpha: false })!);
     addEventListener('resize', () => this.resize());
-    this.camera.position.set(0, 3.7, 5.3);
-    this.camera.lookAt(0, 0.62, 0.1);
+    this.aim(this.camera, 0);
     this.reset();
+  }
+
+  /** Câmera a `a` radianos do lugar de sempre, atrás do jogador 0. */
+  private aim(cam: THREE.PerspectiveCamera, a: number): void {
+    const s = Math.sin(a), c = Math.cos(a);
+    cam.position.set(CAM.side * s, CAM.y + CAM.lift * s * s, CAM.z * c);
+    cam.lookAt(0.1 * s, 0.62 + 0.15 * s * s, 0.1 * c);
+    cam.updateMatrixWorld();
+  }
+  /** Passa a desenhar visto de `a`. */
+  private from(a: number): void {
+    this.view.fov = this.camera.fov + CAM.open * Math.sin(a) ** 2;
+    this.aim(this.view, a);
+    this.pen.look(this.view, innerWidth, innerHeight);
   }
 
   private resize(): void {
@@ -89,7 +106,7 @@ export class Stage {
 
   update(m: Match, dt: number, simDt: number, ahead: number, pointer: { x: number; y: number } | null): void {
     this.t += dt;
-    const pen = this.pen, c = pen.c, cam = this.camera.position;
+    const pen = this.pen, c = pen.c, cam = this.view.position;
     this.cheerV += (0.02 - this.cheerV) * (1 - Math.exp(-dt * 0.8));
     this.rally.pulse *= Math.exp(-dt * 9);
     this.kick *= Math.exp(-dt * 14);
@@ -103,6 +120,7 @@ export class Stage {
     if (live && simDt > 0) this.trail.unshift({ p: ball.clone(), t: m.time });
     while (this.trail.length && m.time - this.trail[this.trail.length - 1].t > 0.13) this.trail.pop();
 
+    this.from(0);
     drawArena(pen, this.t, this.cheerV);
     if (m.phase === 'rally' || m.phase === 'over') drawRally(pen, this.rally.n, this.rally.pulse);
     drawTableShadow(pen);
