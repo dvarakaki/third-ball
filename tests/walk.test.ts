@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { Rig } from '../src/render/rig';
 import { Walk } from '../src/render/walk';
 import { NET, TABLE } from '../src/sim/constants';
-import { CHANGE_TIME } from '../src/sim/match';
+import { CHANGE_TIME, type Match } from '../src/sim/match';
 
 const FROMS = [{ x: -0.2, z: 2 }, { x: 1.1, z: 1.7 }, { x: -1.4, z: 3.1 }], TO = { x: 0.42, z: 1.95 };
 const all = FROMS.flatMap((from) => ([1, -1] as const).map((way) => ({ from, way, walk: new Walk(from, TO, way) })));
@@ -36,6 +37,20 @@ describe('caminhada da troca de lado', () => {
       }
       const end = walk.at(CHANGE_TIME);
       for (const f of now) expect(Math.hypot(f.x - end.x, f.z - end.z)).toBeLessThan(0.2);
+    }
+  });
+  it('o corpo não salta quando a quadra completa a meia volta', () => {
+    for (const lefty of [false, true]) for (const side of [0, 1] as const) {
+      const k = side ? -1 : 1, me = { x: TO.x * k, z: TO.z * k, vx: 0, vz: 0, plan: null, swing: null, prep: 'drive' };
+      const m = { time: 0, phase: 'change', phaseTime: 0, server: 1 - side, players: [me, me], ball: { p: { x: 0, y: 1, z: 0 } } };
+      const rig = new Rig(side, lefty), walk = new Walk(FROMS[0], TO, 1);
+      for (; m.phaseTime < CHANGE_TIME; m.phaseTime += 1 / 120, m.time += 1 / 120) rig.update(m as unknown as Match, 1 / 120, walk);
+      const { hips, head, ankle } = rig.joints, before = [hips, head, ...ankle].map((v) => new THREE.Vector3(-v.x, v.y, -v.z));
+      rig.turnAround();
+      m.phase = 'over';
+      rig.update(m as unknown as Match, 1 / 120);
+      const j = rig.joints;
+      [j.hips, j.head, ...j.ankle].forEach((v, i) => expect(v.distanceTo(before[i]), `${side} ${lefty} ${i}`).toBeLessThan(0.03));
     }
   });
 });
