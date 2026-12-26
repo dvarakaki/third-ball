@@ -29,8 +29,10 @@ const seats: { x: number; y: number; z: number; j: number; end: number }[][] = [
 }
 
 const { halfW: CW, halfL: CL, barrierH: CH } = COURT;
-/** Cantos da quadra, em volta. */
+/** Cantos da quadra, em volta: quatro ou oito. `k` encolhe em direção à mesa. */
 const RECT: XZ[] = [[-CW, -CL], [-CW, CL], [CW, CL], [CW, -CL]];
+const OCTO: XZ[] = [[-CW, -4.4], [-CW, 4.4], [-2, CL], [2, CL], [CW, 4.4], [CW, -4.4], [2, -CL], [-2, -CL]];
+const octo = (k: number) => OCTO.map(([x, z]) => P(x - Math.sign(x) * k, 0, z - Math.sign(z) * k));
 
 /** Palco numa das pontas: telão com a cidade, portal de oito lados e passarela. */
 const STAGE = { z: -9.2, half: 6.8, y: 0.1, h: 3.3 };
@@ -69,22 +71,42 @@ export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
     c.fillStyle = a.crowd[ROWS - 1 - r];
     c.fill();
   }
-  pen.poly(quad(-CW, CW, 0, -CL, CL), a.floor);
-  pen.poly(quad(-1.9, 1.9, 0, -CL, CL), a.lane);
+  if (show) {
+    pen.poly(octo(0), a.floor);
+    pen.poly(octo(0.42), a.glow);
+    pen.poly(octo(0.46), a.floor);
+    pen.poly(octo(1.25), a.lane);
+  } else {
+    pen.poly(quad(-CW, CW, 0, -CL, CL), a.floor);
+    pen.poly(quad(-1.9, 1.9, 0, -CL, CL), a.lane);
+  }
   drawWalls(pen, a);
 }
 
 /** Painéis em volta da quadra, só os que mostram a face de dentro. */
 function drawWalls(pen: Pen, a: Arena): void {
-  const y = CH / 2 + 0.05;
-  RECT.forEach((p, i) => {
-    const q = RECT[(i + 1) % RECT.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const pts = a.city ? OCTO : RECT, y = CH / 2 + 0.05;
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     // `r` é a direita de quem olha o painel de dentro da quadra
-    const r = P((p[0] - q[0]) / len, 0, (p[1] - q[1]) / len);
+    const r = P((p[0] - q[0]) / len, 0, (p[1] - q[1]) / len), on = (m: number): XZ => [p[0] - r.x * m, p[1] - r.z * m];
     if ((pen.eye.x - p[0]) * -r.z + (pen.eye.z - p[1]) * r.x < 0) return;
     pen.poly(side(p, q, 0, CH), p[1] === -CL && q[1] === -CL ? a.back : a.wall);
-    pen.poly(side(p, q, 0, 0.09), a.glow);
-    if (p[0] === q[0]) for (const z of [-4, -0.8, 2.4]) pen.logo(P(p[0], y, z), r, UP, 0.36, CREAM, CORAL);
+    const long = len > 5 && p[0] === q[0];
+    if (!a.city) {
+      pen.poly(side(p, q, 0, 0.09), a.glow);
+      if (long) for (const z of [-4, -0.8, 2.4]) pen.logo(P(p[0], y, z), r, UP, 0.36, CREAM, CORAL);
+      return;
+    }
+    if (p[0] !== q[0] && p[1] !== q[1]) {
+      // cantos: três faixas inclinadas
+      for (const k of [0.32, 0.5, 0.68]) {
+        const m = on(k * len), n = on(k * len + 0.17), s = 0.22;
+        pen.poly([P(m[0], 0.2, m[1]), P(n[0], 0.2, n[1]), P(n[0] - r.x * s, 0.56, n[1] - r.z * s), P(m[0] - r.x * s, 0.56, m[1] - r.z * s)], a.glow);
+      }
+    }
+    pen.poly(side(p, q, CH - 0.05, CH), mix(a.glow, '#ffffff', 0.35));
+    pen.poly(side(p, q, 0, 0.05), a.glow);
   });
 }
 

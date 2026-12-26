@@ -9,12 +9,12 @@ export interface Arena {
   id: ArenaId; name: string; about: string;
   /** Fundo, piso, centro do piso, painéis e painéis do fundo. */
   ink: string; floor: string; lane: string; wall: string; back: string;
-  /** Cor dos frisos e das luzes. */
+  /** Cor da etapa: frisos, painéis acesos e luzes. */
   glow: string;
   /** Torcida, da fileira de trás para a da frente. */
   crowd: string[];
   shade: string;
-  /** Só nas arenas de etapa, que têm palco: o desenho da cidade no telão. */
+  /** Só nas arenas de etapa, que têm oito lados e palco: o desenho da cidade no telão. */
   city?: Shape[];
 }
 
