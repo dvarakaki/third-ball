@@ -292,6 +292,11 @@ button.icon:hover { background: var(--ink-2); }
   .msg strong { font-size: 34px; } .msg { padding-inline: 22px; } .tip { font-size: 17px; }
   .acts { grid-template-columns: 1fr; }
 }
+/* largura média: a barra aperta e o botão da arena fica só com a miniatura */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .bar { gap: 14px; } .bar .seg { flex: none; } .bar .seg span { padding: 0 10px; min-width: 38px; } .bar .primary { min-width: 140px; flex: 0 1 260px; }
+  .place { padding: 0; flex: none; } .place canvas { width: 84px; } .place > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 /* pouca altura: overall e barras mais juntos */
 @media (max-height: 800px) and (min-width: 761px) { .ovr { padding-top: 8px; } .ovr b { font-size: 42px; } .attrs { gap: 4px; padding-bottom: 12px; } .attrs dt { font-size: 14px; line-height: 1.15; } }
 /* telas baixas (celular deitado): rola, com o Jogar sempre à mão */
