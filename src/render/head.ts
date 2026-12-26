@@ -69,7 +69,7 @@ function model(h: Head) {
     const lift = clamp((y - 20) / (top - 20), 0, 1), lean = (noise(i * 5.3) - 0.5) * 0.25 + h.sweep * 0.004;
     tufts.push([at(-0.26, -2, -6), at(lean, n * (0.9 - lift * 0.4), n * lift), at(0.26, -2, -6)]);
   }
-  return { W, L, k: (h.length / L) * SIZE, skin, hair, line, faceBall, hairBall, crown, tufts, top };
+  return { W, L, k: (h.length / L) * SIZE, skin, hair, line, faceBall, hairBall, crown, tufts, top, brink };
 }
 const cache = new WeakMap<Head, ReturnType<typeof model>>();
 
@@ -90,13 +90,13 @@ function curve(c: CanvasRenderingContext2D, p: Pt[], closed: boolean, go = false
 export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone: string, lefty: boolean, lid: number, neck: () => void): void {
   let m = cache.get(h);
   if (!m) cache.set(h, (m = model(h)));
-  const { W, L, k, skin, hair, line, top } = m, c = pen.c, m1 = lefty ? 1 : -1;
+  const { W, L, k, skin, hair, line, top, brink } = m, c = pen.c, m1 = lefty ? 1 : -1;
   const at = (x: number, y: number, z: number) => pen.at({
     x: o.x + (F[0].x * x * m1 + F[1].x * y + F[2].x * z) * k + F[1].x * EYES,
     y: o.y + (F[0].y * x * m1 + F[1].y * y + F[2].y * z) * k + F[1].y * EYES,
     z: o.z + (F[0].z * x * m1 + F[1].z * y + F[2].z * z) * k + F[1].z * EYES,
   });
-  const see = cam.clone().sub(o).normalize(), vx = see.dot(F[0]) * m1, vy = see.dot(F[1]), vz = see.dot(F[2]), turn = Math.atan2(vx, vz) / DEG;
+  const see = cam.clone().sub(o).normalize(), vx = see.dot(F[0]) * m1, vz = see.dot(F[2]), turn = Math.atan2(vx, vz) / DEG;
   const px = pen.at(o).s * k, near = px > 0.42, wash = (a: number) => { c.globalAlpha = a; };
   const outline = (pts: XYZ[]) => hull(pts.map(([x, y, z]) => at(x, y, z)));
   const stroke = (pts: Pt[], width: number, color: string) => { c.beginPath(); curve(c, pts, false); c.strokeStyle = color; c.lineWidth = Math.max(0.5, width * px); c.stroke(); };
@@ -118,8 +118,8 @@ export function drawHead(pen: Pen, o: V, F: readonly V[], cam: V, h: Head, tone:
     const side = (a: number, from: number) => Array.from({ length: 15 }, (_, i) => over(a, lerp(from, top, Math.sin((i / 14) * 90 * DEG))));
     for (const p of [...side(hi, pts[pts.length - 1][1]), ...side(lo, pts[0][1]).reverse()]) c.lineTo(p.x, p.y);
     c.closePath();
-    // com a cabeça baixa aparece também o outro lado do cocuruto (mesmo sentido do resto, para somar)
-    if (vy > 0) { outline(m.crown).reverse().forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath(); }
+    // vista de cima, aparece também o outro lado do cocuruto (mesmo sentido do resto, para somar)
+    if (cam.clone().sub(o).dot(F[1]) > brink * k + EYES) { outline(m.crown).reverse().forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath(); }
   };
   const ear = (s: number) => {
     const r = skin(-10), y0 = -L * 0.02, H = L * 0.45, out = 14 * h.ear;
