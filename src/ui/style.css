@@ -132,7 +132,7 @@ button.icon:hover { background: var(--ink-2); }
 
 /* ---- janelas */
 .modal, dialog.sheet { pointer-events: auto; }
-.modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(11 43 49 / .72); padding: 16px; overflow: auto; }
+.modal { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 72%, transparent); padding: 16px; overflow: auto; }
 .panel, .sheet { background: var(--ink); color: var(--paper); border-radius: 8px; width: min(420px, 100%); padding: clamp(20px, 4vw, 32px); }
 .panel { animation: rise .3s var(--out); }
 /* janelas entram subindo e saem mais depressa do que entraram */
@@ -147,7 +147,7 @@ button.icon:hover { background: var(--ink-2); }
 .pause .panel > :nth-child(3) { animation-delay: 40ms; } .pause .panel > :nth-child(4) { animation-delay: 80ms; } .pause .panel > :nth-child(5) { animation-delay: 120ms; } .pause .panel > :nth-child(6) { animation-delay: 160ms; }
 .sheet { border: 0; width: min(640px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; }
 .sheet[data-dialog=prefs] { width: min(420px, calc(100% - 32px)); }
-.sheet::backdrop { background: rgb(6 24 28 / .72); }
+.sheet::backdrop { background: color-mix(in srgb, color-mix(in srgb, var(--ink), #000 45%) 72%, transparent); }
 @keyframes rise { from { opacity: 0; translate: 0 22px; } }
 .panel h2, .sheet h2 { font-size: 34px; line-height: 1.05; letter-spacing: -.01em; }
 .sheet header { display: flex; justify-content: space-between; align-items: center; margin: -6px -10px 14px 0; }
