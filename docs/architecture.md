@@ -49,6 +49,7 @@ Only reads simulation state. Three.js is used for vector and camera math; everyt
 - **The simulation is deterministic.** The same seed and intents produce the same match on the same platform.
 - **Changing ends turns the court, not the game.** Player 0 always plays at +z in the simulation. The stage walks both players around the table while the camera follows, then draws the court half a turn around.
 - **Events drive feedback.** The match emits `MatchEvent`s; sound, HUD and crowd react to them.
+- **Arenas and tables are only paint.** Every choice shares the same court limits, bounce and camera, so they never change how the game plays.
 - **Motion is a game setting.** Interface animations follow the in-game "Animações" switch, not `prefers-reduced-motion`.
 
 ## Known simplifications
