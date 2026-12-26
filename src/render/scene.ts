@@ -4,8 +4,13 @@ import type { Arena, TableLook } from './venues';
 
 /** Paleta do Third Ball. As cores de cada arena e de cada mesa estão em `venues.ts`. */
 export const INK = '#0b2b31', CREAM = '#fbf1dd', CORAL = '#ff6b4a';
-const P = (x: number, y: number, z: number) => ({ x, y, z });
+type V = { x: number; y: number; z: number };
+type XZ = [number, number];
+const P = (x: number, y: number, z: number): V => ({ x, y, z });
 const quad = (x0: number, x1: number, y: number, z0: number, z1: number) => [P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)];
+/** Lateral entre dois pontos do chão, de `y0` a `y1`. */
+const side = (a: XZ, b: XZ, y0: number, y1: number) => [P(a[0], y0, a[1]), P(b[0], y0, b[1]), P(b[0], y1, b[1]), P(a[0], y1, a[1])];
+const UP = P(0, 1, 0);
 
 const ROWS = 6;
 const seats: { x: number; y: number; z: number; j: number }[][] = [];
@@ -22,6 +27,10 @@ const seats: { x: number; y: number; z: number; j: number }[][] = [];
     seats.push(list);
   }
 }
+
+const { halfW: CW, halfL: CL, barrierH: CH } = COURT;
+/** Cantos da quadra, em volta. */
+const RECT: XZ[] = [[-CW, -CL], [-CW, CL], [CW, CL], [CW, -CL]];
 
 export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
   const c = pen.c;
@@ -43,23 +52,23 @@ export function drawArena(pen: Pen, a: Arena, t: number, cheer: number): void {
     c.fillStyle = a.crowd[ROWS - 1 - r];
     c.fill();
   }
-  const { halfW: W, halfL: L, barrierH: H } = COURT;
-  pen.poly(quad(-W, W, 0, -L, L), a.floor);
-  pen.poly(quad(-1.9, 1.9, 0, -L, L), a.lane);
-  // painéis
-  const wall = (p: [number, number], q: [number, number], fill: string) => {
-    pen.poly([P(p[0], 0, p[1]), P(q[0], 0, q[1]), P(q[0], H, q[1]), P(p[0], H, p[1])], fill);
-    pen.poly([P(p[0], 0, p[1]), P(q[0], 0, q[1]), P(q[0], 0.09, q[1]), P(p[0], 0.09, p[1])], a.glow);
-  };
-  wall([-W, -L], [-W, L], a.wall);
-  wall([W, -L], [W, L], a.wall);
-  wall([-W, L], [W, L], a.wall);
-  wall([-W, -L], [W, -L], a.back);
-  const u = P(0, 1, 0), y = H / 2 + 0.05;
-  for (const z of [-4, -0.8, 2.4]) {
-    pen.logo(P(-W, y, z), P(0, 0, -1), u, 0.36, CREAM, CORAL);
-    pen.logo(P(W, y, z), P(0, 0, 1), u, 0.36, CREAM, CORAL);
-  }
+  pen.poly(quad(-CW, CW, 0, -CL, CL), a.floor);
+  pen.poly(quad(-1.9, 1.9, 0, -CL, CL), a.lane);
+  drawWalls(pen, a);
+}
+
+/** Painéis em volta da quadra, só os que mostram a face de dentro. */
+function drawWalls(pen: Pen, a: Arena): void {
+  const y = CH / 2 + 0.05;
+  RECT.forEach((p, i) => {
+    const q = RECT[(i + 1) % RECT.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    // `r` é a direita de quem olha o painel de dentro da quadra
+    const r = P((p[0] - q[0]) / len, 0, (p[1] - q[1]) / len);
+    if ((pen.eye.x - p[0]) * -r.z + (pen.eye.z - p[1]) * r.x < 0) return;
+    pen.poly(side(p, q, 0, CH), p[1] === -CL && q[1] === -CL ? a.back : a.wall);
+    pen.poly(side(p, q, 0, 0.09), a.glow);
+    if (p[0] === q[0]) for (const z of [-4, -0.8, 2.4]) pen.logo(P(p[0], y, z), r, UP, 0.36, CREAM, CORAL);
+  });
 }
 
 /** Contador do rali pintado no chão, ao lado da mesa. */
@@ -84,8 +93,8 @@ export function drawTable(pen: Pen, look: TableLook): void {
     pen.poly([P(s * 0.16, Y - 0.05, z), P(s * 0.34, Y - 0.05, z), P(s * 0.62, 0, z), P(s * 0.5, 0, z)], look.legs);
   }
   // os quatro lados: na troca de lado a câmera dá a volta, e o tampo cobre os que ficam atrás
-  for (const z of [-L, L]) pen.poly([P(-W, Y - 0.07, z), P(W, Y - 0.07, z), P(W, Y, z), P(-W, Y, z)], look.side);
-  for (const s of [-1, 1]) pen.poly([P(s * W, Y - 0.07, -L), P(s * W, Y - 0.07, L), P(s * W, Y, L), P(s * W, Y, -L)], look.side);
+  for (const z of [-L, L]) pen.poly(side([-W, z], [W, z], Y - 0.07, Y), look.side);
+  for (const s of [-1, 1]) pen.poly(side([s * W, -L], [s * W, L], Y - 0.07, Y), look.side);
   pen.poly(quad(-W, W, Y, -L, L), CREAM);
   const e = 0.024;
   pen.poly(quad(-W + e, W - e, Y, -L + e, L - e), look.top);
