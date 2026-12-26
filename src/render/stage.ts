@@ -206,7 +206,7 @@ export class Stage {
 
   private drawBall(m: Match, p: THREE.Vector3, over: boolean): void {
     const pen = this.pen, r = BALL.r * 1.5;
-    if (m.phase !== 'done') pen.disc(p.x, over ? TABLE.top : 0, p.z, r * 1.2, r * 1.2, 'rgb(5 16 30 / .45)');
+    if (m.phase !== 'done') pen.disc(p.x, over ? TABLE.top : 0, p.z, r * 1.2, r * 1.2, 'rgb(4 6 12 / .6)');
     const top = m.ball.w.x * Math.sign(m.ball.v.z || 1);
     const color = Math.abs(top) < 60 ? CREAM : top > 0 ? FH : BH;
     if (this.trail.length > 2) {
