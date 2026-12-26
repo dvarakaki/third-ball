@@ -92,13 +92,21 @@ function drawWalls(pen: Pen, a: Arena): void {
     const r = P((p[0] - q[0]) / len, 0, (p[1] - q[1]) / len), on = (m: number): XZ => [p[0] - r.x * m, p[1] - r.z * m];
     if ((pen.eye.x - p[0]) * -r.z + (pen.eye.z - p[1]) * r.x < 0) return;
     pen.poly(side(p, q, 0, CH), p[1] === -CL && q[1] === -CL ? a.back : a.wall);
-    const long = len > 5 && p[0] === q[0];
+    const long = len > 5 && p[0] === q[0], spot = (m: number) => P(on(m)[0], y, on(m)[1]);
     if (!a.city) {
       pen.poly(side(p, q, 0, 0.09), a.glow);
       if (long) for (const z of [-4, -0.8, 2.4]) pen.logo(P(p[0], y, z), r, UP, 0.36, CREAM, CORAL);
       return;
     }
-    if (p[0] !== q[0] && p[1] !== q[1]) {
+    if (long) {
+      // aceso, apagado, aceso: o nome da cidade e a logo se revezam
+      const w = len / 3;
+      for (const k of [0, 2]) {
+        pen.poly(side(on(k * w), on((k + 1) * w), 0, CH), a.glow);
+        pen.text(a.name.toUpperCase(), spot((k + 0.5) * w), r, UP, 0.36, a.ink);
+      }
+      pen.logo(spot(1.5 * w), r, UP, 0.34, CREAM, a.glow);
+    } else if (p[0] !== q[0] && p[1] !== q[1]) {
       // cantos: três faixas inclinadas
       for (const k of [0.32, 0.5, 0.68]) {
         const m = on(k * len), n = on(k * len + 0.17), s = 0.22;
