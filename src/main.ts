@@ -2,6 +2,7 @@ import './ui/style.css';
 import { Sound } from './audio/audio';
 import { HumanController } from './input/input';
 import { Stage } from './render/stage';
+import { ARENAS, TABLES } from './render/venues';
 import { ATHLETES, type Athlete } from './athletes';
 import { AiController, LEVELS } from './sim/ai';
 import { DT } from './sim/constants';
@@ -37,7 +38,7 @@ class Game {
       resume: () => this.setState('play'),
       pause: () => this.setState('pause'),
       quit: () => this.toMenu(),
-      changed: () => { this.sound.setVolume(this.settings.volume); this.stage.showRing = this.settings.ring; },
+      changed: () => { this.sound.setVolume(this.settings.volume); this.stage.showRing = this.settings.ring; this.dress(); },
       click: () => { this.sound.unlock(); this.sound.ui(); },
     });
     this.sound.volume = this.settings.volume;
@@ -50,6 +51,9 @@ class Game {
   private get level() { return LEVELS.find((l) => l.id === this.settings.level)!; }
   private get me() { return ATHLETES[this.settings.me]; }
   private get foe() { return ATHLETES[this.settings.foe]; }
+
+  /** Leva a arena e a mesa escolhidas para a quadra. */
+  private dress(): void { this.stage.arena = ARENAS[this.settings.arena]; this.stage.table = TABLES[this.settings.table]; }
 
   private toMenu(): void { this.setState('menu'); }
 
@@ -64,6 +68,7 @@ class Game {
     );
     this.stage.setPlayers(a, b);
     this.stage.showRing = this.settings.ring;
+    this.dress();
     this.stage.reset();
     this.stage.canvas.style.visibility = '';
     this.ui.clear();
